@@ -7,6 +7,7 @@ import { desvioGrados, norm180, norm360, puntos } from "./navIfr.ts";
 import { tolEspera, type Nivel } from "./nivel.ts";
 import { ANULADO, luz, REPETIR_IFR_SEG, type Aviso, type Luz } from "./voz.ts";
 import { CONO_NM } from "./vorSim.ts";
+import { avisoPorArmar } from "./textosInterceptacion.ts";
 
 // Qué dice el instructor en los patrones de espera (programa IFR, lección 4). Puro.
 
@@ -165,7 +166,9 @@ export function semaforoEspera(e: EvaluacionEspera | null, m: Muestra | null): R
 
 /** El radial de llegada, el minuto (solo práctica) y, desde el fijo, la altitud de la espera. */
 export function avisoEspera(e: EvaluacionEspera | null, m: Muestra | null, modo: "practica" | "checkride", idioma: Idioma): Aviso | null {
-  if (!e || !m || e.fase === "terminado" || e.fase === "invalido") return null;
+  if (!m) return null;
+  if (!e || e.fase === "invalido") return avisoPorArmar(m, idioma);
+  if (e.fase === "terminado") return null;
   const en = idioma === "en";
   const ej = e.ejercicio;
   const d = distanciaEspera(e, m);

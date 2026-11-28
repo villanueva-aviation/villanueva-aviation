@@ -148,9 +148,25 @@ export function semaforoInterceptacion(e: EvaluacionInterceptacion | null, m: Mu
   };
 }
 
+/**
+ * Entre ejercicios IFR (sin armar, o anulado): el siguiente solo se arma arriba de 1,000 ft sobre el terreno y con la barra
+ * en NAV. Sin este aviso el instructor se quedaba callado (Erik, 2026-11-28: a 6,000 ft en Guadalajara, elevación 5,016).
+ */
+export function avisoPorArmar(m: Muestra, idioma: Idioma): Aviso | null {
+  if (m.enTierra || m.pausa) return null;
+  const en = idioma === "en";
+  if (m.agl < 1000)
+    return { clave: "por-armar-agl", nivel: "ambar", repetir: REPETIR_IFR_SEG, texto: en ? "Climb above 1,000 feet above the ground: then I'll give you the next exercise." : "Sube a más de 1,000 pies sobre el terreno: ahí te doy el siguiente ejercicio." };
+  if (m.gpsNav)
+    return { clave: "por-armar-gps", nivel: "ambar", repetir: REPETIR_IFR_SEG, texto: en ? "Switch the needle to NAV: on GPS I can't give you the next exercise." : "Cambia la barra a NAV: con GPS no te puedo dar el siguiente ejercicio." };
+  return null;
+}
+
 /** Solo avisos: el OBS mal puesto (ya contestado: el curso lo saca el cadete) y la altitud (no se califica, spec). */
 export function avisoInterceptacion(e: EvaluacionInterceptacion | null, m: Muestra | null, _modo: "practica" | "checkride", idioma: Idioma): Aviso | null {
-  if (!e || !m || !e.ejercicio || !EN_CURSO.has(e.fase)) return null;
+  if (!m) return null;
+  if (!e || e.fase === "invalido") return avisoPorArmar(m, idioma);
+  if (!e.ejercicio || !EN_CURSO.has(e.fase)) return null;
   const en = idioma === "en";
   const curso = e.ejercicio.curso;
   if (e.dicho !== undefined && m.navObs !== undefined && Math.abs(norm180(m.navObs - curso)) > 5)

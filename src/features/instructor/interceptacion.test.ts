@@ -10,6 +10,8 @@ import {
   avisoInterceptacion, briefingInterceptacion, briefingRutaPasada, explicarInterceptacion, instruccionTramo, masFalladoInterceptacion,
   ordenInterceptacion, pasoInterceptacion, PREGUNTA_TIPO, repetirInterceptacion, textoPasoInterceptacion, type PasoInterceptacion,
 } from "./textosInterceptacion.ts";
+import { avisoArco } from "./textosArco.ts";
+import { avisoEspera } from "./textosEspera.ts";
 
 // Simulador local. Alejándose por el radial 090 (curso 090); el radial del avión = 090 + desvío en grados. Empieza a 3 NM.
 const EJ: Ejercicio = { tipo: "normal", radial: 90, desde: true, curso: 90, referencia: 60 };
@@ -411,4 +413,22 @@ test("ruta pasada de acercamiento: volver con un viraje seguido se vale, no es n
     assert.equal(e.fase, "terminado", `R-${radial}: ${e.motivo}`);
     assert.ok(!e.resultado!.notas.includes("angulo"), `R-${radial}: ${e.resultado!.angulo}`);
   }
+});
+
+test("sin ejercicio armado: dice por qué espera (bajo 1,000 ft sobre el terreno o barra en GPS), en vez de callarse", () => {
+  const bajo = { ...en(0, 90, 90), agl: 900 };
+  for (const aviso of [avisoInterceptacion, avisoArco, avisoEspera]) {
+    const a = aviso(null, bajo, "practica", "es");
+    assert.equal(a?.clave, "por-armar-agl");
+    assert.match(a!.texto, /1,000 pies sobre el terreno/);
+    assert.match(aviso(null, bajo, "practica", "en")!.texto, /1,000 feet above the ground/);
+    assert.equal(aviso(null, { ...en(0, 90, 90), gpsNav: true }, "practica", "es")?.clave, "por-armar-gps");
+    assert.equal(aviso(null, en(0, 90, 90), "practica", "es"), null);
+    assert.equal(aviso(null, { ...bajo, enTierra: true }, "practica", "es"), null);
+    assert.equal(aviso(null, { ...bajo, pausa: true }, "practica", "es"), null);
+  }
+  // Un intento anulado espera igual que uno sin armar.
+  const anulado = iniciarInterceptacion({ ...en(0, 90, 90), gpsNav: true }, 2, EJ, { intento: 0, examen: false });
+  assert.equal(anulado.fase, "invalido");
+  assert.equal(avisoInterceptacion(anulado, bajo, "practica", "es")?.clave, "por-armar-agl");
 });

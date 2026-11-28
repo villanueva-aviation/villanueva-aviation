@@ -4,7 +4,7 @@ import type { Linea } from "./explicacion.ts";
 import { traducirMotivo, type Idioma } from "./idiomaInstructor.ts";
 import { norm180, norm360, REGRESO_NM, type Lado } from "./navIfr.ts";
 import { tolArco, type Nivel } from "./nivel.ts";
-import { avisoAltitud, explicarInterceptacion, semaforoInterceptacion } from "./textosInterceptacion.ts";
+import { avisoAltitud, avisoPorArmar, explicarInterceptacion, semaforoInterceptacion } from "./textosInterceptacion.ts";
 import { ANULADO, luz, REPETIR_IFR_SEG, type Aviso, type Luz } from "./voz.ts";
 
 // Qué dice el instructor en los arcos DME (programa IFR, lección 3). Puro.
@@ -111,7 +111,8 @@ export function semaforoArco(e: EvaluacionArco | null, m: Muestra | null): Recor
 
 /** El consejo de los 10° (solo práctica), el OBS al salir y la altitud (no se califica, spec). */
 export function avisoArco(e: EvaluacionArco | null, m: Muestra | null, modo: "practica" | "checkride", idioma: Idioma): Aviso | null {
-  if (!e || !m) return null;
+  if (!m) return null;
+  if (!e || e.fase === "invalido") return avisoPorArmar(m, idioma);
   const en = idioma === "en";
   const ej = e.ejercicio;
   const curso = ej ? cursoSalida(ej) : 0;
@@ -122,7 +123,7 @@ export function avisoArco(e: EvaluacionArco | null, m: Muestra | null, modo: "pr
     if (v > 0.2) return { clave: "arco-afuera", nivel: "ambar", repetir: REPETIR_IFR_SEG, texto: en ? "Turn about 10 degrees toward the station." : "Corrige unos 10° hacia la estación." };
     if (v < -0.2) return { clave: "arco-adentro", nivel: "ambar", repetir: REPETIR_IFR_SEG, texto: en ? "Open up about 10 degrees, you're cutting inside." : "Abre unos 10°, te estás metiendo." };
   }
-  if (e.fase === "invalido" || e.fase === "terminado") return null;
+  if (e.fase === "terminado") return null;
   return avisoAltitud(e.ctx.altitudFt, e.inicio.altitud, e.muestras, m, idioma);
 }
 
