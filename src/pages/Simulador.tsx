@@ -55,7 +55,7 @@ export function Simulador() {
   };
   const arranque = useMemo(() => (eleccion ? arranqueDe(eleccion) : null), [eleccion]);
   const terrenoRef = useRef<Terreno | null>(null);
-  const { sim, leerEstado, accion, teclas, suscribirMuestras } = useSimulador(eleccion?.datos ?? null, arranque, terrenoRef);
+  const { sim, leerEstado, accion, teclas, suscribirMuestras, sueloEn } = useSimulador(eleccion?.datos ?? null, arranque, terrenoRef);
   // El instructor IFR lee de aquí las mismas muestras, aeropuerto y VOR que le manda el lector de MSFS.
   const fuente = useMemo<FuenteMuestras | null>(() => {
     if (!eleccion || !arranque) return null;
@@ -72,12 +72,12 @@ export function Simulador() {
             const c = aeropuertoCercano(aeropuertos, s.e.lat, s.e.lon);
             if (c !== crudo) aero = (crudo = c) && aAeropuerto(c!);
           }
-          const sueloFt = terrenoRef.current?.alturaEn(s.e.lat, s.e.lon) ?? arranque.respaldoFt;
+          const sueloFt = sueloEn(s.e.lat, s.e.lon) ?? arranque.respaldoFt;
           f({ muestras: [aMuestra(s, { t, sueloFt, decl: arranque.decl, vors })], aeropuerto: aero, vors: vorsSim });
         });
       },
     };
-  }, [eleccion, arranque, suscribirMuestras]);
+  }, [eleccion, arranque, suscribirMuestras, sueloEn]);
   const vista = useRef<HTMLDivElement>(null);
   const { capturado, capturar } = useControles(teclas, accion, vista);
   const [pestana, setPestana] = useState<"ap" | "radios" | "mapa">("ap");
@@ -166,7 +166,7 @@ export function Simulador() {
             onContextMenu={(ev) => ev.preventDefault()}
             className={`relative aspect-video w-full overflow-hidden rounded-lg lg:mx-auto lg:max-w-[calc(54vh*16/9)] xl:max-w-[calc(52vh*16/9)] xl:shrink-0 border-4 border-[#1a1f27] bg-black ${tactil ? "" : "cursor-crosshair"}`}
           >
-            <Vista3D leer={leerEstado} aeropuerto={eleccion.aeropuerto} terrenoRef={terrenoRef} />
+            <Vista3D leer={leerEstado} aeropuertos={eleccion.datos.aeropuertos} terrenoRef={terrenoRef} />
             <Pfd e={e} ap={sim.ap} sel={sim.sel} decl={decl} />
             {!tactil && !capturado && (
               <span className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 rounded bg-black/60 px-2 py-1 text-xs">Clic aquí para volar con el ratón · teclado siempre activo</span>

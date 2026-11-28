@@ -6,6 +6,7 @@ import * as THREE from "three";
 import type { AeropuertoSim } from "./datos.ts";
 import type { Estado } from "./modelo.ts";
 import type { Calidad } from "./mosaicos.ts";
+import { aeropuertosCerca } from "./pistas.ts";
 import { Terreno } from "./terreno.ts";
 
 const RAD = Math.PI / 180;
@@ -28,10 +29,10 @@ function hayWebgl(): boolean {
   }
 }
 
-export function VistaSintetica(props: { leer: () => Estado; aeropuerto: AeropuertoSim | null; terrenoRef: { current: Terreno | null } }) {
+export function VistaSintetica(props: { leer: () => Estado; aeropuertos: AeropuertoSim[]; terrenoRef: { current: Terreno | null } }) {
   const caja = useRef<HTMLDivElement>(null);
   const [webgl] = useState(hayWebgl);
-  const { leer, aeropuerto, terrenoRef } = props;
+  const { leer, aeropuertos, terrenoRef } = props;
 
   useEffect(() => {
     const div = caja.current;
@@ -85,8 +86,10 @@ export function VistaSintetica(props: { leer: () => Estado; aeropuerto: Aeropuer
       const e = leer();
       if (t - ultimaCarga > 250) {
         terreno.actualizar(e.lat, e.lon, e.altFt, calidad);
+        terreno.pistas(aeropuertosCerca(aeropuertos, e.lat, e.lon));
         ultimaCarga = t;
       }
+      terreno.actualizarPapi(e.lat, e.lon, e.altFt + 6);
       const p = terreno.aLocal(e.lat, e.lon, e.altFt + 6);
       camara.position.copy(p);
       cielo.position.copy(p);
@@ -122,11 +125,7 @@ export function VistaSintetica(props: { leer: () => Estado; aeropuerto: Aeropuer
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, [webgl, leer, terrenoRef]);
-
-  useEffect(() => {
-    terrenoRef.current?.pistas(aeropuerto);
-  }, [aeropuerto, terrenoRef]);
+  }, [webgl, leer, terrenoRef, aeropuertos]);
 
   if (!webgl) return <HorizontePlano leer={leer} />;
   return <div ref={caja} className="absolute inset-0 bg-[#6f9fd0]" />;

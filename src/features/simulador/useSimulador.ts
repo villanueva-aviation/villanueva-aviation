@@ -2,7 +2,8 @@
 // una foto del estado a la UI como mucho 30 veces por segundo.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { avanzar, inicio, pasosPendientes, type Sim } from "./bucle.ts";
-import type { DatosPais } from "./datos.ts";
+import type { AeropuertoSim, DatosPais } from "./datos.ts";
+import { aeropuertosCerca, sueloPistas } from "./pistas.ts";
 import type { Terreno } from "./terreno.ts";
 
 export type Arranque = {
@@ -18,6 +19,12 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
   const oyentes = useRef(new Set<() => void>());
   const oyentesMuestras = useRef(new Set<(s: Sim, t: number) => void>());
   const [teclas] = useState(() => new Set<string>());
+  // Pistas cerca (se recalculan cada segundo): dentro de una, el suelo es plano a la elevación del aeropuerto.
+  const cerca = useRef<AeropuertoSim[]>([]);
+  const sueloEn = useCallback(
+    (lat: number, lon: number) => sueloPistas(cerca.current, lat, lon) ?? terrenoRef.current?.alturaEn(lat, lon) ?? null,
+    [terrenoRef],
+  );
 
   const publicar = useCallback(() => {
     publicado.current = sim.current;
@@ -34,7 +41,7 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
     let acumulado = 0;
     let ultimoAviso = 0;
     let ultimaMuestra = -Infinity;
-    const suelo = (lat: number, lon: number) => terrenoRef.current?.alturaEn(lat, lon) ?? null;
+    let ultimaCerca = -Infinity;
     const cuadro = (t: number) => {
       id = requestAnimationFrame(cuadro);
       // Pestaña oculta: no se acumula tiempo, así no hay salto al volver.
@@ -46,7 +53,11 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
       antes = t;
       acumulado = r.resto;
       let s = sim.current!;
-      for (let i = 0; i < r.pasos; i++) s = avanzar(s, teclas, datos.vors, suelo, arranque.respaldoFt, arranque.decl);
+      if (t - ultimaCerca >= 1000) {
+        ultimaCerca = t;
+        cerca.current = aeropuertosCerca(datos.aeropuertos, s.e.lat, s.e.lon);
+      }
+      for (let i = 0; i < r.pasos; i++) s = avanzar(s, teclas, datos.vors, sueloEn, arranque.respaldoFt, arranque.decl);
       sim.current = s;
       // Muestras para el instructor a 10 Hz, con reloj de pared: no vuelve a cero al reiniciar y en pausa
       // siguen llegando (con pausa: true), como las del lector de MSFS. Pestaña oculta: ninguna (arriba).
@@ -61,7 +72,7 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
     };
     id = requestAnimationFrame(cuadro);
     return () => cancelAnimationFrame(id);
-  }, [arranque, datos, teclas, terrenoRef, publicar]);
+  }, [arranque, datos, teclas, sueloEn, publicar]);
 
   const suscribir = useCallback((o: () => void) => {
     oyentes.current.add(o);
@@ -86,5 +97,5 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
     },
     [publicar],
   );
-  return { sim: foto, leer, leerEstado, accion, teclas, suscribirMuestras };
+  return { sim: foto, leer, leerEstado, accion, teclas, suscribirMuestras, sueloEn };
 }
