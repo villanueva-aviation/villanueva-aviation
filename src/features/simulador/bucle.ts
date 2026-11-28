@@ -4,8 +4,8 @@ import { C172, flapsSiguientes } from "./fichaAvion.ts";
 import type { Vor } from "./datos.ts";
 import { aObjetivos, avanzarTeclado, tocados, type Mandos, type Teclas } from "./mandos.ts";
 import { enPlataforma, paso, potenciaRequerida, sigma, type Estado, type Viento } from "./modelo.ts";
-import { AP_APAGADO, pilotar, pilotarAvion, type EstadoAp, type Selecciones } from "./piloto.ts";
-import { ajusteNivelado, pasoAvion } from "./modeloAvion.ts";
+import { AP_APAGADO, AVISO_VELOCIDAD_BAJA, pilotar, pilotarAvion, type EstadoAp, type Selecciones } from "./piloto.ts";
+import { ajusteNivelado, avisoPerdida, pasoAvion } from "./modeloAvion.ts";
 import { guiaGps, guiaVor, recibirNav, type Guia } from "./radios.ts";
 
 export const DT = 0.02;
@@ -68,8 +68,12 @@ export function avanzar(s: Sim, teclas: Teclas, vors: Vor[], suelo: (lat: number
       if (ap.lat !== "ATT") mandos = { ...mandos, cx: objetivos.inclinacion / C172.inclinacionMax };
       if (ap.vert !== "ATT") mandos = { ...mandos, cy: objetivos.cabeceo < 0 ? -objetivos.cabeceo / C172.cabeceoMax : -objetivos.cabeceo / C172.cabeceoArribaMax };
     }
+    // Se desconectó por velocidad baja: la palanca no se queda con la nariz arriba (si no, entra en pérdida solo).
+    const caida = s.ap.ap && !ap.ap && ap.aviso === AVISO_VELOCIDAD_BAJA;
+    if (caida) mandos = { ...mandos, cy: 0 };
+    const pide = caida ? { ...objetivos, cabeceo: aObjetivos(mandos, C172).cabeceo } : objetivos;
     if (!s.motor) mandos = { ...mandos, colectivo: 0 };
-    const e = pasoAvion(s.e, s.motor ? objetivos : { ...objetivos, colectivo: 0 }, C172, flaps, teclas.has("Space"), s.viento, sueloFt, DT);
+    const e = pasoAvion(s.e, s.motor ? pide : { ...pide, colectivo: 0 }, C172, flaps, teclas.has("Space"), s.viento, sueloFt, DT);
     return { ...s, e, mandos, previos: mandos, ap, flaps, flapsListo: !g && !arriba, t: s.t + DT };
   }
   const { ap, objetivos } = pilotar(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, H135), toc, H135, decl, DT);
@@ -140,3 +144,6 @@ export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV
     t: 0,
   };
 }
+
+/** La bocina de pérdida del C172 suena con el aviso de pérdida, salvo en pausa. */
+export const bocinaActiva = (s: Sim): boolean => s.aeronave === "c172" && !s.pausa && avisoPerdida(C172, s.e, s.flaps);

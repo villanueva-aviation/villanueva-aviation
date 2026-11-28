@@ -13,9 +13,8 @@ import { PanelInstructor } from "../features/simulador/PanelInstructor";
 import { Pfd } from "../features/simulador/Pfd";
 import { AVISO_VELOCIDAD_BAJA, pulsar } from "../features/simulador/piloto.ts";
 import { C172 } from "../features/simulador/fichaAvion.ts";
-import { avisoPerdida } from "../features/simulador/modeloAvion.ts";
 import { sonarTonos } from "../features/instructor/tonos.ts";
-import { alternarMotor, type Aeronave } from "../features/simulador/bucle.ts";
+import { alternarMotor, bocinaActiva, type Aeronave } from "../features/simulador/bucle.ts";
 import { PanelRadios } from "../features/simulador/PanelRadios";
 import { guiaGps, nombreCom, recibirNav } from "../features/simulador/radios.ts";
 import type { Terreno } from "../features/simulador/terreno.ts";
@@ -84,11 +83,11 @@ export function Simulador() {
     };
   }, [eleccion, arranque, suscribirMuestras, sueloEn]);
   const vista = useRef<HTMLDivElement>(null);
-  const { capturado, capturar } = useControles(teclas, accion, vista);
+  const { capturado, capturar } = useControles(teclas, accion, vista, eleccion && sim ? sim.aeronave : null);
   const [pestana, setPestana] = useState<"ap" | "radios" | "mapa">("ap");
   const [verMapa, cambiarMapa] = useMostrar("simulador-mapa");
   const [verInstructor, cambiarInstructor] = useMostrar("simulador-instructor");
-  const perdida = !!sim && sim.aeronave === "c172" && avisoPerdida(C172, sim.e, sim.flaps);
+  const perdida = !!sim && bocinaActiva(sim);
   useBocina(perdida, sim?.ap.aviso ?? null);
 
   if (!eleccion || !sim || !arranque) {

@@ -15,8 +15,14 @@ export type Asignacion = "flechas" | "wasd";
 const CLASICAS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "KeyZ", "KeyX", "KeyC", "Space", "KeyG", "KeyT"]);
 const WASD: Record<string, string> = { KeyW: "ArrowUp", KeyS: "ArrowDown", KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyR: "PageUp", KeyF: "PageDown", KeyQ: "KeyZ", KeyE: "KeyX", KeyC: "KeyC", Space: "Space", KeyG: "KeyG", KeyT: "KeyT" };
 
-/** La tecla clásica que corresponde a `codigo` en la asignación elegida (la que lee avanzarTeclado), o null si no es del simulador. */
-export function traducir(codigo: string, a: Asignacion): string | null {
+const SOLO_AVION = new Set(["Space", "KeyG", "KeyT"]);
+
+/**
+ * La tecla clásica que corresponde a `codigo` en la asignación elegida (la que lee avanzarTeclado), o null si no es del
+ * simulador. Sin `avion`, la barra espaciadora, G y T se quedan para la página.
+ */
+export function traducir(codigo: string, a: Asignacion, avion = true): string | null {
+  if (!avion && SOLO_AVION.has(codigo)) return null;
   if (a === "wasd") return WASD[codigo] ?? null;
   return CLASICAS.has(codigo) ? codigo : null;
 }

@@ -88,3 +88,12 @@ test("flaps y frenos pasan en las dos asignaciones", () => {
   assert.equal(traducir("KeyT", "flechas"), "KeyT");
   assert.equal(traducir("KeyH", "wasd"), null);
 });
+
+test("en el H135 la barra espaciadora, G y T no son del simulador (la página las usa)", () => {
+  for (const k of ["Space", "KeyG", "KeyT"]) {
+    assert.equal(traducir(k, "flechas", false), null, k);
+    assert.equal(traducir(k, "wasd", false), null, k);
+  }
+  assert.equal(traducir("PageUp", "flechas", false), "PageUp");
+  assert.equal(traducir("KeyR", "wasd", false), "PageUp");
+});

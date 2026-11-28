@@ -1,6 +1,6 @@
 // Teclado en window y ratón con Pointer Lock sobre la vista 3D.
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { Sim } from "./bucle.ts";
+import type { Aeronave, Sim } from "./bucle.ts";
 import { aplicarRaton, MANTENER, traducir, type Asignacion } from "./mandos.ts";
 
 // Asignación del teclado elegida: la comparten la guía y el teclado, y se recuerda en este navegador.
@@ -31,20 +31,22 @@ const esCampo = (t: EventTarget | null) => t instanceof HTMLElement && (t.isCont
 
 type Accion = (f: (s: Sim) => Sim, avisar?: boolean) => void;
 
-/** Teclado y ratón. `vista` es el elemento que captura el ratón al hacer clic. */
-export function useControles(teclas: Set<string>, accion: Accion, vista: { current: HTMLElement | null }) {
+/** Teclado y ratón. `vista` es el elemento que captura el ratón al hacer clic. Sin `aeronave` (pantallas de elegir) no escucha nada. */
+export function useControles(teclas: Set<string>, accion: Accion, vista: { current: HTMLElement | null }, aeronave: Aeronave | null) {
   const [capturado, setCapturado] = useState(false);
   useEffect(() => {
+    if (!aeronave) return;
+    const avion = aeronave === "c172";
     const abajo = (ev: KeyboardEvent) => {
       if (esCampo(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      const k = traducir(ev.code, asignacion);
+      const k = traducir(ev.code, asignacion, avion);
       if (k) {
         ev.preventDefault();
         teclas.add(k);
       }
     };
     const arriba = (ev: KeyboardEvent) => {
-      const k = traducir(ev.code, asignacion);
+      const k = traducir(ev.code, asignacion, avion);
       if (!k) return;
       // Sin esto, soltar la barra espaciadora (frenos) «pulsa» el botón que tenga el foco.
       if (!esCampo(ev.target)) ev.preventDefault();
@@ -92,7 +94,7 @@ export function useControles(teclas: Set<string>, accion: Accion, vista: { curre
       document.removeEventListener("wheel", rueda);
       document.removeEventListener("pointerlockchange", bloqueo);
     };
-  }, [teclas, accion, vista]);
+  }, [teclas, accion, vista, aeronave]);
   const capturar = () => {
     try {
       // En navegadores nuevos devuelve una promesa que se rechaza si no se permite (o si se pide justo después de Esc).

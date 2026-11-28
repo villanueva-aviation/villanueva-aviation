@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aNm, difAngulo, rumbo } from "../home/navGeo.ts";
-import { alternarMotor, avanzar, inicio, pasosPendientes, type Sim } from "./bucle.ts";
+import { alternarMotor, avanzar, bocinaActiva, inicio, pasosPendientes, type Sim } from "./bucle.ts";
 import type { Vor } from "./datos.ts";
 import { C172 } from "./fichaAvion.ts";
 import { aObjetivos } from "./mandos.ts";
-import { pulsar } from "./piloto.ts";
+import { AVISO_VELOCIDAD_BAJA, pulsar } from "./piloto.ts";
 import { recibirNav } from "./radios.ts";
 
 const nada = new Set<string>();
@@ -228,4 +228,29 @@ test("C172 con ALT y HDG: el AP vuela y la palanca lo sigue; el acelerador no se
   assert.ok(Math.abs(s.e.altFt - 8000) <= 60, `alt ${s.e.altFt}`);
   assert.ok(Math.abs(s.e.cabeceo - aObjetivos(s.mandos, C172).cabeceo) < 1, "la palanca sigue al cabeceo del AP");
   assert.equal(s.mandos.colectivo, acelerador);
+});
+
+test("C172: al desconectarse el AP por velocidad baja la palanca va al centro y, sin tocar nada, no entra en pérdida", () => {
+  let s = inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172");
+  s = { ...s, ap: pulsar(pulsar(s.ap, "AP", s.e, s.sel), "ALT", s.e, s.sel), mandos: { ...s.mandos, colectivo: 0 } };
+  let i = 0;
+  while (s.ap.ap && i++ < 6000) s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.ap.ap, false);
+  assert.equal(s.ap.aviso, AVISO_VELOCIDAD_BAJA);
+  assert.equal(s.mandos.cy, 0);
+  let minIas = Infinity;
+  for (let j = 0; j < 30 / 0.02; j++) {
+    s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+    minIas = Math.min(minIas, s.e.ias);
+  }
+  assert.ok(minIas > C172.vs1, `IAS mínima ${minIas}`);
+});
+
+test("bocinaActiva: solo en el C172, con aviso de pérdida y sin pausa", () => {
+  const lento = (x: Sim): Sim => ({ ...x, e: { ...x.e, ias: 45 } });
+  const aire = lento(inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172"));
+  assert.equal(bocinaActiva(aire), true);
+  assert.equal(bocinaActiva({ ...aire, pausa: true }), false);
+  assert.equal(bocinaActiva(lento(inicio(gdl, { vor, distNm: 10, altFt: 8000 }))), false);
+  assert.equal(bocinaActiva(inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172")), false);
 });
