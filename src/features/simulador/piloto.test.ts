@@ -2,7 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { H135 } from "./ficha.ts";
 import { paso, potenciaRequerida, sigma, type Estado, type Objetivos, type Viento } from "./modelo.ts";
-import { AP_APAGADO, pilotar, pulsar, type EstadoAp, type Selecciones } from "./piloto.ts";
+import { C172, vPerdida } from "./fichaAvion.ts";
+import { ajusteNivelado, pasoAvion } from "./modeloAvion.ts";
+import { AP_APAGADO, AVISO_VELOCIDAD_BAJA, pilotar, pilotarAvion, pulsar, type EstadoAp, type Selecciones } from "./piloto.ts";
 import { guiaVor, recibirNav, type Guia } from "./radios.ts";
 import type { Vor } from "./datos.ts";
 
@@ -140,4 +142,76 @@ test("los pedales siempre son los del piloto", () => {
   const { e, manual } = crucero(120, 5000);
   const r = pilotar(encender(e, sel0, "HDG", "ALT"), e, sel0, null, { ...manual, pedales: 0.4 }, SIN_TOCAR, H135, 0, DT);
   assert.equal(r.objetivos.pedales, 0.4);
+});
+
+// ---- Avión (C172): los modos verticales mueven el cabeceo; el acelerador es del cadete.
+const cruceroAvion = (ias: number, alt: number, potencia?: number): { e: Estado; manual: Objetivos } => {
+  const a = ajusteNivelado(C172, ias, alt);
+  return {
+    e: { lat: 20, lon: -103, altFt: alt, ias, gs: ias, vs: 0, cabeceo: a.cabeceo, inclinacion: 0, rumboV: 0, track: 0, vLat: 0, colectivo: a.potencia, enTierra: false, bola: 0 },
+    manual: { cabeceo: a.cabeceo, inclinacion: 0, colectivo: potencia ?? a.potencia, pedales: 0 },
+  };
+};
+function volarAvion(
+  e: Estado, ap: EstadoAp, sel: Selecciones, manual: Objetivos, s: number,
+  opts: { tocado?: (t: number) => { lat: boolean; lon: boolean }; cada?: (e: Estado, ap: EstadoAp, o: Objetivos) => void } = {},
+) {
+  for (let i = 0; i < s / DT; i++) {
+    const r = pilotarAvion(ap, e, sel, null, manual, opts.tocado?.(i * DT) ?? { lat: false, lon: false }, C172, 0, 0, DT);
+    ap = r.ap;
+    e = pasoAvion(e, r.objetivos, C172, 0, false, { dir: 0, kt: 0 }, -1000, DT);
+    opts.cada?.(e, ap, r.objetivos);
+  }
+  return { e, ap };
+}
+
+test("avión: ALT sostiene la altitud ±50 ft por 60 s a potencia de crucero", () => {
+  const { e, manual } = cruceroAvion(100, 5000);
+  let peor = 0;
+  volarAvion(e, encender(e, sel0, "ALT"), sel0, manual, 60, { cada: (x) => (peor = Math.max(peor, Math.abs(x.altFt - 5000))) });
+  assert.ok(peor <= 50, `se desvió ${peor} ft`);
+});
+
+test("avión: VS 500 con potencia completa sube entre 400 y 600 ft/min", () => {
+  const { e, manual } = cruceroAvion(90, 3000, 1);
+  const sel = { ...sel0, vsSel: 500 };
+  const r = volarAvion(e, encender(e, sel, "VS"), sel, manual, 40);
+  assert.ok(r.e.vs >= 400 && r.e.vs <= 600, `vs ${r.e.vs}`);
+  assert.equal(r.ap.vert, "VS");
+});
+
+test("avión: ALT.A captura la altitud seleccionada ±100 ft", () => {
+  const { e, manual } = cruceroAvion(90, 3000, 1);
+  const sel = { ...sel0, altSel: 4000, vsSel: 500 };
+  const r = volarAvion(e, encender(e, sel, "ALTA"), sel, manual, 180);
+  assert.ok(Math.abs(r.e.altFt - 4000) <= 100, `alt ${r.e.altFt}`);
+  assert.equal(r.ap.vert, "ALT");
+});
+
+test("avión: el AP mueve el cabeceo, nunca el acelerador", () => {
+  const { e, manual } = cruceroAvion(90, 3000, 0.8);
+  const sel = { ...sel0, altSel: 4000, vsSel: 500 };
+  volarAvion(e, encender(e, sel, "ALTA", "HDG"), sel, manual, 30, { cada: (_x, _ap, o) => assert.equal(o.colectivo, 0.8) });
+});
+
+test("avión: tocar el elevador desconecta el vertical, no el lateral", () => {
+  const { e, manual } = cruceroAvion(100, 5000);
+  const r = volarAvion(e, encender(e, sel0, "ALT", "HDG"), sel0, manual, 2, { tocado: (t) => ({ lat: false, lon: t > 1 && t < 1.1 }) });
+  assert.equal(r.ap.vert, "ATT");
+  assert.equal(r.ap.lat, "HDG");
+  assert.equal(r.ap.ap, true);
+});
+
+test("avión: con ralentí en ALT se desconecta antes de la pérdida", () => {
+  const { e, manual } = cruceroAvion(100, 5000, 0);
+  let minimaConAp = Infinity;
+  let aviso: string | null = null;
+  volarAvion(e, encender(e, sel0, "ALT"), sel0, manual, 120, {
+    cada: (x, ap) => {
+      if (ap.ap) minimaConAp = Math.min(minimaConAp, x.ias);
+      else aviso ??= ap.aviso;
+    },
+  });
+  assert.equal(aviso, AVISO_VELOCIDAD_BAJA);
+  assert.ok(minimaConAp >= vPerdida(C172, 0, 0), `bajó a ${minimaConAp} kt con el AP`);
 });

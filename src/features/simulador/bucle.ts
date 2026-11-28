@@ -4,7 +4,7 @@ import { C172, flapsSiguientes } from "./fichaAvion.ts";
 import type { Vor } from "./datos.ts";
 import { aObjetivos, avanzarTeclado, tocados, type Mandos, type Teclas } from "./mandos.ts";
 import { enPlataforma, paso, potenciaRequerida, sigma, type Estado, type Viento } from "./modelo.ts";
-import { AP_APAGADO, pilotar, type EstadoAp, type Selecciones } from "./piloto.ts";
+import { AP_APAGADO, pilotar, pilotarAvion, type EstadoAp, type Selecciones } from "./piloto.ts";
 import { ajusteNivelado, pasoAvion } from "./modeloAvion.ts";
 import { guiaGps, guiaVor, recibirNav, type Guia } from "./radios.ts";
 
@@ -62,9 +62,15 @@ export function avanzar(s: Sim, teclas: Teclas, vors: Vor[], suelo: (lat: number
     const g = teclas.has("KeyG");
     const arriba = teclas.has("KeyT");
     const flaps = s.flapsListo && g !== arriba ? flapsSiguientes(C172, s.flaps, g ? 1 : -1, s.e.ias) : s.flaps;
+    const { ap, objetivos } = pilotarAvion(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, C172), toc, C172, flaps, decl, DT);
+    // La palanca sigue al AP (alerones con el lateral, elevador con el vertical); el acelerador nunca.
+    if (ap.ap) {
+      if (ap.lat !== "ATT") mandos = { ...mandos, cx: objetivos.inclinacion / C172.inclinacionMax };
+      if (ap.vert !== "ATT") mandos = { ...mandos, cy: objetivos.cabeceo < 0 ? -objetivos.cabeceo / C172.cabeceoMax : -objetivos.cabeceo / C172.cabeceoArribaMax };
+    }
     if (!s.motor) mandos = { ...mandos, colectivo: 0 };
-    const e = pasoAvion(s.e, aObjetivos(mandos, C172), C172, flaps, teclas.has("Space"), s.viento, sueloFt, DT);
-    return { ...s, e, mandos, previos: mandos, flaps, flapsListo: !g && !arriba, t: s.t + DT };
+    const e = pasoAvion(s.e, s.motor ? objetivos : { ...objetivos, colectivo: 0 }, C172, flaps, teclas.has("Space"), s.viento, sueloFt, DT);
+    return { ...s, e, mandos, previos: mandos, ap, flaps, flapsListo: !g && !arriba, t: s.t + DT };
   }
   const { ap, objetivos } = pilotar(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, H135), toc, H135, decl, DT);
   // Mientras el AP manda un eje, la palanca lo sigue: al apagarlo no hay salto.

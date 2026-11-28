@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aNm, rumbo } from "../home/navGeo.ts";
+import { aNm, difAngulo, rumbo } from "../home/navGeo.ts";
 import { alternarMotor, avanzar, inicio, pasosPendientes, type Sim } from "./bucle.ts";
 import type { Vor } from "./datos.ts";
+import { C172 } from "./fichaAvion.ts";
+import { aObjetivos } from "./mandos.ts";
+import { pulsar } from "./piloto.ts";
 import { recibirNav } from "./radios.ts";
 
 const nada = new Set<string>();
@@ -207,10 +210,22 @@ test("la barra espaciadora frena el C172 en tierra", () => {
 });
 
 test("volver al H135 después del C172 no hereda flaps ni aeronave", () => {
-  let c = inicio(cabecera, undefined, "c172");
-  c = { ...c, flaps: 30 };
+  const c = avanzar({ ...inicio(cabecera, undefined, "c172"), flaps: 30 }, nada, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(c.flaps, 30);
   const h = inicio(gdl, undefined, "h135");
   assert.equal(h.flaps, 0);
   assert.equal(h.aeronave, "h135");
   assert.deepEqual(avanzar(h, nada, [vor], sinSuelo, 5016, 7.3).e, avanzar(inicio(gdl), nada, [vor], sinSuelo, 5016, 7.3).e);
+});
+
+test("C172 con ALT y HDG: el AP vuela y la palanca lo sigue; el acelerador no se mueve", () => {
+  let s = inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172");
+  const acelerador = s.mandos.colectivo;
+  s = { ...s, ap: pulsar(pulsar(pulsar(s.ap, "AP", s.e, s.sel), "ALT", s.e, s.sel), "HDG", s.e, { ...s.sel }), sel: { ...s.sel, hdg: (s.sel.hdg + 30) % 360 } };
+  for (let i = 0; i < 1500; i++) s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.ap.vert, "ALT");
+  assert.ok(Math.abs(difAngulo(s.e.rumboV - 7.3, s.sel.hdg)) < 3, `rumbo ${s.e.rumboV - 7.3} vs ${s.sel.hdg}`);
+  assert.ok(Math.abs(s.e.altFt - 8000) <= 60, `alt ${s.e.altFt}`);
+  assert.ok(Math.abs(s.e.cabeceo - aObjetivos(s.mandos, C172).cabeceo) < 1, "la palanca sigue al cabeceo del AP");
+  assert.equal(s.mandos.colectivo, acelerador);
 });

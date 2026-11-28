@@ -37,6 +37,13 @@ export function ajusteNivelado(f: FichaAvion, ias: number, altFt: number): { pot
   return { potencia: clamp((resistencia * Math.max(tas, f.empujeVmin)) / (s * f.potencia), 0, 1), cabeceo: alfaRequerido(f, 0, ias, 1) - f.incidencia };
 }
 
+/** Cabeceo que da esa VS a esa IAS (para el piloto automático del avión). */
+export function cabeceoPara(f: FichaAvion, flaps: number, e: Estado, vs: number): number {
+  const tas = Math.max(e.ias / Math.sqrt(sigma(e.altFt)), 30);
+  const gamma = Math.asin(clamp(vs / (tas * FPM_POR_KT), -0.5, 0.5)) / RAD;
+  return alfaRequerido(f, flaps, e.ias, 1 / Math.cos(e.inclinacion * RAD)) - f.incidencia + gamma;
+}
+
 function mover(lat: number, lon: number, norte: number, este: number, dt: number) {
   const la = lat + (norte * dt) / 3600 / NM_POR_GRADO;
   return { lat: la, lon: lon + (este * dt) / 3600 / (NM_POR_GRADO * Math.cos(la * RAD)) };
