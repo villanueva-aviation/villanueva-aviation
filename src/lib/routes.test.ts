@@ -13,3 +13,9 @@ test("«Nuevo» sale el 31 de diciembre y se quita sola el 1 de enero", () => {
   assert.equal(esNuevo(instructor, Date.parse("2027-01-01T12:00:00-06:00")), false);
   assert.equal(esNuevo(NAV_LINKS[0]), false);
 });
+
+test("las clases 1 a 1 se ven en la barra superior", () => {
+  const clases = NAV_LINKS.find((l) => l.label === "Clases");
+  assert.ok(clases && !("soloMenus" in clases));
+  assert.equal(clases.to, "/asesorias");
+});

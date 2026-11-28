@@ -183,7 +183,7 @@ export function Navbar() {
         </div>
 
         <div className="relative mx-auto flex max-w-[100rem] items-center justify-between gap-4 px-6 py-3 md:px-8 lg:px-10">
-          <Logo />
+          <Logo className="shrink-0" />
 
           <nav className="hidden items-center xl:flex">
             {NAV_LINKS.filter((link) => !("soloMenus" in link)).map((link, i) => (
@@ -213,8 +213,8 @@ export function Navbar() {
                         strokeWidth={1.75}
                         className={
                           isActive
-                            ? "text-gold-400"
-                            : "text-white/40 transition-transform duration-200 group-hover:scale-110 group-hover:text-gold-400"
+                            ? "hidden text-gold-400 2xl:block"
+                            : "hidden text-white/40 transition-transform duration-200 group-hover:scale-110 group-hover:text-gold-400 2xl:block"
                         }
                       />
                       {link.label}

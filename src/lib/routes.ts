@@ -96,6 +96,7 @@ export const NAV_LINKS = [
   { label: "Aprende", to: ROUTES.aprende, icon: GraduationCap },
   // «Nuevo» se quita sola el 1 de enero (hora de México).
   { label: "Instructor", to: ROUTES.instructor, icon: Headset, nuevoHasta: "2027-01-01T00:00:00-06:00" },
+  { label: "Clases", to: ROUTES.asesorias, icon: Compass },
   { label: "Comunidad", to: ROUTES.comunidad, icon: Users },
   { label: "Contenido Exclusivo", to: ROUTES.contenidoExclusivo, icon: Sparkles },
   // Fuera de la barra superior: aparecen en el menú móvil y en el pie. Lo de cadete (Mi Formación, Tracker...) vive en CADET_TABS.
@@ -103,7 +104,6 @@ export const NAV_LINKS = [
   { label: "Flota", to: ROUTES.flota, icon: Plane, soloMenus: true },
   { label: "Aventura", to: ROUTES.aventura, icon: Route, soloMenus: true },
   { label: "Academia", to: ROUTES.academia, icon: BookOpen, soloMenus: true },
-  { label: "Asesorías", to: ROUTES.asesorias, icon: Compass, soloMenus: true },
   { label: "Quiénes somos", to: ROUTES.quienesSomos, icon: Info, soloMenus: true },
 ];
 

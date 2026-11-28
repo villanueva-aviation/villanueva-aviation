@@ -212,14 +212,14 @@ export function Home() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-white/70">
               La Academia es gratis: teoría real de Fundamentos a IFR, con ejercicios para el simulador. Y si quieres ir más
-              rápido, el fundador te arma un plan en asesorías 1 a 1.
+              rápido, toma clases 1 a 1 de simulador con el fundador.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Button to={ROUTES.aprende} variant="primary">
                 Ver todo en Aprende <ArrowRight size={16} />
               </Button>
               <Button to={ROUTES.asesorias} variant="secondary">
-                Asesorías 1 a 1
+                Clases 1 a 1
               </Button>
             </div>
           </div>
