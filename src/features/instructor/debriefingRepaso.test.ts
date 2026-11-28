@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import { CHECKLIST_VOZ_C172 } from "../../data/checklistVozC172.ts";
 import { crearChecklist, type Checklist } from "./checklistVoz.ts";
 import type { ResultadoComun } from "./maniobras.ts";
-import { crearRepaso, type EstadoRepaso } from "./repaso.ts";
+import { avionDe, crearRepaso, type EstadoRepaso } from "./repaso.ts";
+import { TITULO_SIM_WEB } from "./simWeb.ts";
 import { debriefingRepaso, esperaApagado, paraGuardarRepaso } from "./debriefingRepaso.ts";
 
 const res = (aprobado: boolean, calificacion = aprobado ? 90 : 50): ResultadoComun => ({ aprobado, calificacion, elementos: {}, avisos: [], muestras: [] });
@@ -134,4 +135,12 @@ test("otro avión: sin checklist no hay parte de checklist, y las velocidades de
   const arrow = debriefingRepaso({ ...e, avion: { nombre: "Piper Arrow III", voz: "arrow", c172: false } }, checklist(), "en");
   assert.equal(arrow.partes[0].id, "checklist");
   assert.deepEqual(arrow.partes[1].notas, ["Speeds: no data for this aircraft"]);
+});
+
+test("simulador web: nunca hay checklist (Erik, 2026-11-28): ni parte en el debriefing ni reprueba sin leerlo", () => {
+  const e = { ...repaso("checkride", CUATRO), avion: avionDe(TITULO_SIM_WEB) };
+  assert.equal(e.avion.voz, null);
+  const d = debriefingRepaso(e, crearChecklist(CHECKLIST_VOZ_C172), "es");
+  assert.ok(!d.partes.some((p) => p.id === "checklist"));
+  assert.equal(d.aprobado, true);
 });

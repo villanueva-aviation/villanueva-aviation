@@ -117,6 +117,10 @@ const T = {
     ],
     abreMsfs: "Abre MSFS 2020",
     conectadoWeb: "Conectado al simulador web",
+    // Simulador web: sin checklist en este ni en los que vengan; la lección es solo de IFR (Erik, 2026-11-28).
+    webInicio: "Vuelo completo en el H135, de la plataforma hasta apagar el motor. Aquí no hay checklist: la lección es solo de IFR.",
+    webFin: "Regresa, aterriza donde quieras y apaga el motor.",
+    rampaWeb: "En la plataforma: sintoniza el VOR",
     etapaIfr: { salida: "Subiendo: sintoniza el VOR", maniobra: "Ejercicios", "fuera-de-zona": "Sin señal del VOR" } as Partial<Record<EtapaRepaso, string>>,
     ejercicio: (n: number, de: number) => `Ejercicio ${n} de ${de}`,
     siguienteIfr: "Siguiente ejercicio",
@@ -204,6 +208,9 @@ const T = {
     ],
     abreMsfs: "Open MSFS 2020",
     conectadoWeb: "Connected to the web simulator",
+    webInicio: "A full flight in the H135, from the ramp until engine shutdown. There is no checklist here: the lesson is IFR only.",
+    webFin: "Come back, land wherever you like and shut down the engine.",
+    rampaWeb: "On the ramp: tune the VOR",
     etapaIfr: { salida: "Climbing: tune the VOR", maniobra: "Exercises", "fuera-de-zona": "No VOR signal" } as Partial<Record<EtapaRepaso, string>>,
     ejercicio: (n: number, de: number) => `Exercise ${n} of ${de}`,
     siguienteIfr: "Next exercise",
@@ -446,7 +453,7 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
   }, [enManiobra, paso, ev, muestra, avisoCrudo, decir, idioma, def]);
 
   // IFR en un avión sin checklist por voz: sin checklist (el cadete lo hace por su cuenta) y fuera del debriefing.
-  const conChecklist = !repaso?.avion || repaso.avion.voz !== null;
+  const conChecklist = !web && (!repaso?.avion || repaso.avion.voz !== null);
   const nombreAvion = repaso?.avion?.nombre ?? (ifr && muestra ? avionDe(muestra.titulo).nombre : "C172");
 
   // Al apagar el motor todavía faltan puntos del «Apagado»: el debriefing espera a que cierre la sección (hasta 60 s).
@@ -813,10 +820,10 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
         {rangoAlt && <AltitudVueloForm valor={altitudElegida} cambiar={setAltitud} rango={rangoAlt} idioma={idioma} />}
         <ol className="list-decimal space-y-2 rounded-xl border border-white/10 bg-navy-950/60 p-5 pl-9 text-sm leading-relaxed text-white/85">
           {(ifr ? [
-            ...t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(0, 2),
+            ...(web ? [t.webInicio] : t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(0, 2)),
             // La teoría corta de la maniobra, sin el saludo ni el «Listo, empiezo».
             ...(leccion.llegada ? briefingLlegada(idioma) : leccion.maniobra ? MANIOBRAS[leccion.maniobra].briefing(idioma, nivel).slice(1, -1) : []),
-            ...t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(2),
+            ...t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(2).map((l, i, a) => (web && i === a.length - 2 ? t.webFin : l)),
           ] : t.briefing(
             leccion.maniobra ? nombreManiobra(leccion.maniobra, idioma) : null,
             // Los circuitos se vuelan en el aeropuerto: su briefing sin la primera línea («Hoy vas a practicar…»).
@@ -825,7 +832,7 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
             altitudElegida ?? undefined,
           )).map((l) => <li key={l}>{l}</li>)}
         </ol>
-        <div className="space-y-1.5 text-sm">
+        {!web && <div className="space-y-1.5 text-sm">
           <p className="text-white/70">{t.alRevisar}</p>
           <div className="flex gap-2" role="radiogroup" aria-label={t.alRevisar}>
             {MODOS_PUNTO.map((x) => (
@@ -835,7 +842,7 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
               </button>
             ))}
           </div>
-        </div>
+        </div>}
         {!escucha.supported && <p className="text-sm text-gold-300">{t.sinMicrofono}</p>}
         {aMedias && (
           <section className="space-y-2 rounded-xl border border-gold-500/40 p-4 text-sm text-white/85">
@@ -870,7 +877,7 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
       {cabecera}
       <section className="space-y-1 rounded-xl border border-white/10 bg-navy-950/60 p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-300">
-          {t.modo[repaso.modo]} · {NOMBRE_NIVEL[idioma][repaso.nivel]} · {(ifr && t.etapaIfr[repaso.etapa]) || t.etapa[repaso.etapa]}
+          {t.modo[repaso.modo]} · {NOMBRE_NIVEL[idioma][repaso.nivel]} · {(web && repaso.etapa === "rampa" && t.rampaWeb) || (ifr && t.etapaIfr[repaso.etapa]) || t.etapa[repaso.etapa]}
         </p>
         {actualId && (
           <p className="font-display text-lg font-bold text-white">
