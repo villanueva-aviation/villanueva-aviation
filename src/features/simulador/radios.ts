@@ -7,6 +7,9 @@ export type Posicion = { lat: number; lon: number; altFt: number };
 export type LecturaNav = { vor: Vor; radial: number; desvGrados: number; desde: boolean; dmeNm: number | null; distNm: number };
 export type Guia = { curso: number; xtkNm: number; distNm: number };
 
+/** Marcación magnética hacia la estación (la aguja BRG), o null sin señal. */
+export const marcacion = (l: LecturaNav | null): number | null => (l ? (l.radial + 180) % 360 : null);
+
 const RAD = Math.PI / 180;
 const FT_POR_NM = 6076;
 

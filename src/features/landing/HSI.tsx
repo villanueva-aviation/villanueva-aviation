@@ -47,16 +47,18 @@ interface PropsRosa {
   marcador: number;
   /** Solo el simulador: true = FROM, false = TO, null = sin señal (bandera NAV). Sin la prop, TO como siempre. */
   desde?: boolean | null;
-  /** Marcación magnética de la segunda aguja (magenta), o null para ocultarla. */
+  /** Marcaciones magnéticas de las agujas BRG1 (línea sencilla) y BRG2 (línea doble), o null para ocultarlas. */
+  brg1?: number | null;
   brg2?: number | null;
   /** Color de la aguja de curso: verde VOR, magenta GPS. */
   colorCurso?: string;
 }
 
 export const MAGENTA = "#e04cd6";
+export const CIAN = "#4cc9f0";
 
 /** El interior del HSI dibujado alrededor de (160, 160): rosa, marcador, aguja de curso y avión. Lo reusa el PFD. */
-export function RosaHSI({ rumbo, desviacion, curso = 360, marcador, desde, brg2, colorCurso = VERDE }: PropsRosa) {
+export function RosaHSI({ rumbo, desviacion, curso = 360, marcador, desde, brg1, brg2, colorCurso = VERDE }: PropsRosa) {
   const marcas = [];
   for (let g = 0; g < 360; g += 5) {
     const mayor = g % 10 === 0;
@@ -83,12 +85,19 @@ export function RosaHSI({ rumbo, desviacion, curso = 360, marcador, desde, brg2,
         <path d={`M${C - 10} ${C - R - 3} h20 v-7 h-6 l-4 5 l-4 -5 h-6 Z`} fill="#d4af37" transform={`rotate(${marcador} ${C} ${C})`} />
       </g>
 
-      {brg2 != null && (
-        <g transform={`rotate(${brg2 - rumbo} ${C} ${C})`} stroke={MAGENTA} strokeWidth="3" fill="none">
-          <line x1={C} y1={C - R + 4} x2={C} y2={C - 86} />
-          <line x1={C} y1={C + 86} x2={C} y2={C + R - 4} />
-          <path d={`M${C - 8} ${C - R + 18} l8 -14 l8 14`} />
-        </g>
+      {[brg1, brg2].map(
+        (b, i) =>
+          b != null && (
+            <g key={i} transform={`rotate(${b - rumbo} ${C} ${C})`} stroke={CIAN} strokeWidth={i ? 2 : 3} fill="none">
+              {(i ? [-4, 4] : [0]).map((dx) => (
+                <g key={dx}>
+                  <line x1={C + dx} y1={C - R + 4} x2={C + dx} y2={C - 86} />
+                  <line x1={C + dx} y1={C + 86} x2={C + dx} y2={C + R - 4} />
+                </g>
+              ))}
+              <path d={i ? `M${C - 12} ${C - R + 22} l12 -17 l12 17` : `M${C - 8} ${C - R + 18} l8 -14 l8 14`} />
+            </g>
+          ),
       )}
 
       {/* Aguja de curso VOR1 con barra de desviación */}

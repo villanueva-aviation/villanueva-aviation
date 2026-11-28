@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ajustarFrecuencia, alcanceNm, guiaGps, recibirNav } from "./radios.ts";
+import { ajustarFrecuencia, alcanceNm, guiaGps, marcacion, recibirNav } from "./radios.ts";
 import type { Vor } from "./datos.ts";
 
 const cerca = (a: number, b: number, tol: number) => assert.ok(Math.abs(a - b) <= tol, `${a} != ${b} ±${tol}`);
@@ -82,4 +82,13 @@ test("guiaVor da el curso verdadero (OBS + declinación) y el xtk con el signo d
   const g = guiaVor(l, 85);
   assert.equal(g.curso, 90);
   cerca(g.xtkNm, -10 * Math.sin((5 * Math.PI) / 180), 0.05);
+});
+
+test("marcación de la aguja BRG: hacia la estación (radial + 180), y null sin señal", () => {
+  const v = vor({ decl: 5 });
+  // Radial magnético 090 = verdadero 095.
+  const l = recibirNav(117.5, 0, enRadial(v, 95, 12), [v])!;
+  cerca(marcacion(l)!, 270, 0.5);
+  cerca(marcacion(recibirNav(117.5, 0, enRadial(v, 355, 12), [v]))!, 170, 0.5);
+  assert.equal(marcacion(null), null);
 });
