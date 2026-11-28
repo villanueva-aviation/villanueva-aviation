@@ -80,3 +80,11 @@ test("asignación clásica: solo flechas, Re Pág / Av Pág, Z, X y C", () => {
   assert.equal(traducir("KeyW", "flechas"), null);
   assert.equal(traducir("KeyQ", "flechas"), null);
 });
+
+test("flaps y frenos pasan en las dos asignaciones", () => {
+  assert.equal(traducir("Space", "flechas"), "Space");
+  assert.equal(traducir("Space", "wasd"), "Space");
+  assert.equal(traducir("KeyG", "wasd"), "KeyG");
+  assert.equal(traducir("KeyT", "flechas"), "KeyT");
+  assert.equal(traducir("KeyH", "wasd"), null);
+});

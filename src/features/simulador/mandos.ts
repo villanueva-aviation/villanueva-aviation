@@ -1,4 +1,5 @@
 // Mandos del piloto: teclado, ratón y palancas táctiles llevados a cíclico, colectivo y pedales.
+// En el avión los mismos ejes son palanca (cx alerones, cy elevador), acelerador (colectivo) y timón (pedales).
 import type { Ficha } from "./ficha.ts";
 import type { Objetivos } from "./modelo.ts";
 
@@ -10,8 +11,9 @@ export const MANTENER = "Mantener";
 
 /** Dos asignaciones del teclado: la clásica y WASD (para laptops sin Re Pág / Av Pág). */
 export type Asignacion = "flechas" | "wasd";
-const CLASICAS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "KeyZ", "KeyX", "KeyC"]);
-const WASD: Record<string, string> = { KeyW: "ArrowUp", KeyS: "ArrowDown", KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyR: "PageUp", KeyF: "PageDown", KeyQ: "KeyZ", KeyE: "KeyX", KeyC: "KeyC" };
+// Space = frenos, G/T = flaps abajo/arriba (avión); iguales en las dos asignaciones.
+const CLASICAS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "KeyZ", "KeyX", "KeyC", "Space", "KeyG", "KeyT"]);
+const WASD: Record<string, string> = { KeyW: "ArrowUp", KeyS: "ArrowDown", KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyR: "PageUp", KeyF: "PageDown", KeyQ: "KeyZ", KeyE: "KeyX", KeyC: "KeyC", Space: "Space", KeyG: "KeyG", KeyT: "KeyT" };
 
 /** La tecla clásica que corresponde a `codigo` en la asignación elegida (la que lee avanzarTeclado), o null si no es del simulador. */
 export function traducir(codigo: string, a: Asignacion): string | null {
@@ -50,7 +52,7 @@ export function aplicarRaton(m: Mandos, dx: number, dy: number, rueda: number, b
   };
 }
 
-export function aObjetivos(m: Mandos, f: Ficha): Objetivos {
+export function aObjetivos(m: Mandos, f: Pick<Ficha, "cabeceoMax" | "cabeceoArribaMax" | "inclinacionMax">): Objetivos {
   return {
     cabeceo: -m.cy * (m.cy > 0 ? f.cabeceoMax : f.cabeceoArribaMax),
     inclinacion: m.cx * f.inclinacionMax,
