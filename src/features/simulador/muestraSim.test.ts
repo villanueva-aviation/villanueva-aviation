@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { difAngulo } from "../home/navGeo.ts";
-import { TITULO_SIM_WEB } from "../instructor/simWeb.ts";
+import { TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "../instructor/simWeb.ts";
 import { inicio, type Sim } from "./bucle.ts";
 import type { AeropuertoSim, Vor } from "./datos.ts";
 import { aAeropuerto, aeropuertoCercano, aMuestra, apMueve, aVorSim } from "./muestraSim.ts";
@@ -115,4 +115,15 @@ test("aeropuertoCercano: el más cercano a 5 NM o menos", () => {
 
 test("aVorSim conserva ident, posición, frecuencia y DME", () => {
   assert.deepEqual(aVorSim(vor), { ident: "GDL", region: "", lat: vor.lat, lon: vor.lon, mhz: 117.3, dme: true });
+});
+
+test("aMuestra: el avión manda su título y su peso; el H135 los suyos", () => {
+  const x = { t: 0, sueloFt: 5000, decl: 7.3, vors: [vor] };
+  const avion = aMuestra(inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172"), x);
+  assert.equal(avion.titulo, "C172 simulador web");
+  assert.equal(avion.titulo, TITULO_SIM_WEB_AVION);
+  assert.equal(avion.peso, 2300);
+  const heli = aMuestra(enAire(), x);
+  assert.equal(heli.titulo, TITULO_SIM_WEB);
+  assert.equal(heli.peso, 5500);
 });

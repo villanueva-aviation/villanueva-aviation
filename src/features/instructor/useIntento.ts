@@ -6,7 +6,7 @@ import type { IntentoManiobra } from "./reglasIntentos.ts";
 import type { IntentoSesion, Modo } from "./sesion.ts";
 import { useLector } from "./useLector.ts";
 import { useFuenteMuestras } from "./fuenteMuestras.ts";
-import { anulaPorAp, MOTIVO_AP, TITULO_SIM_WEB } from "./simWeb.ts";
+import { anulaPorAp, MOTIVO_AP } from "./simWeb.ts";
 import { sugerirNivel, type Nivel } from "./nivel.ts";
 
 const CLAVE_NIVEL = "instructor-nivel";
@@ -84,7 +84,7 @@ export function useIntento(def: DefManiobra, opciones: Opciones = {}) {
     async (r: ResultadoComun, m: Modo): Promise<string | null> => {
       const d = defRef.current;
       setGuardado({ id: null, error: null, guardando: true });
-      const res = await guardarIntento({ maniobra: d.id, avion: fuente ? TITULO_SIM_WEB : d.avion, modo: m, resultado: r, detalle: d.paraGuardar(r), sesionId: op.current.sesionId });
+      const res = await guardarIntento({ maniobra: d.id, avion: fuente ? fuente.titulo : d.avion, modo: m, resultado: r, detalle: d.paraGuardar(r), sesionId: op.current.sesionId });
       setGuardado({ ...res, guardando: false });
       if (res.id) cargarIntentos();
       return res.id;

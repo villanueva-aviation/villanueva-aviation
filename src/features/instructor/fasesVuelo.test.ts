@@ -4,7 +4,7 @@ import type { Muestra } from "./evaluador.ts";
 import { AEROPUERTO_PRUEBA, type Aeropuerto } from "./aeropuertoSim.ts";
 import { armarVuelo, avanzarVuelo, type EvaluacionVuelo, type FaseVuelo } from "./fasesVuelo.ts";
 import { simularVuelo } from "./simularVuelo.ts";
-import { TITULO_SIM_WEB } from "./simWeb.ts";
+import { TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "./simWeb.ts";
 
 /** Pasa las muestras por el evaluador; `aero(i)` es el aeropuerto que manda el lector en la muestra i. */
 const hasta = (ms: Muestra[], aero: (i: number) => Aeropuerto | null = () => AEROPUERTO_PRUEBA) => {
@@ -143,4 +143,6 @@ test("simulador web: apagar sobre la pista termina el vuelo (el helicóptero no 
   const fin = (xs: Muestra[]) => xs.slice(1).reduce((ev, m) => avanzarVuelo(ev, m, AEROPUERTO_PRUEBA), armarVuelo(xs[0], AEROPUERTO_PRUEBA, true)).fase;
   assert.equal(fin(enPista), "rodaje-regreso");
   assert.equal(fin(enPista.map((m) => ({ ...m, titulo: TITULO_SIM_WEB }))), "terminado");
+  // El avión web también: termina al apagar detenido.
+  assert.equal(fin(enPista.map((m) => ({ ...m, titulo: TITULO_SIM_WEB_AVION }))), "terminado");
 });

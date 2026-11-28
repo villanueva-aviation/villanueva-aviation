@@ -4,7 +4,7 @@ import { CHECKLIST_VOZ_C172 } from "../../data/checklistVozC172.ts";
 import { crearChecklist, type Checklist } from "./checklistVoz.ts";
 import type { ResultadoComun } from "./maniobras.ts";
 import { avionDe, crearRepaso, type EstadoRepaso } from "./repaso.ts";
-import { TITULO_SIM_WEB } from "./simWeb.ts";
+import { TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "./simWeb.ts";
 import { debriefingRepaso, esperaApagado, paraGuardarRepaso } from "./debriefingRepaso.ts";
 
 const res = (aprobado: boolean, calificacion = aprobado ? 90 : 50): ResultadoComun => ({ aprobado, calificacion, elementos: {}, avisos: [], muestras: [] });
@@ -142,5 +142,14 @@ test("simulador web: nunca hay checklist (Erik, 2026-11-28): ni parte en el debr
   assert.equal(e.avion.voz, null);
   const d = debriefingRepaso(e, crearChecklist(CHECKLIST_VOZ_C172), "es");
   assert.ok(!d.partes.some((p) => p.id === "checklist"));
+  assert.equal(d.aprobado, true);
+});
+
+test("avión web: sin checklist pero con las velocidades del C172", () => {
+  const avion = avionDe(TITULO_SIM_WEB_AVION);
+  assert.deepEqual(avion, { nombre: "C172", voz: null, c172: true });
+  const d = debriefingRepaso({ ...repaso("checkride", CUATRO), avion }, crearChecklist(CHECKLIST_VOZ_C172), "es");
+  assert.ok(!d.partes.some((p) => p.id === "checklist"));
+  assert.ok(!d.partes.some((p) => p.notas?.includes("Velocidades: sin datos de este avión")));
   assert.equal(d.aprobado, true);
 });

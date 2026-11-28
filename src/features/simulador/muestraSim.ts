@@ -3,18 +3,19 @@
 import { aNm, rumbo } from "../home/navGeo.ts";
 import type { Aeropuerto, TipoFrecuencia } from "../instructor/aeropuertoSim.ts";
 import type { Muestra } from "../instructor/evaluador.ts";
-import { TITULO_SIM_WEB } from "../instructor/simWeb.ts";
+import { tituloSimWeb } from "../instructor/simWeb.ts";
 import type { VorSim } from "../instructor/vorSim.ts";
 import type { Sim } from "./bucle.ts";
 import type { AeropuertoSim, Vor } from "./datos.ts";
+import { C172 } from "./fichaAvion.ts";
 import type { EstadoAp } from "./piloto.ts";
 import { recibirNav } from "./radios.ts";
 
-// ponytail: peso fijo; solo lo usa el viraje escarpado (no es lección IFR).
+// ponytail: pesos fijos; solo los usa el viraje escarpado (no es lección IFR).
 const PESO_LB = 5500;
 const FT_POR_NM = 6076.12;
 
-/** El AP mueve el helicóptero: algún modo distinto de ATT (que es la palanca del piloto). */
+/** El AP mueve la aeronave: algún modo distinto de ATT (que es la palanca del piloto). */
 export const apMueve = (ap: EstadoAp) => ap.ap && (ap.lat !== "ATT" || ap.vert !== "ATT" || ap.ias || ap.armado !== null);
 
 export function aMuestra(s: Sim, x: { t: number; sueloFt: number; decl: number; vors: Vor[] }): Muestra {
@@ -28,12 +29,12 @@ export function aMuestra(s: Sim, x: { t: number; sueloFt: number; decl: number; 
     rumbo: (((e.rumboV - x.decl) % 360) + 360) % 360,
     bola: e.bola,
     agl: e.altFt - x.sueloFt,
-    peso: PESO_LB,
+    peso: s.aeronave === "c172" ? C172.pesoLb : PESO_LB,
     enTierra: e.enTierra,
     slew: false,
     tasa: 1,
     pausa: s.pausa,
-    titulo: TITULO_SIM_WEB,
+    titulo: tituloSimWeb(s.aeronave),
     cabeceo: e.cabeceo,
     vs: e.vs,
     lat: e.lat,

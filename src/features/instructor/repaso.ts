@@ -1,6 +1,6 @@
 // Lección 13, repaso general: sorteo de maniobras, zona de trabajo y la lección de rampa a rampa. Puro, para poder probarlo.
 import { esC172, type Muestra } from "./evaluador.ts";
-import { anulaPorAp, esSimWeb, MOTIVO_AP } from "./simWeb.ts";
+import { anulaPorAp, MOTIVO_AP, TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "./simWeb.ts";
 import { AVIONES_VOZ, type AvionVoz } from "../../data/checklistVozAviones.ts";
 import type { Aeropuerto } from "./aeropuertoSim.ts";
 import { traducirMotivo, type Idioma } from "./idiomaInstructor.ts";
@@ -195,6 +195,8 @@ export interface EstadoRepaso {
 /** voz: su checklist por voz (null = no hay); c172: las velocidades del debriefing son del C172. */
 export type Avion = { nombre: string; voz: AvionVoz | null; c172: boolean };
 export function avionDe(titulo: string): Avion {
+  // El avión web: sin checklist (nunca en el simulador web), con las velocidades del C172.
+  if (titulo === TITULO_SIM_WEB_AVION) return { nombre: "C172", voz: null, c172: true };
   const voz: AvionVoz | null = esC172(titulo) ? "c172" : /152/.test(titulo) ? "c152" : /arrow|pa-?28r/i.test(titulo) ? "arrow" : null;
   return { nombre: voz ? AVIONES_VOZ[voz].nombre : titulo, voz, c172: voz === "c172" };
 }
@@ -384,8 +386,8 @@ export function alMuestrearRepaso(e: EstadoRepaso, m: Muestra, a: Aeropuerto | n
   let tomas = medirTomas(e.tomas, previo, m, vuelo.fase, e.etapa === "regreso");
   const aterrizo = nuevos.find((x) => x.tipo === "aterrizaje");
   // Sin aeropuerto no hay pistas con qué comparar: no se sabe.
-  // Simulador web: un helicóptero aterriza donde sea, así que no se califica si tocó en la pista.
-  if (aterrizo) tomas = { ...tomas, tocoEnPista: vuelo.aeropuerto && !esSimWeb(m) ? aterrizo.pista != null : null };
+  // H135 web: un helicóptero aterriza donde sea, así que no se califica si tocó en la pista (el avión web sí).
+  if (aterrizo) tomas = { ...tomas, tocoEnPista: vuelo.aeropuerto && m.titulo !== TITULO_SIM_WEB ? aterrizo.pista != null : null };
 
   let etapa: EtapaRepaso = e.etapa;
   let { zona, motivo, sinSenalDesde, avisoSenalT } = e;

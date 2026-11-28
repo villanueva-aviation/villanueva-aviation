@@ -43,6 +43,7 @@ import type { IntentoSesion, Modo } from "../features/instructor/sesion";
 import { useChecklistVoz } from "../features/instructor/useChecklistVoz";
 import { useIntento } from "../features/instructor/useIntento";
 import { useFuenteMuestras } from "../features/instructor/fuenteMuestras";
+import { TITULO_SIM_WEB_AVION } from "../features/instructor/simWeb";
 import { SelectorNivel } from "../features/instructor/SelectorNivel";
 import { Explicacion } from "../features/instructor/ExplicacionInstructor";
 import { NOMBRE_NIVEL } from "../features/instructor/nivel";
@@ -121,6 +122,9 @@ const T = {
     webInicio: "Vuelo completo en el H135, de la plataforma hasta apagar el motor. Aquí no hay checklist: la lección es solo de IFR.",
     webFin: "Regresa, aterriza donde quieras y apaga el motor.",
     rampaWeb: "En la plataforma: sintoniza el VOR",
+    webInicioAvion: "Vuelo completo en el C172, del despegue hasta apagar el motor. Aquí no hay checklist: la lección es solo de IFR.",
+    webFinAvion: "Regresa al aeropuerto de salida, aterriza en la pista y apaga el motor.",
+    rampaWebAvion: "En tierra: sintoniza el VOR",
     etapaIfr: { salida: "Subiendo: sintoniza el VOR", maniobra: "Ejercicios", "fuera-de-zona": "Sin señal del VOR" } as Partial<Record<EtapaRepaso, string>>,
     ejercicio: (n: number, de: number) => `Ejercicio ${n} de ${de}`,
     siguienteIfr: "Siguiente ejercicio",
@@ -211,6 +215,9 @@ const T = {
     webInicio: "A full flight in the H135, from the ramp until engine shutdown. There is no checklist here: the lesson is IFR only.",
     webFin: "Come back, land wherever you like and shut down the engine.",
     rampaWeb: "On the ramp: tune the VOR",
+    webInicioAvion: "A full flight in the C172, from takeoff until engine shutdown. There is no checklist here: the lesson is IFR only.",
+    webFinAvion: "Come back to the departure airport, land on the runway and shut down the engine.",
+    rampaWebAvion: "On the ground: tune the VOR",
     etapaIfr: { salida: "Climbing: tune the VOR", maniobra: "Exercises", "fuera-de-zona": "No VOR signal" } as Partial<Record<EtapaRepaso, string>>,
     ejercicio: (n: number, de: number) => `Exercise ${n} of ${de}`,
     siguienteIfr: "Next exercise",
@@ -268,7 +275,9 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
   const params = useParams();
   const numero = numeroFijo ?? params.numero;
   // Dentro del simulador web: sus muestras, su regla de acceso y sin reanudar (la posición no se recupera).
-  const web = !!useFuenteMuestras();
+  const fuenteWeb = useFuenteMuestras();
+  const web = !!fuenteWeb;
+  const avionWeb = fuenteWeb?.titulo === TITULO_SIM_WEB_AVION;
   const ifr = programa === "ifr";
   const leccion = ifr ? leccionIfrDe(numero) : leccionDe(numero);
   const menuRuta = ifr ? ROUTES.instructorIfr : ROUTES.instructorPrograma;
@@ -820,10 +829,10 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
         {rangoAlt && <AltitudVueloForm valor={altitudElegida} cambiar={setAltitud} rango={rangoAlt} idioma={idioma} />}
         <ol className="list-decimal space-y-2 rounded-xl border border-white/10 bg-navy-950/60 p-5 pl-9 text-sm leading-relaxed text-white/85">
           {(ifr ? [
-            ...(web ? [t.webInicio] : t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(0, 2)),
+            ...(web ? [avionWeb ? t.webInicioAvion : t.webInicio] : t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(0, 2)),
             // La teoría corta de la maniobra, sin el saludo ni el «Listo, empiezo».
             ...(leccion.llegada ? briefingLlegada(idioma) : leccion.maniobra ? MANIOBRAS[leccion.maniobra].briefing(idioma, nivel).slice(1, -1) : []),
-            ...t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(2).map((l, i, a) => (web && i === a.length - 2 ? t.webFin : l)),
+            ...t.briefingIfr(lineaEjercicios(leccion, modo === "checkride", idioma)).slice(2).map((l, i, a) => (web && i === a.length - 2 ? (avionWeb ? t.webFinAvion : t.webFin) : l)),
           ] : t.briefing(
             leccion.maniobra ? nombreManiobra(leccion.maniobra, idioma) : null,
             // Los circuitos se vuelan en el aeropuerto: su briefing sin la primera línea («Hoy vas a practicar…»).
@@ -877,7 +886,7 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
       {cabecera}
       <section className="space-y-1 rounded-xl border border-white/10 bg-navy-950/60 p-4">
         <p className="text-xs font-semibold uppercase tracking-wide text-gold-300">
-          {t.modo[repaso.modo]} · {NOMBRE_NIVEL[idioma][repaso.nivel]} · {(web && repaso.etapa === "rampa" && t.rampaWeb) || (ifr && t.etapaIfr[repaso.etapa]) || t.etapa[repaso.etapa]}
+          {t.modo[repaso.modo]} · {NOMBRE_NIVEL[idioma][repaso.nivel]} · {(web && repaso.etapa === "rampa" && (avionWeb ? t.rampaWebAvion : t.rampaWeb)) || (ifr && t.etapaIfr[repaso.etapa]) || t.etapa[repaso.etapa]}
         </p>
         {actualId && (
           <p className="font-display text-lg font-bold text-white">

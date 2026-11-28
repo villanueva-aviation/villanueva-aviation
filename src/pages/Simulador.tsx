@@ -21,6 +21,7 @@ import { VistaSintetica } from "../features/simulador/VistaSintetica";
 import { aNm, rumbo } from "../features/home/navGeo.ts";
 import type { Aeropuerto } from "../features/instructor/aeropuertoSim.ts";
 import { FuenteMuestrasContext, type FuenteMuestras } from "../features/instructor/fuenteMuestras.ts";
+import { tituloSimWeb } from "../features/instructor/simWeb.ts";
 import type { AeropuertoSim } from "../features/simulador/datos.ts";
 import { aAeropuerto, aeropuertoCercano, aMuestra, aVorSim } from "../features/simulador/muestraSim.ts";
 
@@ -62,6 +63,7 @@ export function Simulador() {
     const { vors, aeropuertos } = eleccion.datos;
     const vorsSim = vors.map(aVorSim);
     return {
+      titulo: tituloSimWeb(arranque.args[2] ?? "h135"),
       suscribir: (f) => {
         let crudo: AeropuertoSim | null = null;
         let aero: Aeropuerto | null = null;

@@ -13,7 +13,7 @@ import {
 import { LECCIONES, REPASO, leccionIfrDe } from "./lecciones.ts";
 import { avionDe, avionParaGuardar, conSenal, entradaDe, instruirEnRampa, nombreHecha, ponerVor } from "./repaso.ts";
 import { elegirVor } from "./vorSim.ts";
-import { MOTIVO_AP, TITULO_SIM_WEB } from "./simWeb.ts";
+import { MOTIVO_AP, TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "./simWeb.ts";
 
 test("una lección de maniobra la vuela 5 veces; el repaso sortea 4", () => {
   assert.deepEqual(maniobrasDe(LECCIONES[6]), Array(5).fill("vuelo-lento"));
@@ -540,4 +540,14 @@ test("simulador web: no se califica si tocó en la pista (un helicóptero aterri
   assert.equal(typeof msfs.e.tomas.tocoEnPista, "boolean");
   const web = correr(ponerVor(crearRepaso("practica", IFR, 2, "ifr"), VOR), vueloIfr().map((m) => ({ ...m, titulo: TITULO_SIM_WEB })));
   assert.equal(web.e.tomas.tocoEnPista, null);
+});
+
+test("avión web: aterrizar en la pista sí se califica, y su AP anula el checkride como el del H135", () => {
+  const msfs = correr(ponerVor(crearRepaso("practica", IFR, 2, "ifr"), VOR), vueloIfr());
+  const web = correr(ponerVor(crearRepaso("practica", IFR, 2, "ifr"), VOR), vueloIfr().map((m) => ({ ...m, titulo: TITULO_SIM_WEB_AVION })));
+  assert.equal(typeof web.e.tomas.tocoEnPista, "boolean");
+  assert.equal(web.e.tomas.tocoEnPista, msfs.e.tomas.tocoEnPista);
+  const ck = correr(ponerVor(crearRepaso("checkride", IFR, 2, "ifr"), VOR), vueloIfr().map((m) => ({ ...m, titulo: TITULO_SIM_WEB_AVION, autopiloto: m.agl > 1000 })));
+  assert.equal(ck.e.etapa, "invalido");
+  assert.equal(ck.e.motivo, MOTIVO_AP.es);
 });

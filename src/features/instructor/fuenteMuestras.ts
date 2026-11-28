@@ -7,7 +7,8 @@ import type { VorSim } from "./vorSim.ts";
 
 /** `aeropuerto` y `vors` conservan la misma referencia mientras no cambian. */
 export type LoteWeb = { muestras: Muestra[]; aeropuerto: Aeropuerto | null; vors: VorSim[] };
-export type FuenteMuestras = { suscribir(f: (l: LoteWeb) => void): () => void };
+/** `titulo`: el de las muestras («H135 simulador web» o «C172 simulador web»); es el avión que se guarda. */
+export type FuenteMuestras = { titulo: string; suscribir(f: (l: LoteWeb) => void): () => void };
 
 export const FuenteMuestrasContext = createContext<FuenteMuestras | null>(null);
 export const useFuenteMuestras = () => useContext(FuenteMuestrasContext);
