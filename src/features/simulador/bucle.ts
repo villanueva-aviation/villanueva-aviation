@@ -1,16 +1,22 @@
 // Estado completo del simulador y un paso fijo de física (DT). Puro: lo usa useSimulador a 50 Hz.
 import { H135 } from "./ficha.ts";
+import { C172, flapsSiguientes } from "./fichaAvion.ts";
 import type { Vor } from "./datos.ts";
 import { aObjetivos, avanzarTeclado, tocados, type Mandos, type Teclas } from "./mandos.ts";
 import { enPlataforma, paso, potenciaRequerida, sigma, type Estado, type Viento } from "./modelo.ts";
 import { AP_APAGADO, pilotar, type EstadoAp, type Selecciones } from "./piloto.ts";
+import { ajusteNivelado, pasoAvion } from "./modeloAvion.ts";
 import { guiaGps, guiaVor, recibirNav, type Guia } from "./radios.ts";
 
 export const DT = 0.02;
 const MAX_REAL = 0.1;
 
 export type Par = [number, number]; // activa, en espera
+export type Aeronave = "h135" | "c172";
 export type Sim = {
+  aeronave: Aeronave;
+  flaps: number; // avión: 0, 10, 20, 30
+  flapsListo: boolean; // ni G ni T apretadas: la siguiente pulsación mueve un paso
   e: Estado;
   mandos: Mandos;
   previos: Mandos; // mandos del paso anterior, para saber qué eje tocó el piloto
@@ -50,6 +56,16 @@ export function avanzar(s: Sim, teclas: Teclas, vors: Vor[], suelo: (lat: number
     lon: fuera.lon || t("ArrowUp", "ArrowDown", "KeyC"),
     col: fuera.col || t("PageUp", "PageDown"),
   };
+  const sueloFt = suelo(s.e.lat, s.e.lon) ?? sueloRespaldoFt;
+  if (s.aeronave === "c172") {
+    // Flaps: un paso por pulsación de G (abajo) o T (arriba); frenos con la barra espaciadora.
+    const g = teclas.has("KeyG");
+    const arriba = teclas.has("KeyT");
+    const flaps = s.flapsListo && g !== arriba ? flapsSiguientes(C172, s.flaps, g ? 1 : -1, s.e.ias) : s.flaps;
+    if (!s.motor) mandos = { ...mandos, colectivo: 0 };
+    const e = pasoAvion(s.e, aObjetivos(mandos, C172), C172, flaps, teclas.has("Space"), s.viento, sueloFt, DT);
+    return { ...s, e, mandos, previos: mandos, flaps, flapsListo: !g && !arriba, t: s.t + DT };
+  }
   const { ap, objetivos } = pilotar(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, H135), toc, H135, decl, DT);
   // Mientras el AP manda un eje, la palanca lo sigue: al apagarlo no hay salto.
   if (ap.ap) {
@@ -59,7 +75,7 @@ export function avanzar(s: Sim, teclas: Teclas, vors: Vor[], suelo: (lat: number
   }
   // Sin motor el colectivo se queda abajo (también si el AP lo pedía): al encender no hay salto.
   if (!s.motor) mandos = { ...mandos, colectivo: 0 };
-  const e = paso(s.e, s.motor ? objetivos : { ...objetivos, colectivo: 0 }, H135, s.viento, suelo(s.e.lat, s.e.lon) ?? sueloRespaldoFt, DT);
+  const e = paso(s.e, s.motor ? objetivos : { ...objetivos, colectivo: 0 }, H135, s.viento, sueloFt, DT);
   return { ...s, e, mandos, previos: mandos, ap, t: s.t + DT };
 }
 
@@ -71,8 +87,10 @@ export function alternarMotor(s: Sim): Sim {
 /** En el aire: `radial` magnético desde la estación (sin él, al sur verdadero); rumbo hacia ella. */
 export type EnElAire = { vor: Vor; distNm: number; altFt: number; radial?: number };
 
-export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV: number }, enElAire?: EnElAire): Sim {
+/** H135 en la plataforma (o en el aire); C172 alineado en la cabecera que viene en `lugar` (o en el aire). */
+export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV: number }, enElAire?: EnElAire, aeronave: Aeronave = "h135"): Sim {
   let e = enPlataforma(lugar.lat, lugar.lon, lugar.elevFt, lugar.rumboV);
+  if (aeronave === "c172") e = { ...e, cabeceo: 0 };
   let mandos: Mandos = { cx: 0, cy: 0, colectivo: 0, pedales: 0 };
   let decl = 0;
   if (enElAire) {
@@ -90,9 +108,18 @@ export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV
     const lon = vor.lon + (distNm * Math.sin(desde * RAD)) / 60 / Math.cos(vor.lat * RAD);
     e = { ...e, lat, lon, altFt, ias, gs: ias / Math.sqrt(s), cabeceo, rumboV, track: rumboV, colectivo, enTierra: false };
     mandos = { cx: 0, cy: -cabeceo / H135.cabeceoMax, colectivo, pedales: 0 };
+    if (aeronave === "c172") {
+      // Nivelado a 90 kt con flaps arriba: el elevador se queda donde lo dejas, así sostiene sin tocar nada.
+      const a = ajusteNivelado(C172, ias, altFt);
+      e = { ...e, cabeceo: a.cabeceo, colectivo: a.potencia };
+      mandos = { cx: 0, cy: a.cabeceo > 0 ? -a.cabeceo / C172.cabeceoArribaMax : -a.cabeceo / C172.cabeceoMax, colectivo: a.potencia, pedales: 0 };
+    }
   }
   const nav = enElAire?.vor.mhz ?? 108;
   return {
+    aeronave,
+    flaps: 0,
+    flapsListo: true,
     e,
     mandos,
     previos: mandos,

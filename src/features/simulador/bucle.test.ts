@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { aNm, rumbo } from "../home/navGeo.ts";
-import { alternarMotor, avanzar, inicio, pasosPendientes } from "./bucle.ts";
+import { alternarMotor, avanzar, inicio, pasosPendientes, type Sim } from "./bucle.ts";
 import type { Vor } from "./datos.ts";
 import { recibirNav } from "./radios.ts";
 
@@ -144,4 +144,73 @@ test("con el motor apagado no despega aunque suba el colectivo", () => {
 test("el motor solo se apaga en tierra", () => {
   const s = inicio(gdl, { vor, distNm: 10, altFt: 8000 });
   assert.equal(alternarMotor(s), s);
+});
+
+const cabecera = { lat: 20.52, lon: -103.31, elevFt: 5016, rumboV: 200 };
+
+test("H135 arranca igual que antes: aeronave h135, sin flaps", () => {
+  const s = inicio(gdl);
+  assert.equal(s.aeronave, "h135");
+  assert.equal(s.flaps, 0);
+  assert.equal(s.e.cabeceo, 5);
+  assert.deepEqual(inicio(gdl, undefined, "h135"), s);
+});
+
+test("C172 en tierra: motor encendido, ralentí, rumbo de la pista, nariz en el suelo", () => {
+  const s = inicio(cabecera, undefined, "c172");
+  assert.equal(s.aeronave, "c172");
+  assert.equal(s.motor, true);
+  assert.equal(s.mandos.colectivo, 0);
+  assert.equal(s.e.rumboV, 200);
+  assert.equal(s.e.cabeceo, 0);
+  assert.equal(s.e.enTierra, true);
+  assert.equal(s.e.altFt, 5016);
+});
+
+test("C172 en el aire a 90 kt sostiene la altitud ±150 ft por 20 s sin tocar nada", () => {
+  let s = inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172");
+  assert.equal(s.e.ias, 90);
+  for (let i = 0; i < 1000; i++) s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+  assert.ok(Math.abs(s.e.altFt - 8000) <= 150, `alt ${s.e.altFt}`);
+  assert.ok(Math.abs(s.e.ias - 90) <= 10, `ias ${s.e.ias}`);
+  assert.equal(s.flaps, 0);
+});
+
+test("G baja los flaps un paso por pulsación, T los sube", () => {
+  let s = inicio(cabecera, undefined, "c172");
+  const g = new Set(["KeyG"]);
+  for (let i = 0; i < 10; i++) s = avanzar(s, g, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.flaps, 10);
+  s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+  s = avanzar(s, g, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.flaps, 20);
+  s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+  s = avanzar(s, new Set(["KeyT"]), [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.flaps, 10);
+});
+
+test("la barra espaciadora frena el C172 en tierra", () => {
+  const rodando = (): Sim => {
+    const s = inicio(cabecera, undefined, "c172");
+    return { ...s, e: { ...s.e, gs: 40, ias: 40 } };
+  };
+  const pasos = (teclas: Set<string>) => {
+    let s = rodando();
+    let n = 0;
+    while (s.e.gs > 1 && n < 3000) {
+      s = avanzar(s, teclas, [vor], sinSuelo, 5016, 7.3);
+      n++;
+    }
+    return n;
+  };
+  assert.ok(pasos(new Set(["Space"])) * 2 < pasos(nada));
+});
+
+test("volver al H135 después del C172 no hereda flaps ni aeronave", () => {
+  let c = inicio(cabecera, undefined, "c172");
+  c = { ...c, flaps: 30 };
+  const h = inicio(gdl, undefined, "h135");
+  assert.equal(h.flaps, 0);
+  assert.equal(h.aeronave, "h135");
+  assert.deepEqual(avanzar(h, nada, [vor], sinSuelo, 5016, 7.3).e, avanzar(inicio(gdl), nada, [vor], sinSuelo, 5016, 7.3).e);
 });
