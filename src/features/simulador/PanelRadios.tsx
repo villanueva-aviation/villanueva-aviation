@@ -18,7 +18,8 @@ function Radio({ nombre, banda, par, recibido, onCambio }: { nombre: string; ban
         <span className="text-[10px] uppercase tracking-wide text-[#7d8da3]">{nombre}</span>
         <span className="truncate text-[11px] text-[#9fb0c6]">{recibido ?? "Sin estación"}</span>
       </div>
-      <div className="flex items-center gap-2">
+      {/* Ancho: frecuencias y perillas en un renglón; angosto, las perillas bajan. */}
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <b className="font-display text-base tabular-nums text-[#3ddc84]">{activa.toFixed(dec)}</b>
         <button type="button" aria-label={`Intercambiar ${nombre}`} onClick={() => onCambio([espera, activa])} className="rounded bg-[#16233a] px-2 py-0.5 text-sm text-white active:bg-[#24365a]">⇄</button>
         <input
@@ -37,10 +38,10 @@ function Radio({ nombre, banda, par, recibido, onCambio }: { nombre: string; ban
           }}
           className="w-20 rounded bg-[#0a1220] px-1 font-display text-base tabular-nums text-white outline-none focus:ring-1 focus:ring-[#4cc9f0]"
         />
-      </div>
-      <div className="mt-1 flex gap-1">
-        <Perilla etiqueta="MHz" valor={mhz} paso={1} onCambio={(v) => poner(v + (espera - mhz))} />
-        <Perilla etiqueta="kHz" valor={Math.round((espera - mhz) * 1000)} paso={banda === "nav" ? 50 : 25} onCambio={(k) => poner(mhz + (((k % 1000) + 1000) % 1000) / 1000)} />
+        <div className="flex gap-1">
+          <Perilla etiqueta="MHz" valor={mhz} paso={1} onCambio={(v) => poner(v + (espera - mhz))} />
+          <Perilla etiqueta="kHz" valor={Math.round((espera - mhz) * 1000)} paso={banda === "nav" ? 50 : 25} onCambio={(k) => poner(mhz + (((k % 1000) + 1000) % 1000) / 1000)} />
+        </div>
       </div>
     </div>
   );

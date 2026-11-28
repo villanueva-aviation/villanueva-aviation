@@ -156,13 +156,15 @@ export function Simulador() {
     <FuenteMuestrasContext.Provider value={fuente}>
     <div className="min-h-screen bg-[#05090f] text-[#e6edf3]">
       <Encabezado />
-      <div className="mx-auto grid max-w-[1400px] gap-3 px-4 pb-4 lg:grid-cols-[1.35fr_1fr]">
-        <div className="grid content-start gap-2">
+      {/* Pantalla ancha: tres columnas a la altura de la ventana (vista y HSI · instructor y mapa · mandos, AP y radios),
+          para que el cadete no tenga que desplazarse. */}
+      <div className="mx-auto grid max-w-[1400px] gap-3 px-4 pb-4 lg:grid-cols-[1.35fr_1fr] xl:h-[calc(100dvh-3rem)] xl:max-w-[1900px] xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:pb-2">
+        <div className="grid content-start gap-2 xl:row-span-2 xl:flex xl:min-h-0 xl:flex-col">
           <div
             ref={vista}
             onClick={() => !tactil && !capturado && capturar()}
             onContextMenu={(ev) => ev.preventDefault()}
-            className={`relative aspect-video w-full overflow-hidden rounded-lg lg:mx-auto lg:max-w-[calc(54vh*16/9)] border-4 border-[#1a1f27] bg-black ${tactil ? "" : "cursor-crosshair"}`}
+            className={`relative aspect-video w-full overflow-hidden rounded-lg lg:mx-auto lg:max-w-[calc(54vh*16/9)] xl:max-w-[calc(52vh*16/9)] xl:shrink-0 border-4 border-[#1a1f27] bg-black ${tactil ? "" : "cursor-crosshair"}`}
           >
             <Vista3D leer={leerEstado} aeropuerto={eleccion.aeropuerto} terrenoRef={terrenoRef} />
             <Pfd e={e} ap={sim.ap} sel={sim.sel} decl={decl} />
@@ -171,32 +173,35 @@ export function Simulador() {
             )}
             {sim.pausa && <span className="absolute inset-0 grid place-items-center bg-black/40 font-display text-xl font-bold">En pausa</span>}
           </div>
-          <div className="aspect-[600/340] overflow-hidden rounded-lg border-4 border-[#1a1f27] bg-black lg:aspect-auto lg:h-[36vh]">{hsi}</div>
+          <div className="aspect-[600/340] overflow-hidden rounded-lg border-4 border-[#1a1f27] bg-black lg:aspect-auto lg:h-[36vh] xl:h-auto xl:min-h-0 xl:flex-1">{hsi}</div>
           {tactil && <PalancasTactiles sim={sim} accion={accion} teclas={teclas} />}
           {botones}
         </div>
 
-        <div className="grid content-start gap-2">
+        <div className="grid content-start gap-2 xl:contents">
         {/* Una sola lección en la página: el panel sirve a laptop y celular, y al ocultarlo la lección sigue. */}
-        <section className="rounded-lg border border-[#1f2b3d] bg-[#0a1220]">
+        <section className="rounded-lg border border-[#1f2b3d] bg-[#0a1220] xl:col-start-2 xl:row-start-1 xl:flex xl:min-h-0 xl:flex-col">
           <button type="button" onClick={cambiarInstructor} aria-expanded={verInstructor} className="flex w-full items-center justify-between px-3 py-1.5 text-xs font-bold text-white">
             <span>Instructor IFR</span>
             <span className="text-[#4cc9f0]">{verInstructor ? "Ocultar ▲" : "Mostrar ▼"}</span>
           </button>
-          <div hidden={!verInstructor} className="border-t border-[#1f2b3d] p-3 lg:max-h-[45vh] lg:overflow-y-auto">
+          <div hidden={!verInstructor} className="border-t border-[#1f2b3d] p-3 lg:max-h-[45vh] lg:overflow-y-auto xl:max-h-none xl:min-h-0 xl:flex-1">
             <PanelInstructor key={vuelo} enElAire={!!eleccion.enElAire} onCambiarLugar={cambiarLugar} />
           </div>
         </section>
-        {/* Laptop: todo a la derecha. Celular: pestañas. */}
-        <div className="hidden content-start gap-2 lg:grid">
+        {/* Laptop: todo a la derecha. Pantalla ancha: los mandos bajo el instructor; AP, radios y mapa en la tercera columna.
+            Celular: pestañas. */}
+        <div className="hidden lg:block xl:col-start-2 xl:row-start-2">
           <PosicionMandos m={sim.mandos} />
+        </div>
+        <div className="hidden content-start gap-2 lg:grid xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:min-h-0 xl:overflow-y-auto">
           {panelAp}
+          {radios}
           <button type="button" onClick={cambiarMapa} aria-expanded={verMapa} className="flex items-center justify-between rounded-md border border-[#1f2b3d] bg-[#0a1220] px-3 py-1.5 text-xs font-bold text-white hover:border-[#4cc9f0]">
             <span>Mapa de navegación</span>
             <span className="text-[#4cc9f0]">{verMapa ? "Ocultar ▲" : "Mostrar ▼"}</span>
           </button>
           {verMapa && mapa}
-          {radios}
         </div>
         <div className="grid gap-2 lg:hidden">
           {/* En celular las palancas táctiles ya muestran dónde va cada mando. */}
@@ -245,7 +250,7 @@ function useMostrar(clave: string): [boolean, () => void] {
 
 function Encabezado() {
   return (
-    <header className="mx-auto flex max-w-[1400px] items-center justify-between px-4 py-3">
+    <header className="mx-auto flex h-12 max-w-[1400px] items-center justify-between px-4 xl:max-w-[1900px]">
       <Link to={ROUTES.home} className="font-display text-sm font-bold text-white">Villanueva Aviation</Link>
       <span className="text-xs text-[#9fb0c6]">Simulador H135 · gratis</span>
     </header>
