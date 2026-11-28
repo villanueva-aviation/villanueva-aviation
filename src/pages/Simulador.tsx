@@ -1,6 +1,6 @@
-// /simulador: H135 en el navegador, gratis y sin cuenta. Cabina de laptop (vista 3D + PFD arriba, HSI abajo,
+// /simulador: H135 o C172 en el navegador, gratis y sin cuenta. Cabina de laptop (vista 3D + PFD arriba, HSI abajo,
 // paneles a la derecha) y de celular (vista 3D, HSI, palancas táctiles y pestañas).
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ROUTES } from "../lib/routes";
 import { GuiaControles, PalancasTactiles, PosicionMandos } from "../features/simulador/Controles";
@@ -11,8 +11,11 @@ import { Navegador } from "../features/simulador/Navegador";
 import { PanelAp } from "../features/simulador/PanelAp";
 import { PanelInstructor } from "../features/simulador/PanelInstructor";
 import { Pfd } from "../features/simulador/Pfd";
-import { pulsar } from "../features/simulador/piloto.ts";
-import { alternarMotor } from "../features/simulador/bucle.ts";
+import { AVISO_VELOCIDAD_BAJA, pulsar } from "../features/simulador/piloto.ts";
+import { C172 } from "../features/simulador/fichaAvion.ts";
+import { avisoPerdida } from "../features/simulador/modeloAvion.ts";
+import { sonarTonos } from "../features/instructor/tonos.ts";
+import { alternarMotor, type Aeronave } from "../features/simulador/bucle.ts";
 import { PanelRadios } from "../features/simulador/PanelRadios";
 import { guiaGps, nombreCom, recibirNav } from "../features/simulador/radios.ts";
 import type { Terreno } from "../features/simulador/terreno.ts";
@@ -31,7 +34,7 @@ const tactil = typeof matchMedia !== "undefined" && matchMedia("(pointer: coarse
 function arranqueDe(el: Eleccion): Arranque {
   const decl = el.vorCercano?.decl ?? 0;
   return {
-    args: [el.lugar, el.enElAire],
+    args: [el.lugar, el.enElAire, el.aeronave],
     decl,
     respaldoFt: el.enElAire ? el.enElAire.vor.elevFt : el.lugar.elevFt,
     ajustar: (s) => {
@@ -85,6 +88,8 @@ export function Simulador() {
   const [pestana, setPestana] = useState<"ap" | "radios" | "mapa">("ap");
   const [verMapa, cambiarMapa] = useMostrar("simulador-mapa");
   const [verInstructor, cambiarInstructor] = useMostrar("simulador-instructor");
+  const perdida = !!sim && sim.aeronave === "c172" && avisoPerdida(C172, sim.e, sim.flaps);
+  useBocina(perdida, sim?.ap.aviso ?? null);
 
   if (!eleccion || !sim || !arranque) {
     return (
@@ -121,6 +126,7 @@ export function Simulador() {
       onPulsar={(b) => accion((s) => ({ ...s, ap: pulsar(s.ap, b, s.e, s.sel) }))}
       onSel={(p) => accion((s) => ({ ...s, sel: { ...s.sel, ...p } }))}
       onSyncHdg={() => accion((s) => ({ ...s, sel: { ...s.sel, hdg: Math.round((s.e.rumboV - decl + 360) % 360) || 360 } }))}
+      sinIas={sim.aeronave === "c172"}
     />
   );
   const radios = (
@@ -157,7 +163,7 @@ export function Simulador() {
   return (
     <FuenteMuestrasContext.Provider value={fuente}>
     <div className="min-h-screen bg-[#05090f] text-[#e6edf3]">
-      <Encabezado />
+      <Encabezado aeronave={sim.aeronave} />
       {/* Pantalla ancha: tres columnas a la altura de la ventana (vista y HSI · instructor y mapa · mandos, AP y radios),
           para que el cadete no tenga que desplazarse. */}
       <div className="mx-auto grid max-w-[1400px] gap-3 px-4 pb-4 lg:grid-cols-[1.35fr_1fr] xl:h-[calc(100dvh-3rem)] xl:max-w-[1900px] xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)] xl:grid-rows-[minmax(0,1fr)_auto] xl:pb-2">
@@ -169,7 +175,7 @@ export function Simulador() {
             className={`relative aspect-video w-full overflow-hidden rounded-lg lg:mx-auto lg:max-w-[calc(54vh*16/9)] xl:max-w-[calc(52vh*16/9)] xl:shrink-0 border-4 border-[#1a1f27] bg-black ${tactil ? "" : "cursor-crosshair"}`}
           >
             <Vista3D leer={leerEstado} aeropuertos={eleccion.datos.aeropuertos} terrenoRef={terrenoRef} />
-            <Pfd e={e} ap={sim.ap} sel={sim.sel} decl={decl} />
+            <Pfd e={e} ap={sim.ap} sel={sim.sel} decl={decl} avion={sim.aeronave === "c172" ? { ficha: C172, perdida } : undefined} />
             {!tactil && !capturado && (
               <span className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 rounded bg-black/60 px-2 py-1 text-xs">Clic aquí para volar con el ratón · teclado siempre activo</span>
             )}
@@ -194,7 +200,7 @@ export function Simulador() {
         {/* Laptop: todo a la derecha. Pantalla ancha: los mandos bajo el instructor; AP, radios y mapa en la tercera columna.
             Celular: pestañas. */}
         <div className="hidden lg:block xl:col-start-2 xl:row-start-2">
-          <PosicionMandos m={sim.mandos} />
+          <PosicionMandos m={sim.mandos} aeronave={sim.aeronave} flaps={sim.flaps} />
         </div>
         <div className="hidden content-start gap-2 lg:grid xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:min-h-0 xl:overflow-y-auto">
           {panelAp}
@@ -207,7 +213,7 @@ export function Simulador() {
         </div>
         <div className="grid gap-2 lg:hidden">
           {/* En celular las palancas táctiles ya muestran dónde va cada mando. */}
-          {!tactil && <PosicionMandos m={sim.mandos} />}
+          {!tactil && <PosicionMandos m={sim.mandos} aeronave={sim.aeronave} flaps={sim.flaps} />}
           <div className="grid grid-cols-3 gap-1" role="tablist">
             {(["ap", "radios", "mapa"] as const).map((p) => (
               <button key={p} role="tab" aria-selected={pestana === p} type="button" onClick={() => setPestana(p)} className={`rounded-md px-2 py-1.5 text-sm font-bold ${pestana === p ? "bg-[#24365a] text-white" : "bg-[#0a1220] text-[#9fb0c6]"}`}>
@@ -220,7 +226,7 @@ export function Simulador() {
         </div>
       </div>
       <div className="mx-auto max-w-[1400px] px-4 pb-4">
-        <GuiaControles />
+        <GuiaControles aeronave={sim.aeronave} />
       </div>
       <footer className="px-4 pb-6 text-center text-[11px] text-[#7d8da3]">
         Solo para simulación · Elevación: Mapzen/AWS Terrain Tiles · Navegación: OurAirports
@@ -250,11 +256,25 @@ function useMostrar(clave: string): [boolean, () => void] {
   return [ver, cambiar];
 }
 
-function Encabezado() {
+/** Bocina de pérdida: un tono cada medio segundo mientras dure el aviso; dos al desconectarse el AP por velocidad baja. */
+function useBocina(perdida: boolean, aviso: string | null) {
+  useEffect(() => {
+    if (!perdida) return;
+    const sonar = () => !document.hidden && sonarTonos(["bocina"]);
+    sonar();
+    const t = setInterval(sonar, 500);
+    return () => clearInterval(t);
+  }, [perdida]);
+  useEffect(() => {
+    if (aviso === AVISO_VELOCIDAD_BAJA && !document.hidden) sonarTonos(["falta", "falta"]);
+  }, [aviso]);
+}
+
+function Encabezado({ aeronave }: { aeronave?: Aeronave }) {
   return (
     <header className="mx-auto flex h-12 max-w-[1400px] items-center justify-between px-4 xl:max-w-[1900px]">
       <Link to={ROUTES.home} className="font-display text-sm font-bold text-white">Villanueva Aviation</Link>
-      <span className="text-xs text-[#9fb0c6]">Simulador H135 · gratis</span>
+      <span className="text-xs text-[#9fb0c6]">{aeronave ? `Simulador ${aeronave === "c172" ? "C172" : "H135"} · gratis` : "Simulador web · gratis"}</span>
     </header>
   );
 }

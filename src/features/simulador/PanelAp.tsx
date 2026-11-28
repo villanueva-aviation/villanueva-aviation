@@ -14,13 +14,14 @@ function estadoBoton(ap: EstadoAp, b: Boton): "on" | "armado" | "off" {
   return "off";
 }
 
-export function PanelAp(props: { ap: EstadoAp; sel: Selecciones; onPulsar: (b: Boton) => void; onSel: (s: Partial<Selecciones>) => void; onSyncHdg: () => void }) {
-  const { ap, sel, onPulsar, onSel, onSyncHdg } = props;
+/** `sinIas`: el avión no tiene modo IAS (la velocidad la pone el acelerador). */
+export function PanelAp(props: { ap: EstadoAp; sel: Selecciones; onPulsar: (b: Boton) => void; onSel: (s: Partial<Selecciones>) => void; onSyncHdg: () => void; sinIas?: boolean }) {
+  const { ap, sel, onPulsar, onSel, onSyncHdg, sinIas } = props;
   return (
     <div className="rounded-lg border border-[#1f2b3d] bg-[#0a1220] p-2">
       <div className="mb-1 text-[10px] uppercase tracking-wide text-[#7d8da3]">Piloto automático</div>
       <div className="grid grid-cols-4 gap-1">
-        {BOTONES.map((b) => {
+        {BOTONES.filter((b) => !(sinIas && b === "IAS")).map((b) => {
           const e = estadoBoton(ap, b);
           return (
             <button
@@ -41,7 +42,7 @@ export function PanelAp(props: { ap: EstadoAp; sel: Selecciones; onPulsar: (b: B
         <Perilla etiqueta="HDG" valor={sel.hdg} paso={1} circular onCambio={(hdg) => onSel({ hdg })} onSync={onSyncHdg} formato={tres} />
         <Perilla etiqueta="ALT SEL" valor={sel.altSel} paso={100} min={0} max={20000} onCambio={(altSel) => onSel({ altSel })} />
         <Perilla etiqueta="VS" valor={sel.vsSel} paso={100} min={-2000} max={2000} onCambio={(vsSel) => onSel({ vsSel })} />
-        <Perilla etiqueta="IAS" valor={sel.iasSel} paso={1} min={20} max={150} onCambio={(iasSel) => onSel({ iasSel })} />
+        {!sinIas && <Perilla etiqueta="IAS" valor={sel.iasSel} paso={1} min={20} max={150} onCambio={(iasSel) => onSel({ iasSel })} />}
       </div>
     </div>
   );

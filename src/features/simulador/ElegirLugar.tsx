@@ -1,13 +1,25 @@
-// Elegir país, VOR o aeropuerto, empezar en la plataforma o en el aire, y el viento.
+// Elegir aeronave (H135 o C172), país, VOR o aeropuerto, empezar en tierra o en el aire, y el viento.
 import { useEffect, useMemo, useState } from "react";
 import { aNm, rumbo } from "../home/navGeo.ts";
 import { GuiaControles } from "./Controles";
 import { buscar, cargarPais, type AeropuertoSim, type DatosPais, type Pais, type Vor } from "./datos.ts";
 import type { Viento } from "./modelo.ts";
-import type { EnElAire } from "./bucle.ts";
+import type { Aeronave, EnElAire } from "./bucle.ts";
+import { cabeceraActiva, esPad } from "./pistas.ts";
 
 const CLAVE = "simulador-pais";
 const CLAVE_AIRE = "simulador-aire";
+export const CLAVE_AERONAVE = "simulador-aeronave";
+function leerAeronave(): Aeronave | null {
+  try {
+    const a = localStorage.getItem(CLAVE_AERONAVE);
+    return a === "h135" || a === "c172" ? a : null;
+  } catch {
+    return null;
+  }
+}
+/** Un avión despega de una pista de verdad: fuera helipuertos y aeropuertos con solo pads. */
+const tienePista = (a: AeropuertoSim) => !a.helipuerto && a.pistas.some((p) => !esPad(p));
 
 /** Dónde aparecer en el aire: radial (magnético), distancia y altitud; altitud null = 3,000 ft sobre el VOR. */
 type Aire = { radial: number; distNm: number; altFt: number | null };
@@ -45,6 +57,7 @@ export type Eleccion = {
   aeropuerto: AeropuertoSim | null;
   vorCercano: Vor | null;
   viento: Viento;
+  aeronave: Aeronave;
 };
 
 const distancia = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
@@ -63,7 +76,37 @@ function rumboPista(a: AeropuertoSim): number {
   return rumbo(aNm(p.latA, p.lonA, a.lat, a.lon), aNm(p.latB, p.lonB, a.lat, a.lon));
 }
 
+/** Dibujo propio, de lado, con el trazo de la cabina. */
+function Silueta({ a }: { a: Aeronave }) {
+  return (
+    <svg viewBox="0 0 120 60" className="h-16 w-32" aria-hidden="true" fill="none" stroke="#4cc9f0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      {a === "h135" ? (
+        <>
+          <path d="M14 12H106M60 12V20" />
+          <path d="M34 38c0-10 8-18 22-18h10c10 0 16 8 16 18v4H34Z" />
+          <path d="M82 32H108l4-10M40 50H78M46 42v8M70 42v8" />
+        </>
+      ) : (
+        <>
+          <path d="M10 34c8-6 20-8 34-8h44l20-12v18l-8 6H22c-6 0-10-2-12-4Z" />
+          <path d="M40 26l6-10h40l-4 10M30 38v10M82 38v10M26 48h8M78 48h8" />
+          <path d="M6 26v16" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
+  const [aeronave, setAeronaveEstado] = useState<Aeronave | null>(leerAeronave);
+  const setAeronave = (a: Aeronave) => {
+    setAeronaveEstado(a);
+    try {
+      localStorage.setItem(CLAVE_AERONAVE, a);
+    } catch {
+      /* sin almacenamiento: no pasa nada */
+    }
+  };
   const [paises, setPaises] = useState<Pais[] | null>(null);
   const [iso, setIso] = useState(() => {
     try {
@@ -111,19 +154,50 @@ export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
   const d = datos?.iso === iso ? datos.d : null;
   const res = useMemo(() => (d ? buscar(d, q) : null), [d, q]);
 
+  if (!aeronave) {
+    return (
+      <div className="mx-auto w-full max-w-3xl px-4 py-6 text-[#e6edf3]">
+        <h1 className="font-display text-2xl font-bold">¿Qué vas a volar?</h1>
+        <p className="mt-1 text-sm text-[#9fb0c6]">Gratis y sin cuenta. Puedes cambiar después.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {([["h135", "Helicóptero · H135", "Despega de la plataforma o de un helipuerto."], ["c172", "Avión · C172", "Despega desde la pista, alineado y listo."]] as const).map(([a, titulo, texto]) => (
+            <button key={a} type="button" onClick={() => setAeronave(a)} className="grid justify-items-center gap-2 rounded-lg border-2 border-[#1f2b3d] bg-[#0a1220] px-4 py-6 hover:border-[#4cc9f0]">
+              <Silueta a={a} />
+              <b className="font-display text-lg">{titulo}</b>
+              <span className="text-xs text-[#9fb0c6]">{texto}</span>
+            </button>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-[#7d8da3]">Solo para simulación. No sirve para navegación real.</p>
+      </div>
+    );
+  }
+  const avion = aeronave === "c172";
+  const aeropuertos = res ? (avion ? res.aeropuertos.filter(tienePista) : res.aeropuertos) : [];
+
   const enAire = (vor: Vor) => {
     if (!d) return;
-    onElegir({ datos: d, lugar: { lat: vor.lat, lon: vor.lon, elevFt: vor.elevFt, rumboV: 0 }, enElAire: { vor, distNm: aire.distNm, altFt: altitudSobre(vor, aire), radial: aire.radial % 360 }, aeropuerto: masCercano(d.aeropuertos.filter((a) => !a.helipuerto), vor), vorCercano: vor, viento });
+    onElegir({ datos: d, lugar: { lat: vor.lat, lon: vor.lon, elevFt: vor.elevFt, rumboV: 0 }, enElAire: { vor, distNm: aire.distNm, altFt: altitudSobre(vor, aire), radial: aire.radial % 360 }, aeropuerto: masCercano(d.aeropuertos.filter((a) => !a.helipuerto), vor), vorCercano: vor, viento, aeronave });
   };
   const enPlataforma = (a: AeropuertoSim) => {
     if (!d) return;
-    onElegir({ datos: d, lugar: { lat: a.lat, lon: a.lon, elevFt: a.elevFt, rumboV: rumboPista(a) }, aeropuerto: a, vorCercano: masCercano(d.vors, a), viento });
+    // El avión aparece alineado en la cabecera más de frente al viento.
+    const cab = avion ? cabeceraActiva(a, viento) : null;
+    const lugar = cab ? { lat: cab.lat, lon: cab.lon, elevFt: a.elevFt, rumboV: cab.rumboV } : { lat: a.lat, lon: a.lon, elevFt: a.elevFt, rumboV: rumboPista(a) };
+    onElegir({ datos: d, lugar, aeropuerto: a, vorCercano: masCercano(d.vors, a), viento, aeronave });
   };
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 text-[#e6edf3]">
-      <h1 className="font-display text-2xl font-bold">Simulador H135</h1>
-      <p className="mt-1 text-sm text-[#9fb0c6]">Gratis y sin cuenta. Elige dónde volar: un VOR para empezar en el aire, o un aeropuerto o helipuerto para despegar.</p>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="font-display text-2xl font-bold">Simulador {avion ? "C172" : "H135"}</h1>
+        <button type="button" onClick={() => setAeronave(avion ? "h135" : "c172")} className="text-sm font-bold text-[#4cc9f0] hover:underline">
+          Cambiar a {avion ? "helicóptero" : "avión"}
+        </button>
+      </div>
+      <p className="mt-1 text-sm text-[#9fb0c6]">
+        Gratis y sin cuenta. Elige dónde volar: un VOR para empezar en el aire, o {avion ? "un aeropuerto para despegar desde la pista" : "un aeropuerto o helipuerto para despegar"}.
+      </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_2fr]">
         <label className="grid gap-1 text-sm">
@@ -187,26 +261,26 @@ export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
             </ul>
           </section>
           <section>
-            <h2 className="mb-1 text-sm font-bold text-[#4cc9f0]">Aeropuerto o helipuerto · en la plataforma</h2>
+            <h2 className="mb-1 text-sm font-bold text-[#4cc9f0]">{avion ? "Aeropuerto · en la cabecera" : "Aeropuerto o helipuerto · en la plataforma"}</h2>
             <ul className="grid gap-1">
-              {res.aeropuertos.map((a) => (
+              {aeropuertos.map((a) => (
                 <li key={a.icao}>
                   <button type="button" onClick={() => enPlataforma(a)} className="w-full rounded-md border border-[#1f2b3d] bg-[#0a1220] px-3 py-2 text-left hover:border-[#4cc9f0]">
                     <b className="font-display">{a.icao}</b> · {a.nombre}
                     <span className="block text-xs text-[#9fb0c6]">
-                      {a.helipuerto ? "Helipuerto" : `${a.pistas.length} pista${a.pistas.length === 1 ? "" : "s"}`} · {Math.round(a.elevFt).toLocaleString("es-MX")} ft
+                      {a.helipuerto ? "Helipuerto" : avion ? `Pista ${cabeceraActiva(a, viento)?.ident ?? ""}` : `${a.pistas.length} pista${a.pistas.length === 1 ? "" : "s"}`} · {Math.round(a.elevFt).toLocaleString("es-MX")} ft
                       {a.com.length ? ` · ${a.com.slice(0, 2).map((c) => `${c.tipo} ${c.mhz.toFixed(3)}`).join(" · ")}` : ""}
                     </span>
                   </button>
                 </li>
               ))}
-              {!res.aeropuertos.length && <li className="text-xs text-[#7d8da3]">Ningún aeropuerto coincide.</li>}
+              {!aeropuertos.length && <li className="text-xs text-[#7d8da3]">Ningún aeropuerto coincide.</li>}
             </ul>
           </section>
         </div>
       )}
       <div className="mt-6">
-        <GuiaControles />
+        <GuiaControles aeronave={aeronave} />
       </div>
       <p className="mt-4 text-xs text-[#7d8da3]">Solo para simulación. No sirve para navegación real.</p>
     </div>

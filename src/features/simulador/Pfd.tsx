@@ -1,5 +1,6 @@
 // Pantalla de vuelo principal encima de la vista 3D: escala de cabeceo e inclinación, cintas de
 // velocidad y altitud, VS, rumbo y modos del piloto automático. Dibujo propio.
+import type { FichaAvion } from "./fichaAvion.ts";
 import type { Estado } from "./modelo.ts";
 import type { EstadoAp, Selecciones } from "./piloto.ts";
 
@@ -12,11 +13,26 @@ const RAD = Math.PI / 180;
 const CIAN = "#4cc9f0";
 const VERDE = "#3ddc84";
 const AMBAR = "#f5b301";
+const ROJO = "#ff4d4d";
 
 const yCabeceo = (g: number) => FOCAL * Math.tan(g * RAD);
 const tres = (n: number) => String(Math.round(((n % 360) + 360) % 360) || 360).padStart(3, "0");
 
-function Cinta({ x, valor, sel, paso, px, lado, unidad }: { x: number; valor: number; sel: number | null; paso: number; px: number; lado: "izq" | "der"; unidad: string }) {
+/** Arcos de velocidad del avión en el borde de la cinta: blanco (flaps), verde (normal), amarillo (precaución) y raya roja (Vne). */
+function Arcos({ x, valor, px, f }: { x: number; valor: number; px: number; f: FichaAvion }) {
+  const y = (v: number) => CY - (v - valor) * px;
+  const banda = (de: number, a: number, color: string, dx: number, w: number) => <rect x={x + dx} y={y(a)} width={w} height={(a - de) * px} fill={color} />;
+  return (
+    <g>
+      {banda(f.vs0, f.vfe30, "#fff", 56, 3)}
+      {banda(f.vs1, f.vno, VERDE, 60, 5)}
+      {banda(f.vno, f.vne, AMBAR, 60, 5)}
+      <rect x={x + 48} y={y(f.vne) - 1.5} width={18} height={3} fill={ROJO} />
+    </g>
+  );
+}
+
+function Cinta({ x, valor, sel, paso, px, lado, unidad, avion }: { x: number; valor: number; sel: number | null; paso: number; px: number; lado: "izq" | "der"; unidad: string; avion?: FichaAvion }) {
   const ancho = 66;
   const marcas = [];
   const inicio = Math.floor((valor - (CY / px)) / paso) * paso;
@@ -38,7 +54,10 @@ function Cinta({ x, valor, sel, paso, px, lado, unidad }: { x: number; valor: nu
     <g>
       <rect x={x} y={24} width={ancho} height={H - 48} fill="#0a1220" opacity="0.55" />
       <clipPath id={`c${unidad}`}><rect x={x} y={24} width={ancho} height={H - 48} /></clipPath>
-      <g clipPath={`url(#c${unidad})`}>{marcas}</g>
+      <g clipPath={`url(#c${unidad})`}>
+        {avion && <Arcos x={x} valor={valor} px={px} f={avion} />}
+        {marcas}
+      </g>
       {ySel !== null && <path d={lado === "izq" ? `M${x + ancho} ${ySel - 7} h-6 l-5 7 l5 7 h6 Z` : `M${x} ${ySel - 7} h6 l5 7 l-5 7 h-6 Z`} fill={CIAN} />}
       <rect x={x + 2} y={CY - 14} width={ancho - 4} height="28" fill="#000" stroke="#fff" />
       <text x={x + ancho / 2} y={CY + 6} textAnchor="middle" className="fill-white font-display text-[16px] font-bold tabular-nums">
@@ -59,7 +78,8 @@ function modos(ap: EstadoAp) {
   return { lat: ap.lat === "ATT" ? "" : ap.lat, armado: ap.armado ?? "", vert: ap.vert === "ATT" ? "" : ap.vert === "ALTA" ? "ALT.A" : ap.vert, ias: ap.ias ? "IAS" : "" };
 }
 
-export function Pfd({ e, ap, sel, decl }: { e: Estado; ap: EstadoAp; sel: Selecciones; decl: number }) {
+/** `avion`: el C172 dibuja sus arcos de velocidad y avisa la pérdida. */
+export function Pfd({ e, ap, sel, decl, avion }: { e: Estado; ap: EstadoAp; sel: Selecciones; decl: number; avion?: { ficha: FichaAvion; perdida: boolean } }) {
   const m = modos(ap);
   const peldanos = [-20, -15, -10, -5, 5, 10, 15, 20];
   const arco = [-30, -20, -10, 10, 20, 30];
@@ -88,11 +108,11 @@ export function Pfd({ e, ap, sel, decl }: { e: Estado; ap: EstadoAp; sel: Selecc
         <line key={g} x1={CX} x2={CX} y1={CY - 132} y2={CY - (Math.abs(g) % 30 === 0 ? 146 : 140)} stroke="#fff" strokeWidth="2" transform={`rotate(${g} ${CX} ${CY})`} />
       ))}
       <path d={`M${CX} ${CY - 132} l-6 -10 h12 Z`} fill="#fff" />
-      {/* Símbolo del helicóptero */}
+      {/* Símbolo de la aeronave */}
       <path d={`M${CX - 80} ${CY} h52 l12 12 l12 -12 h52`} fill="none" stroke="#d4af37" strokeWidth="5" strokeLinejoin="round" />
       <circle cx={CX} cy={CY} r="3" fill="#d4af37" />
 
-      <Cinta x={8} valor={e.ias} sel={ap.ap && ap.ias ? sel.iasSel : null} paso={10} px={3} lado="izq" unidad="KT" />
+      <Cinta x={8} valor={e.ias} sel={ap.ap && ap.ias ? sel.iasSel : null} paso={10} px={3} lado="izq" unidad="KT" avion={avion?.ficha} />
       <Cinta x={W - 74 - 34} valor={e.altFt} sel={sel.altSel} paso={100} px={0.35} lado="der" unidad="FT" />
       {/* VS */}
       <g>
@@ -115,6 +135,12 @@ export function Pfd({ e, ap, sel, decl }: { e: Estado; ap: EstadoAp; sel: Selecc
       </g>
       {ap.aviso && (
         <text x={CX} y={46} textAnchor="middle" fill={AMBAR} className="font-display text-[14px] font-bold">{ap.aviso}</text>
+      )}
+      {avion?.perdida && (
+        <g>
+          <rect x={CX - 52} y={56} width="104" height="22" rx="3" fill="#000" stroke={ROJO} />
+          <text x={CX} y={72} textAnchor="middle" fill={ROJO} className="font-display text-[15px] font-bold">PÉRDIDA</text>
+        </g>
       )}
       {e.enTierra && <text x={CX} y={CY + 60} textAnchor="middle" className="fill-white text-[12px]" opacity="0.8">En tierra</text>}
       <text x={CX} y={H - 42} textAnchor="middle" className="fill-white text-[10px]" opacity="0.7">Solo para simulación</text>

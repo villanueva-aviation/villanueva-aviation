@@ -45,7 +45,10 @@ export function useControles(teclas: Set<string>, accion: Accion, vista: { curre
     };
     const arriba = (ev: KeyboardEvent) => {
       const k = traducir(ev.code, asignacion);
-      if (k) teclas.delete(k);
+      if (!k) return;
+      // Sin esto, soltar la barra espaciadora (frenos) «pulsa» el botón que tenga el foco.
+      if (!esCampo(ev.target)) ev.preventDefault();
+      teclas.delete(k);
     };
     const fuera = () => {
       for (const k of [...teclas]) if (k !== MANTENER) teclas.delete(k);

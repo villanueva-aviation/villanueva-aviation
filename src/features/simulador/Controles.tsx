@@ -1,6 +1,6 @@
 // Entrada del piloto: teclado en window, ratón con Pointer Lock sobre la vista 3D y palancas táctiles.
 import { useRef, useState, type ReactNode } from "react";
-import type { Sim } from "./bucle.ts";
+import type { Aeronave, Sim } from "./bucle.ts";
 import { MANTENER, type Asignacion, type Mandos } from "./mandos.ts";
 import { elegirAsignacion, useAsignacion } from "./useControles";
 
@@ -58,8 +58,30 @@ function Palanca({ etiqueta, valor, onCambio, regresa, onActiva }: { etiqueta: R
   );
 }
 
-/** Dos palancas: izquierda colectivo (vertical) y pedales (horizontal); derecha cíclico. */
+/** Botón que se mantiene: la tecla queda en `teclas` mientras el dedo esté encima (flaps y frenos del avión). */
+function Sostener({ tecla, teclas, children }: { tecla: string; teclas: Set<string>; children: ReactNode }) {
+  const soltar = () => teclas.delete(tecla);
+  return (
+    <button
+      type="button"
+      className="touch-none select-none rounded-md border border-[#2b3a52] bg-[#0a1220] px-2 py-2 text-sm font-bold text-white active:bg-[#16233a]"
+      onPointerDown={(ev) => {
+        ev.currentTarget.setPointerCapture(ev.pointerId);
+        teclas.add(tecla);
+      }}
+      onPointerUp={soltar}
+      onPointerCancel={soltar}
+      onLostPointerCapture={soltar}
+      onContextMenu={(ev) => ev.preventDefault()}
+    >
+      {children}
+    </button>
+  );
+}
+
+/** Dos palancas: izquierda colectivo/acelerador (vertical) y pedales/timón (horizontal); derecha cíclico o palanca. */
 export function PalancasTactiles({ sim, accion, teclas }: { sim: Sim; accion: Accion; teclas: Set<string> }) {
+  const avion = sim.aeronave === "c172";
   // MANTENER mientras haya al menos un dedo en alguna palanca.
   const dedos = useRef(0);
   const activa = (si: boolean) => {
@@ -69,21 +91,30 @@ export function PalancasTactiles({ sim, accion, teclas }: { sim: Sim; accion: Ac
   };
   const m = sim.mandos;
   return (
+    <div className="grid gap-2">
     <div className="grid grid-cols-2 gap-4">
       <Palanca
-        etiqueta="Colectivo ↕ · Pedales ↔"
+        etiqueta={avion ? "Acelerador ↕ · Timón ↔" : "Colectivo ↕ · Pedales ↔"}
         valor={{ x: m.pedales, y: m.colectivo * 2 - 1 }}
         regresa={{ x: true, y: false }}
         onActiva={activa}
         onCambio={(x, y) => accion((s) => ({ ...s, mandos: { ...s.mandos, pedales: x, colectivo: (y + 1) / 2 } }))}
       />
       <Palanca
-        etiqueta="Cíclico"
+        etiqueta={avion ? "Palanca" : "Cíclico"}
         valor={{ x: m.cx, y: m.cy }}
         regresa={{ x: true, y: false }}
         onActiva={activa}
         onCambio={(x, y) => accion((s) => ({ ...s, mandos: { ...s.mandos, cx: x, cy: y } }))}
       />
+    </div>
+      {avion && (
+        <div className="grid grid-cols-3 gap-2">
+          <Sostener tecla="KeyG" teclas={teclas}>Flaps ▼</Sostener>
+          <Sostener tecla="KeyT" teclas={teclas}>Flaps ▲</Sostener>
+          <Sostener tecla="Space" teclas={teclas}>Frenos</Sostener>
+        </div>
+      )}
     </div>
   );
 }
@@ -92,32 +123,35 @@ const pct = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
 const lado = (v: number, menos: string, mas: string) => (Math.abs(v) < 0.005 ? "centro" : `${v > 0 ? mas : menos} ${pct(v)}`);
 
 /** Dónde va cada mando, para verlo mientras vuelas (también lo que mueve el piloto automático). */
-export function PosicionMandos({ m }: { m: Mandos }) {
+export function PosicionMandos({ m, aeronave = "h135", flaps = 0 }: { m: Mandos; aeronave?: Aeronave; flaps?: number }) {
   const C = "#4cc9f0";
+  const avion = aeronave === "c172";
+  const n = avion ? { potencia: "Acelerador", palanca: "Palanca", pies: "Timón" } : { potencia: "Colectivo", palanca: "Cíclico", pies: "Pedales" };
   return (
     <div className="grid grid-cols-[auto_auto_1fr] items-end gap-4 rounded-lg border border-[#1f2b3d] bg-[#0a1220] p-3 text-[11px] text-[#9fb0c6]" aria-label="Posición de los mandos">
       <figure className="grid justify-items-center gap-1">
-        <svg viewBox="0 0 24 84" className="h-[84px] w-6" role="img" aria-label={`Colectivo ${pct(m.colectivo)}`}>
+        <svg viewBox="0 0 24 84" className="h-[84px] w-6" role="img" aria-label={`${n.potencia} ${pct(m.colectivo)}`}>
           <rect x="1" y="1" width="22" height="82" rx="3" fill="#05090f" stroke="#1f2b3d" />
           <rect x="3" y={3 + 78 * (1 - m.colectivo)} width="18" height={78 * m.colectivo} rx="2" fill={C} opacity="0.8" />
         </svg>
-        <figcaption className="text-center"><b className="block text-white">{pct(m.colectivo)}</b>Colectivo</figcaption>
+        <figcaption className="text-center"><b className="block text-white">{pct(m.colectivo)}</b>{n.potencia}</figcaption>
       </figure>
       <figure className="grid justify-items-center gap-1">
-        <svg viewBox="0 0 84 84" className="h-[84px] w-[84px]" role="img" aria-label={`Cíclico ${lado(m.cy, "atrás", "adelante")}, ${lado(m.cx, "izquierda", "derecha")}`}>
+        <svg viewBox="0 0 84 84" className="h-[84px] w-[84px]" role="img" aria-label={`${n.palanca} ${lado(m.cy, "atrás", "adelante")}, ${lado(m.cx, "izquierda", "derecha")}`}>
           <rect x="1" y="1" width="82" height="82" rx="4" fill="#05090f" stroke="#1f2b3d" />
           <path d="M42 4V80M4 42H80" stroke="#1f2b3d" />
           <circle cx={42 + m.cx * 36} cy={42 - m.cy * 36} r="6" fill={C} />
         </svg>
-        <figcaption className="text-center"><b className="block text-white">{lado(m.cy, "atrás", "adel.")}</b>Cíclico · {lado(m.cx, "izq.", "der.")}</figcaption>
+        <figcaption className="text-center"><b className="block text-white">{lado(m.cy, "atrás", "adel.")}</b>{n.palanca} · {lado(m.cx, "izq.", "der.")}</figcaption>
       </figure>
       <figure className="grid gap-1 self-center">
-        <svg viewBox="0 0 120 20" className="h-5 w-full" preserveAspectRatio="none" role="img" aria-label={`Pedales ${lado(m.pedales, "izquierda", "derecha")}`}>
+        <svg viewBox="0 0 120 20" className="h-5 w-full" preserveAspectRatio="none" role="img" aria-label={`${n.pies} ${lado(m.pedales, "izquierda", "derecha")}`}>
           <rect x="1" y="1" width="118" height="18" rx="3" fill="#05090f" stroke="#1f2b3d" />
           <rect x={60 + Math.min(0, m.pedales) * 57} y="3" width={Math.abs(m.pedales) * 57} height="14" rx="2" fill={C} opacity="0.8" />
           <path d="M60 1V19" stroke="#7d8da3" />
         </svg>
-        <figcaption><b className="text-white">{lado(m.pedales, "izq.", "der.")}</b> · Pedales</figcaption>
+        <figcaption><b className="text-white">{lado(m.pedales, "izq.", "der.")}</b> · {n.pies}</figcaption>
+        {avion && <p><b className="text-white">Flaps {flaps}°</b></p>}
       </figure>
     </div>
   );
@@ -132,17 +166,28 @@ const OPCIONES: { a: Asignacion; texto: string }[] = [
   { a: "flechas", texto: "Flechas y Re Pág" },
   { a: "wasd", texto: "WASD (laptop)" },
 ];
-const mandos = (k: (typeof NOMBRES)[Asignacion]) => [
+type Fila = { mando: string; hace: string; teclado: string; raton: string; celular: string };
+const mandosAvion = (k: (typeof NOMBRES)[Asignacion]): Fila[] => [
+  { mando: "Elevador", hace: "La nariz: atrás (jalar) sube, adelante baja. Así pones la velocidad.", teclado: `${k.adelante} / ${k.atras} (se queda donde lo dejas)`, raton: "Mover adelante / atrás", celular: "Palanca derecha ↕" },
+  { mando: "Alerones", hace: "Inclina y vira.", teclado: `${k.lados} (al soltar se nivela)`, raton: "Mover a los lados", celular: "Palanca derecha ↔" },
+  { mando: "Timón", hace: "En tierra gira la rueda de nariz; en el aire centra la bola.", teclado: k.pedales, raton: "Botón derecho + mover", celular: "Palanca izquierda ↔" },
+  { mando: "Acelerador", hace: "Más acelerador, más potencia: subes o aceleras.", teclado: `${k.sube} / ${k.baja}`, raton: "Rueda", celular: "Palanca izquierda ↕" },
+  { mando: "Flaps", hace: "G los baja un paso (10° debajo de 110 kt; 20° y 30° debajo de 85 kt); T los sube.", teclado: "G / T", raton: "—", celular: "Flaps ▼ / Flaps ▲" },
+  { mando: "Frenos", hace: "Frenan en tierra mientras los mantienes.", teclado: "Barra espaciadora", raton: "—", celular: "Frenos" },
+  { mando: "Centrar", hace: "Regresa la palanca al centro.", teclado: "C", raton: "—", celular: "—" },
+];
+const mandos = (k: (typeof NOMBRES)[Asignacion]): Fila[] => [
   { mando: "Colectivo", hace: "Sube o baja: más colectivo, más potencia.", teclado: `${k.sube} / ${k.baja}`, raton: "Rueda", celular: "Palanca izquierda ↕" },
   { mando: "Cíclico adelante / atrás", hace: "La velocidad: adelante baja la nariz y acelera; atrás frena.", teclado: `${k.adelante} / ${k.atras} (se queda donde lo dejas)`, raton: "Mover adelante / atrás", celular: "Palanca derecha ↕" },
   { mando: "Cíclico a los lados", hace: "Inclina y vira.", teclado: `${k.lados} (al soltar se nivela)`, raton: "Mover a los lados", celular: "Palanca derecha ↔" },
   { mando: "Pedales", hace: "Giran la nariz en estacionario y centran la bola.", teclado: k.pedales, raton: "Botón derecho + mover", celular: "Palanca izquierda ↔" },
 ];
 
-/** Cómo se vuela el H135 en el simulador: mandos, primer vuelo y piloto automático. Abierta hasta que la cierras. */
-export function GuiaControles() {
+/** Cómo se vuela el H135 o el C172 en el simulador: mandos, primer vuelo y piloto automático. Abierta hasta que la cierras. */
+export function GuiaControles({ aeronave = "h135" }: { aeronave?: Aeronave }) {
   const asig = useAsignacion();
   const k = NOMBRES[asig];
+  const avion = aeronave === "c172";
   const [abierta, setAbierta] = useState(() => {
     try {
       return localStorage.getItem(CLAVE_GUIA) !== "0";
@@ -164,7 +209,7 @@ export function GuiaControles() {
       }}
       className="rounded-lg border border-[#1f2b3d] bg-[#0a1220] p-3 text-xs text-[#c9d4e3]"
     >
-      <summary className="cursor-pointer text-sm font-bold text-white">Cómo controlar el helicóptero</summary>
+      <summary className="cursor-pointer text-sm font-bold text-white">Cómo controlar {avion ? "el avión" : "el helicóptero"}</summary>
       <div className="mt-2 flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Asignación del teclado">
         <span className="text-[#7d8da3]">Teclado:</span>
         {OPCIONES.map((o) => (
@@ -192,7 +237,7 @@ export function GuiaControles() {
             </tr>
           </thead>
           <tbody>
-            {mandos(k).map((m) => (
+            {(avion ? mandosAvion(k) : mandos(k)).map((m) => (
               <tr key={m.mando} className="border-t border-[#1f2b3d] align-top">
                 <td className="py-1.5 pr-2 font-bold text-white">{m.mando}</td>
                 <td className="py-1.5 pr-2">{m.hace}</td>
@@ -205,20 +250,28 @@ export function GuiaControles() {
         </table>
       </div>
       <p className="mt-2">
-        <b className="text-white">Ratón:</b> haz clic en la vista 3D para tomar el mando; Esc lo suelta. <b className="text-white">C</b> centra el cíclico. El teclado funciona siempre.
+        <b className="text-white">Ratón:</b> haz clic en la vista 3D para tomar el mando; Esc lo suelta.{avion ? "" : <> <b className="text-white">C</b> centra el cíclico.</>} El teclado funciona siempre.
       </p>
       <h3 className="mt-3 font-bold text-white">Tu primer vuelo</h3>
+      {avion ? (
+        <>
+          <p className="mt-1">Acelerador a fondo (Re Pág o R). A 55 kt jala suave (↓ o S) hasta despegar. Sube a 75 kt. Arriba de 1,000 ft sobre el terreno, potencia de crucero y nivela.</p>
+          <p className="mt-1">Para aterrizar: flaps abajo debajo de 85 kt, unos 65 kt en final y frena con la barra espaciadora.</p>
+        </>
+      ) : (
       <ol className="mt-1 list-decimal space-y-0.5 pl-4">
         <li>Sube el colectivo ({k.sube}) hasta que el helicóptero despegue y suba. En Guadalajara hace falta casi tres cuartos.</li>
         <li>Empuja el cíclico ({k.adelante}) un poco: la nariz baja y acelera. Para crucero, entre 80 y 110 kt.</li>
         <li>Para nivelar, baja el colectivo ({k.baja}) poco a poco hasta que la VS marque 0.</li>
         <li>Vira con {k.lados}. Al soltar, el helicóptero vuelve a nivelarse.</li>
       </ol>
+      )}
       <h3 className="mt-3 font-bold text-white">Piloto automático</h3>
       <ul className="mt-1 space-y-0.5">
         <li><b className="text-[#3ddc84]">AP</b> lo enciende. <b className="text-[#3ddc84]">HDG</b> sigue el rumbo de la perilla HDG. <b className="text-[#3ddc84]">NAV</b> sigue el curso del VOR (CRS) o del GPS; <b className="text-[#3ddc84]">APR</b> lo sigue más fino.</li>
-        <li><b className="text-[#3ddc84]">ALT</b> mantiene la altitud. <b className="text-[#3ddc84]">VS</b> sube o baja al régimen de la perilla VS. <b className="text-[#3ddc84]">ALT.A</b> va a ALT SEL y ahí se nivela. <b className="text-[#3ddc84]">IAS</b> sostiene la velocidad.</li>
+        <li><b className="text-[#3ddc84]">ALT</b> mantiene la altitud. <b className="text-[#3ddc84]">VS</b> sube o baja al régimen de la perilla VS. <b className="text-[#3ddc84]">ALT.A</b> va a ALT SEL y ahí se nivela.{avion ? " La velocidad la pones tú con el acelerador." : <> <b className="text-[#3ddc84]">IAS</b> sostiene la velocidad.</>}</li>
         <li>Si mueves un mando con el AP puesto, se desconecta ese eje y sale un aviso en ámbar.</li>
+        {avion && <li>Si la velocidad baja cerca de la pérdida, el AP se desconecta solo y suena la bocina.</li>}
       </ul>
     </details>
   );
