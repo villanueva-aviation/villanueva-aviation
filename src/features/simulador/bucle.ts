@@ -31,8 +31,8 @@ export type Sim = {
   t: number;
 };
 
-export function pasosPendientes(acumulado: number, dtReal: number): { pasos: number; resto: number } {
-  const total = acumulado + Math.min(Math.max(0, dtReal), MAX_REAL);
+export function pasosPendientes(acumulado: number, dtReal: number, rapidez = 1): { pasos: number; resto: number } {
+  const total = acumulado + Math.min(Math.max(0, dtReal), MAX_REAL) * rapidez;
   const pasos = Math.floor(total / DT + 1e-9);
   return { pasos, resto: Math.max(0, total - pasos * DT) };
 }

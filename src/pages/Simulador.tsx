@@ -58,7 +58,7 @@ export function Simulador() {
   };
   const arranque = useMemo(() => (eleccion ? arranqueDe(eleccion) : null), [eleccion]);
   const terrenoRef = useRef<Terreno | null>(null);
-  const { sim, leerEstado, accion, teclas, suscribirMuestras, sueloEn } = useSimulador(eleccion?.datos ?? null, arranque, terrenoRef);
+  const { sim, leerEstado, accion, teclas, suscribirMuestras, sueloEn, rapidez, setRapidez } = useSimulador(eleccion?.datos ?? null, arranque, terrenoRef);
   // El instructor IFR lee de aquí las mismas muestras, aeropuerto y VOR que le manda el lector de MSFS.
   const fuente = useMemo<FuenteMuestras | null>(() => {
     if (!eleccion || !arranque) return null;
@@ -154,6 +154,20 @@ export function Simulador() {
       >
         {sim.motor ? "Apagar motor" : "Encender motor"}
       </button>
+      <div className="flex overflow-hidden rounded-md bg-[#16233a]" role="radiogroup" aria-label="Rapidez de la simulación">
+        {[1, 2, 4, 8].map((r) => (
+          <button
+            key={r}
+            type="button"
+            role="radio"
+            aria-checked={rapidez === r}
+            onClick={() => setRapidez(r)}
+            className={`px-2.5 py-1.5 text-sm font-bold tabular-nums ${rapidez === r ? "bg-[#4cc9f0] text-[#05090f]" : "text-white hover:bg-[#24365a]"}`}
+          >
+            ×{r}
+          </button>
+        ))}
+      </div>
       <button type="button" onClick={() => volar({ ...eleccion })} className="rounded-md bg-[#16233a] px-3 py-1.5 text-sm font-bold text-white">Reiniciar</button>
       <button type="button" onClick={() => setEleccion(null)} className="rounded-md bg-[#16233a] px-3 py-1.5 text-sm text-white">Cambiar lugar</button>
     </div>
@@ -178,6 +192,7 @@ export function Simulador() {
             {!tactil && !capturado && (
               <span className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 rounded bg-black/60 px-2 py-1 text-xs">Clic aquí para volar con el ratón · teclado siempre activo</span>
             )}
+            {rapidez > 1 && <span className="pointer-events-none absolute right-2 bottom-2 rounded bg-[#4cc9f0] px-1.5 py-0.5 font-display text-xs font-bold text-[#05090f]">×{rapidez}</span>}
             {sim.pausa && <span className="absolute inset-0 grid place-items-center bg-black/40 font-display text-xl font-bold">En pausa</span>}
           </div>
           <div className="aspect-[600/340] overflow-hidden rounded-lg border-4 border-[#1a1f27] bg-black lg:aspect-auto lg:h-[36vh] xl:h-auto xl:min-h-0 xl:flex-1">{hsi}</div>

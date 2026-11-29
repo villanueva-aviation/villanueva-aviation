@@ -19,6 +19,19 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
   const oyentes = useRef(new Set<() => void>());
   const oyentesMuestras = useRef(new Set<(s: Sim, t: number) => void>());
   const [teclas] = useState(() => new Set<string>());
+  // Rapidez de la simulación (×1, ×2, ×4, ×8): vuelve a ×1 con cada arranque (vuelo nuevo o Reiniciar).
+  const rapidezRef = useRef(1);
+  const [rapidezDe, setRapidezDe] = useState<{ de: Arranque | null; r: number }>({ de: null, r: 1 });
+  const rapidez = rapidezDe.de === arranque ? rapidezDe.r : 1;
+  const setRapidez = useCallback(
+    (r: number) => {
+      rapidezRef.current = r;
+      setRapidezDe({ de: arranque, r });
+    },
+    [arranque],
+  );
+  // Reloj de las muestras del instructor: corre con la rapidez, así las razones (°/s, ft/min) salen bien.
+  const reloj = useRef(0);
   // Pistas cerca (se recalculan cada segundo): dentro de una, el suelo es plano a la elevación del aeropuerto.
   const cerca = useRef<AeropuertoSim[]>([]);
   const sueloEn = useCallback(
@@ -36,6 +49,7 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
     const s0 = inicio(...arranque.args);
     sim.current = arranque.ajustar ? arranque.ajustar(s0) : s0;
     publicar();
+    rapidezRef.current = 1;
     let id = 0;
     let antes = performance.now();
     let acumulado = 0;
@@ -49,7 +63,9 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
         antes = t;
         return;
       }
-      const r = pasosPendientes(acumulado, (t - antes) / 1000);
+      const dtReal = (t - antes) / 1000;
+      const r = pasosPendientes(acumulado, dtReal, rapidezRef.current);
+      reloj.current += Math.min(Math.max(0, dtReal), 0.1) * rapidezRef.current;
       antes = t;
       acumulado = r.resto;
       let s = sim.current!;
@@ -59,11 +75,11 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
       }
       for (let i = 0; i < r.pasos; i++) s = avanzar(s, teclas, datos.vors, sueloEn, arranque.respaldoFt, arranque.decl);
       sim.current = s;
-      // Muestras para el instructor a 10 Hz, con reloj de pared: no vuelve a cero al reiniciar y en pausa
+      // Muestras para el instructor a 10 Hz, con el reloj de arriba: no vuelve a cero al reiniciar y en pausa
       // siguen llegando (con pausa: true), como las del lector de MSFS. Pestaña oculta: ninguna (arriba).
       if (t - ultimaMuestra >= 100) {
         ultimaMuestra = t;
-        for (const o of oyentesMuestras.current) o(s, t / 1000);
+        for (const o of oyentesMuestras.current) o(s, reloj.current);
       }
       if (t - ultimoAviso >= 1000 / 30) {
         ultimoAviso = t;
@@ -97,5 +113,5 @@ export function useSimulador(datos: DatosPais | null, arranque: Arranque | null,
     },
     [publicar],
   );
-  return { sim: foto, leer, leerEstado, accion, teclas, suscribirMuestras, sueloEn };
+  return { sim: foto, leer, leerEstado, accion, teclas, suscribirMuestras, sueloEn, rapidez, setRapidez };
 }

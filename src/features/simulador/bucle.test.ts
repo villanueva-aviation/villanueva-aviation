@@ -254,3 +254,10 @@ test("bocinaActiva: solo en el C172, con aviso de pérdida y sin pausa", () => {
   assert.equal(bocinaActiva(lento(inicio(gdl, { vor, distNm: 10, altFt: 8000 }))), false);
   assert.equal(bocinaActiva(inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172")), false);
 });
+
+test("pasosPendientes con rapidez: ×4 da cuatro veces los pasos; el tope de 0.1 s también se multiplica", () => {
+  assert.equal(pasosPendientes(0, 0.02, 4).pasos, 4);
+  assert.equal(pasosPendientes(0, 0.02, 8).pasos, 8);
+  assert.equal(pasosPendientes(0, 5, 8).pasos, 40);
+  assert.equal(pasosPendientes(0, 0.02).pasos, 1);
+});
