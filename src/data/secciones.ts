@@ -122,8 +122,8 @@ export const SECCIONES: Seccion[] = [
     nombre: "Aprende",
     to: ROUTES.aprende,
     titulo: "Aprende aviación de verdad con tu simulador",
-    descripcion: "La Academia gratis, prácticas cortas para la radio y la navegación y, si quieres ir más rápido, asesorías 1 a 1 con el fundador.",
-    resumen: "La Academia gratis, el test de nivel, prácticas de radio y navegación y asesorías 1 a 1.",
+    descripcion: "La Academia gratis, prácticas cortas para la radio y la navegación y, si quieres ir más rápido, clases 1 a 1 con el fundador.",
+    resumen: "La Academia gratis, el test de nivel, prácticas de radio y navegación y clases 1 a 1.",
     img: fotoFlota("seneca"),
     tarjetas: [
       {
@@ -132,6 +132,13 @@ export const SECCIONES: Seccion[] = [
         to: ROUTES.testNivel,
         img: fotoFlota("c152"),
         alt: "Cessna 152 XB-CDT en vuelo, captura de simulador",
+      },
+      {
+        titulo: "Clases 1 a 1",
+        texto: "Clases de simulador en vivo por Discord con el fundador, con un plan escrito para ti. Empiezas con un diagnóstico gratis.",
+        to: ROUTES.asesorias,
+        img: fotoFlota("a36"),
+        alt: "Beechcraft Bonanza A36 XB-BNZ en vuelo, captura de simulador",
       },
       {
         titulo: "La Academia",
@@ -202,13 +209,6 @@ export const SECCIONES: Seccion[] = [
         to: ROUTES.entrenadorEsperas,
         img: { src: "/images/descargas-guia-hsi.jpg" },
         alt: "Guía del HSI",
-      },
-      {
-        titulo: "Asesorías 1 a 1",
-        texto: "Un plan escrito para ti y sesiones en vivo por Discord con el fundador. Empiezas con un diagnóstico gratis.",
-        to: ROUTES.asesorias,
-        img: fotoFlota("a36"),
-        alt: "Beechcraft Bonanza A36 XB-BNZ en vuelo, captura de simulador",
       },
     ],
   },
