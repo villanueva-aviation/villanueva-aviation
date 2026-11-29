@@ -34,9 +34,11 @@ function Actitud({ alabeo }: { alabeo: number }) {
 
 /** La escena del vuelo de demostración en el segundo `t`; con el capítulo «debriefing» se vuelve la tarjeta del resultado. */
 export function EscenaVuelo({ demo, t, capitulo }: { demo: DemoEscarpado; t: number; capitulo: IdCapitulo }) {
-  const ruta = useMemo(() => trayectoria(demo.muestras), [demo]);
+  // El mapa empieza en la zona (sin los virajes de limpieza) para que los dos círculos llenen la caja.
+  const desde = useMemo(() => demo.muestras.indexOf(muestraEn(demo.muestras, demo.marcas.entrada - 10)), [demo]);
+  const ruta = useMemo(() => trayectoria(demo.muestras.slice(desde)), [demo, desde]);
   const m = muestraEn(demo.muestras, t);
-  const i = demo.muestras.indexOf(m);
+  const i = Math.max(0, demo.muestras.indexOf(m) - desde); // índice dentro de `ruta`
   const r = demo.resultado;
   const lado = t >= demo.marcas.lado2 ? 1 : 0;
   const base = r.lados[lado].entrada.altitud;
@@ -46,7 +48,7 @@ export function EscenaVuelo({ demo, t, capitulo }: { demo: DemoEscarpado; t: num
   const msg = eventoVigente(demo.eventos, t);
   const debrief = capitulo === "debriefing";
   const hecho = ruta.slice(0, i + 1);
-  const fueraRuta = ruta.filter((_, k) => k <= i && r.lados[0].fuera.altitud.some((f) => demo.muestras[k].t >= f.inicio && demo.muestras[k].t <= f.fin));
+  const fueraRuta = ruta.filter((_, k) => k <= i && r.lados[0].fuera.altitud.some((f) => demo.muestras[k + desde].t >= f.inicio && demo.muestras[k + desde].t <= f.fin));
   // Escala de la cinta: ±2 tolerancias alrededor de la altitud de entrada.
   const pct = (d: number) => 50 - (Math.max(-2 * tol, Math.min(2 * tol, d)) / (4 * tol)) * 100;
 

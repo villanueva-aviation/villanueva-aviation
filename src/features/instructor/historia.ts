@@ -9,12 +9,14 @@ export interface Capitulo { id: IdCapitulo; titulo: string; texto: string; tInic
 
 export function capitulos(demo: DemoEscarpado): Capitulo[] {
   const { entrada, error, lado2, fin } = demo.marcas;
+  // El texto de cada capítulo queda al centro de la pantalla a la mitad de su tramo: los cortes ponen ahí
+  // lo que cuenta (el aviso rojo cae a la mitad de «error»; la vuelta a nivel y el lado 2 van en «lado2»).
   const cortes: [IdCapitulo, number][] = [
     ["zona", Math.max(demo.muestras[0].t, entrada - 10)],
     ["entrada", entrada],
-    ["instructor", entrada + 4],
-    ["error", error],
-    ["lado2", lado2],
+    ["instructor", entrada + 5],
+    ["error", error - 1],
+    ["lado2", Math.min(lado2, error + 9)],
     ["debriefing", fin - 5],
   ];
   return cortes.map(([id, tInicio], i) => ({ id, ...PAGINA_INSTRUCTOR.capitulos[id], tInicio, tFin: cortes[i + 1]?.[1] ?? fin }));

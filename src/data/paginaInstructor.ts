@@ -22,36 +22,8 @@ export const PAGINA_INSTRUCTOR = {
   titulo: "Un instructor que te califica mientras vuelas",
   subtitulo:
     "Lee tu avión en MSFS 2020, te guía con voz en español o inglés y al aterrizar te dice qué hiciste bien y qué corregir, con las tolerancias de un checkride.",
-  pasos: [
-    { titulo: "Abre el lector", texto: "Un programa chico y gratis que lee tu avión en MSFS 2020. Solo funciona dentro de tu PC." },
-    { titulo: "Vuela el C172", texto: "El instructor te habla mientras vuelas: te dice cuándo empezar, qué cuidar y cuándo te sales de las tolerancias." },
-    { titulo: "Recibe tu debriefing", texto: "Al terminar ves tu calificación, cada error con su explicación y en qué parte del vuelo pasó." },
-  ],
-  debriefing: {
-    titulo: "Tu vuelo, revisado punto por punto",
-    texto: "Dale play o arrastra la gráfica: es el vuelo demo completo. Abajo ves los instrumentos en cada momento y lo que te dijo el instructor; las marcas rojas son los errores.",
-    img: "/images/instructor-debriefing.jpg",
-    alt: "Debriefing de un vuelo de demostración: la ruta sobre un mapa satelital con los errores numerados",
-  },
-  funciones: [
-    {
-      titulo: "Un programa de lecciones",
-      texto: "Las maniobras de la escuela en orden, de familiarización a toques y despegues, con práctica y checkride en cada una.",
-      lecciones: true,
-    },
-    {
-      titulo: "Checklist por voz",
-      texto: "Lee el checklist en voz alta y el instructor revisa en el simulador que de verdad lo hiciste. C172, C152 y Arrow.",
-      // Sin captura hasta que Erik la saque volando: agregar img y alt aquí.
-    },
-    {
-      titulo: "Hojas para imprimir",
-      texto: "Los briefings de cada maniobra y los checklists por voz en PDF, gratis, para tenerlos junto al simulador.",
-      img: "/images/instructor-hojas.jpg",
-      alt: "Hojas imprimibles de briefings y checklists",
-    },
-  ],
   gratis: ["El viraje escarpado en el C172, en práctica y en checkride, con tres niveles de dificultad", "Las hojas imprimibles de briefings y checklists"],
+  extras: "Los briefings de cada maniobra y los checklists por voz (C172, C152 y Arrow) también están en PDF para tenerlos junto al simulador.",
   beta: "El instructor virtual está en beta: lo mejoramos cada semana. Si algo falla o tienes una idea, cuéntanos en el Discord.",
   requisitos: "Necesitas Windows, MSFS 2020 y el lector gratis de Descargas.",
   /** La historia de scroll (spec 2026-11-29): un capítulo por momento del vuelo de demostración. */

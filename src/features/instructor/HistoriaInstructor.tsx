@@ -17,9 +17,10 @@ function useReducirMovimiento(): boolean {
   return r;
 }
 
-/** El segundo que congela cada capítulo cuando no hay animación. */
+/** El segundo que congela cada capítulo cuando no hay animación: donde hay mensaje del instructor a la vista. */
 function tFijo(c: Capitulo, eventos: { t: number }[]): number {
-  if (c.id === "instructor" || c.id === "error") {
+  if (c.id === "instructor") return c.tInicio + 0.5;
+  if (c.id === "error") {
     const e = eventos.find((x) => x.t >= c.tInicio && x.t <= c.tFin);
     if (e) return e.t + 0.5;
   }
@@ -127,12 +128,11 @@ export function HistoriaInstructor({ portada, cta }: { portada: ReactNode; cta: 
   return (
     <div className="mx-auto grid max-w-[100rem] px-6 md:px-8 lg:grid-cols-[1fr_minmax(0,34rem)] lg:gap-16 lg:px-10">
       {/* Escena: arriba en celular (fija solo si la ventana es alta), a la derecha en escritorio. */}
-      <div className="order-2 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <div className="z-10 -mx-6 bg-navy-950/90 px-6 pb-2 pt-3 backdrop-blur [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-16 lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none lg:[@media(min-height:600px)]:top-[max(7rem,calc(50svh-17rem))]">
-          <div className="mx-auto max-w-sm lg:max-w-none">
-            <EscenaVuelo demo={demo} t={t} capitulo={caps[indice].id} />
-            {botonVoz}
-          </div>
+      {/* Hijo directo de la rejilla: así lo fijo dura toda la historia (en celular y en escritorio). */}
+      <div className="z-10 order-2 -mx-6 self-start bg-navy-950/90 px-6 pb-2 pt-3 backdrop-blur [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-[5.5rem] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none lg:[@media(min-height:600px)]:top-[max(7rem,calc(50svh-17rem))]">
+        <div className="mx-auto max-w-sm lg:max-w-none">
+          <EscenaVuelo demo={demo} t={t} capitulo={caps[indice].id} />
+          {botonVoz}
         </div>
       </div>
       <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1">{portada}</div>
