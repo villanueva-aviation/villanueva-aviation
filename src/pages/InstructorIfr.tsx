@@ -91,7 +91,7 @@ export function InstructorIfr() {
                   <Link to={ROUTES.instructorVuelo(ultimoVuelo[claveLeccion(l)])} className="text-gold-300 underline">{t.ultimo}</Link>
                 )}
                 {e === "abierta" && tema && <Link to={ROUTES.instructorIfrTeoria(tema)} className="text-gold-300 underline">{t.teoria}</Link>}
-                {web && <Link to={`${ROUTES.simulador}?leccion=${l.numero}`} className="text-gold-300 underline">{t.simWeb}</Link>}
+                {web && <Link to={`${ROUTES.simuladorVolar}?leccion=${l.numero}`} className="text-gold-300 underline">{t.simWeb}</Link>}
               </span>
             </li>
           );

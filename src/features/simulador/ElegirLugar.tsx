@@ -19,7 +19,7 @@ function leerAeronave(): Aeronave | null {
   }
 }
 /** Las aeronaves de la pantalla «¿Qué vas a volar?», de la más lenta a la más rápida. Dibujos en public/images/simulador. */
-const OPCIONES: { a: Aeronave; titulo: string; texto: string }[] = [
+export const OPCIONES: { a: Aeronave; titulo: string; texto: string }[] = [
   { a: "h135", titulo: "Helicóptero · H135", texto: "Despega de la plataforma o de un helipuerto." },
   { a: "c172", titulo: "Avión · C172", texto: "Despega desde la pista, alineado y listo. Unos 100 kt." },
   { a: "a36", titulo: "Avión rápido · Bonanza A36", texto: "Unos 150 kt y tren retráctil: el IFR llega más rápido." },

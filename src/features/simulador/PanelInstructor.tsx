@@ -62,7 +62,7 @@ export const PanelInstructor = memo(function PanelInstructor({ enElAire, onCambi
   } else if (loading) {
     contenido = <p className="text-[#9fb0c6]">Cargando…</p>;
   } else if (!user) {
-    const desde = encodeURIComponent(`${ROUTES.simulador}?leccion=${leccion.numero}`);
+    const desde = encodeURIComponent(`${ROUTES.simuladorVolar}?leccion=${leccion.numero}`);
     contenido = (
       <p>
         El instructor guarda tus intentos: <Link to={`${ROUTES.ingresar}?from=${desde}`} className={enlace}>inicia sesión</Link> para usarlo. La lección 1 es gratis.

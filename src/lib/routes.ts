@@ -1,4 +1,4 @@
-import { BookOpen, Info, ClipboardCheck, Compass, Download, GraduationCap, Headset, Home, Plane, PlaneTakeoff, Route, Sparkles, UserCircle, Users, Warehouse, Waypoints } from "lucide-react";
+import { BookOpen, Info, ClipboardCheck, Compass, Download, GraduationCap, Headset, Home, MonitorPlay, Plane, PlaneTakeoff, Route, Sparkles, UserCircle, Users, Warehouse, Waypoints } from "lucide-react";
 
 export const ROUTES = {
   home: "/",
@@ -69,6 +69,7 @@ export const ROUTES = {
   eventos: "/eventos",
   resumenHsi: "/resumen-hsi",
   simulador: "/simulador",
+  simuladorVolar: "/simulador/volar",
   instructor: "/instructor",
   instructorVirajeEscarpado: "/instructor/viraje-escarpado",
   instructorPrograma: "/instructor/programa",
@@ -96,6 +97,7 @@ export const NAV_LINKS = [
   { label: "Aprende", to: ROUTES.aprende, icon: GraduationCap },
   // «Nuevo» se quita sola el 1 de enero (hora de México).
   { label: "Instructor", to: ROUTES.instructor, icon: Headset, nuevoHasta: "2027-01-01T00:00:00-06:00" },
+  { label: "Simulador", to: ROUTES.simulador, icon: MonitorPlay, nuevoHasta: "2027-01-15T00:00:00-06:00" },
   { label: "Clases", to: ROUTES.asesorias, icon: Compass },
   { label: "Comunidad", to: ROUTES.comunidad, icon: Users },
   { label: "Contenido Exclusivo", to: ROUTES.contenidoExclusivo, icon: Sparkles },
