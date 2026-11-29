@@ -1,6 +1,6 @@
 // Lección 13, repaso general: sorteo de maniobras, zona de trabajo y la lección de rampa a rampa. Puro, para poder probarlo.
 import { esC172, type Muestra } from "./evaluador.ts";
-import { anulaPorAp, MOTIVO_AP, TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "./simWeb.ts";
+import { anulaPorAp, fichaWeb, MOTIVO_AP, TITULO_SIM_WEB } from "./simWeb.ts";
 import { AVIONES_VOZ, type AvionVoz } from "../../data/checklistVozAviones.ts";
 import type { Aeropuerto } from "./aeropuertoSim.ts";
 import { traducirMotivo, type Idioma } from "./idiomaInstructor.ts";
@@ -195,8 +195,9 @@ export interface EstadoRepaso {
 /** voz: su checklist por voz (null = no hay); c172: las velocidades del debriefing son del C172. */
 export type Avion = { nombre: string; voz: AvionVoz | null; c172: boolean };
 export function avionDe(titulo: string): Avion {
-  // El avión web: sin checklist (nunca en el simulador web), con las velocidades del C172.
-  if (titulo === TITULO_SIM_WEB_AVION) return { nombre: "C172", voz: null, c172: true };
+  // Un avión web: sin checklist (nunca en el simulador web); el debriefing usa las velocidades del C172 solo en el C172.
+  const web = fichaWeb(titulo);
+  if (web) return { nombre: web.nombre, voz: null, c172: web.nombre === "C172" };
   const voz: AvionVoz | null = esC172(titulo) ? "c172" : /152/.test(titulo) ? "c152" : /arrow|pa-?28r/i.test(titulo) ? "arrow" : null;
   return { nombre: voz ? AVIONES_VOZ[voz].nombre : titulo, voz, c172: voz === "c172" };
 }

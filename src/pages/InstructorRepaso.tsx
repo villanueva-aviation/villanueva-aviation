@@ -43,7 +43,7 @@ import type { IntentoSesion, Modo } from "../features/instructor/sesion";
 import { useChecklistVoz } from "../features/instructor/useChecklistVoz";
 import { useIntento } from "../features/instructor/useIntento";
 import { useFuenteMuestras } from "../features/instructor/fuenteMuestras";
-import { TITULO_SIM_WEB_AVION } from "../features/instructor/simWeb";
+import { fichaWeb } from "../features/instructor/simWeb";
 import { SelectorNivel } from "../features/instructor/SelectorNivel";
 import { Explicacion } from "../features/instructor/ExplicacionInstructor";
 import { NOMBRE_NIVEL } from "../features/instructor/nivel";
@@ -122,7 +122,7 @@ const T = {
     webInicio: "Vuelo completo en el H135, de la plataforma hasta apagar el motor. Aquí no hay checklist: la lección es solo de IFR.",
     webFin: "Regresa, aterriza donde quieras y apaga el motor.",
     rampaWeb: "En la plataforma: sintoniza el VOR",
-    webInicioAvion: "Vuelo completo en el C172, del despegue hasta apagar el motor. Aquí no hay checklist: la lección es solo de IFR.",
+    webInicioAvion: "Vuelo completo en el avión, del despegue hasta apagar el motor. Aquí no hay checklist: la lección es solo de IFR.",
     webFinAvion: "Regresa al aeropuerto de salida, aterriza en la pista y apaga el motor.",
     rampaWebAvion: "En tierra: sintoniza el VOR",
     etapaIfr: { salida: "Subiendo: sintoniza el VOR", maniobra: "Ejercicios", "fuera-de-zona": "Sin señal del VOR" } as Partial<Record<EtapaRepaso, string>>,
@@ -215,7 +215,7 @@ const T = {
     webInicio: "A full flight in the H135, from the ramp until engine shutdown. There is no checklist here: the lesson is IFR only.",
     webFin: "Come back, land wherever you like and shut down the engine.",
     rampaWeb: "On the ramp: tune the VOR",
-    webInicioAvion: "A full flight in the C172, from takeoff until engine shutdown. There is no checklist here: the lesson is IFR only.",
+    webInicioAvion: "A full flight in the airplane, from takeoff until engine shutdown. There is no checklist here: the lesson is IFR only.",
     webFinAvion: "Come back to the departure airport, land on the runway and shut down the engine.",
     rampaWebAvion: "On the ground: tune the VOR",
     etapaIfr: { salida: "Climbing: tune the VOR", maniobra: "Exercises", "fuera-de-zona": "No VOR signal" } as Partial<Record<EtapaRepaso, string>>,
@@ -277,7 +277,7 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
   // Dentro del simulador web: sus muestras, su regla de acceso y sin reanudar (la posición no se recupera).
   const fuenteWeb = useFuenteMuestras();
   const web = !!fuenteWeb;
-  const avionWeb = fuenteWeb?.titulo === TITULO_SIM_WEB_AVION;
+  const avionWeb = !!fuenteWeb && !!fichaWeb(fuenteWeb.titulo);
   const ifr = programa === "ifr";
   const leccion = ifr ? leccionIfrDe(numero) : leccionDe(numero);
   const menuRuta = ifr ? ROUTES.instructorIfr : ROUTES.instructorPrograma;

@@ -1,6 +1,6 @@
 // Estado completo del simulador y un paso fijo de física (DT). Puro: lo usa useSimulador a 50 Hz.
 import { H135 } from "./ficha.ts";
-import { C172, flapsSiguientes } from "./fichaAvion.ts";
+import { FICHAS, flapsSiguientes, type Avion, type FichaAvion } from "./fichaAvion.ts";
 import type { Vor } from "./datos.ts";
 import { aObjetivos, avanzarTeclado, tocados, type Mandos, type Teclas } from "./mandos.ts";
 import { enPlataforma, paso, potenciaRequerida, sigma, type Estado, type Viento } from "./modelo.ts";
@@ -12,11 +12,15 @@ export const DT = 0.02;
 const MAX_REAL = 0.1;
 
 export type Par = [number, number]; // activa, en espera
-export type Aeronave = "h135" | "c172";
+export type Aeronave = "h135" | Avion;
+/** La ficha del avión (null en el helicóptero). */
+export const fichaDe = (a: Aeronave): FichaAvion | null => (a === "h135" ? null : FICHAS[a]);
 export type Sim = {
   aeronave: Aeronave;
   flaps: number; // avión: 0, 10, 20, 30
   flapsListo: boolean; // ni G ni T apretadas: la siguiente pulsación mueve un paso
+  tren: boolean; // abajo (siempre, en tren fijo y en el H135)
+  trenListo: boolean; // L suelta: la siguiente pulsación cambia el tren
   e: Estado;
   mandos: Mandos;
   previos: Mandos; // mandos del paso anterior, para saber qué eje tocó el piloto
@@ -57,24 +61,28 @@ export function avanzar(s: Sim, teclas: Teclas, vors: Vor[], suelo: (lat: number
     col: fuera.col || t("PageUp", "PageDown"),
   };
   const sueloFt = suelo(s.e.lat, s.e.lon) ?? sueloRespaldoFt;
-  if (s.aeronave === "c172") {
+  const f = fichaDe(s.aeronave);
+  if (f) {
     // Flaps: un paso por pulsación de G (abajo) o T (arriba); frenos con la barra espaciadora.
     const g = teclas.has("KeyG");
     const arriba = teclas.has("KeyT");
-    const flaps = s.flapsListo && g !== arriba ? flapsSiguientes(C172, s.flaps, g ? 1 : -1, s.e.ias) : s.flaps;
-    const { ap, objetivos } = pilotarAvion(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, C172), toc, C172, flaps, decl, DT);
+    const flaps = s.flapsListo && g !== arriba ? flapsSiguientes(f, s.flaps, g ? 1 : -1, s.e.ias) : s.flaps;
+    // Tren retráctil con L: sube solo en el aire; baja solo debajo de Vle.
+    const l = teclas.has("KeyL");
+    const tren = f.vle && s.trenListo && l ? (s.tren ? s.e.enTierra : s.e.ias <= f.vle) : s.tren;
+    const { ap, objetivos } = pilotarAvion(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, f), toc, f, flaps, decl, DT);
     // La palanca sigue al AP (alerones con el lateral, elevador con el vertical); el acelerador nunca.
     if (ap.ap) {
-      if (ap.lat !== "ATT") mandos = { ...mandos, cx: objetivos.inclinacion / C172.inclinacionMax };
-      if (ap.vert !== "ATT") mandos = { ...mandos, cy: objetivos.cabeceo < 0 ? -objetivos.cabeceo / C172.cabeceoMax : -objetivos.cabeceo / C172.cabeceoArribaMax };
+      if (ap.lat !== "ATT") mandos = { ...mandos, cx: objetivos.inclinacion / f.inclinacionMax };
+      if (ap.vert !== "ATT") mandos = { ...mandos, cy: objetivos.cabeceo < 0 ? -objetivos.cabeceo / f.cabeceoMax : -objetivos.cabeceo / f.cabeceoArribaMax };
     }
     // Se desconectó por velocidad baja: la palanca no se queda con la nariz arriba (si no, entra en pérdida solo).
     const caida = s.ap.ap && !ap.ap && ap.aviso === AVISO_VELOCIDAD_BAJA;
     if (caida) mandos = { ...mandos, cy: 0 };
-    const pide = caida ? { ...objetivos, cabeceo: aObjetivos(mandos, C172).cabeceo } : objetivos;
+    const pide = caida ? { ...objetivos, cabeceo: aObjetivos(mandos, f).cabeceo } : objetivos;
     if (!s.motor) mandos = { ...mandos, colectivo: 0 };
-    const e = pasoAvion(s.e, s.motor ? pide : { ...pide, colectivo: 0 }, C172, flaps, teclas.has("Space"), s.viento, sueloFt, DT);
-    return { ...s, e, mandos, previos: mandos, ap, flaps, flapsListo: !g && !arriba, t: s.t + DT };
+    const e = pasoAvion(s.e, s.motor ? pide : { ...pide, colectivo: 0 }, f, flaps, teclas.has("Space"), s.viento, sueloFt, DT, tren);
+    return { ...s, e, mandos, previos: mandos, ap, flaps, flapsListo: !g && !arriba, tren, trenListo: !l, t: s.t + DT };
   }
   const { ap, objetivos } = pilotar(s.ap, s.e, s.sel, guiaActual(s, vors), aObjetivos(mandos, H135), toc, H135, decl, DT);
   // Mientras el AP manda un eje, la palanca lo sigue: al apagarlo no hay salto.
@@ -97,10 +105,11 @@ export function alternarMotor(s: Sim): Sim {
 /** En el aire: `radial` magnético desde la estación (sin él, al sur verdadero); rumbo hacia ella. */
 export type EnElAire = { vor: Vor; distNm: number; altFt: number; radial?: number };
 
-/** H135 en la plataforma (o en el aire); C172 alineado en la cabecera que viene en `lugar` (o en el aire). */
+/** H135 en la plataforma (o en el aire); un avión alineado en la cabecera que viene en `lugar` (o en el aire). */
 export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV: number }, enElAire?: EnElAire, aeronave: Aeronave = "h135"): Sim {
+  const f = fichaDe(aeronave);
   let e = enPlataforma(lugar.lat, lugar.lon, lugar.elevFt, lugar.rumboV);
-  if (aeronave === "c172") e = { ...e, cabeceo: 0 };
+  if (f) e = { ...e, cabeceo: 0 };
   let mandos: Mandos = { cx: 0, cy: 0, colectivo: 0, pedales: 0 };
   let decl = 0;
   if (enElAire) {
@@ -111,18 +120,18 @@ export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV
     const rumboV = (desde + 180) % 360;
     const RAD = Math.PI / 180;
     const s = sigma(altFt);
-    const ias = 90;
+    const ias = f?.enAire ?? 90;
     const cabeceo = 5 - ias / Math.sqrt(s) / 8;
     const colectivo = potenciaRequerida(H135, ias) / s ** 1.2;
     const lat = vor.lat + (distNm * Math.cos(desde * RAD)) / 60;
     const lon = vor.lon + (distNm * Math.sin(desde * RAD)) / 60 / Math.cos(vor.lat * RAD);
     e = { ...e, lat, lon, altFt, ias, gs: ias / Math.sqrt(s), cabeceo, rumboV, track: rumboV, colectivo, enTierra: false };
     mandos = { cx: 0, cy: -cabeceo / H135.cabeceoMax, colectivo, pedales: 0 };
-    if (aeronave === "c172") {
-      // Nivelado a 90 kt con flaps arriba: el elevador se queda donde lo dejas, así sostiene sin tocar nada.
-      const a = ajusteNivelado(C172, ias, altFt);
+    if (f) {
+      // Nivelado con flaps (y tren) arriba: el elevador se queda donde lo dejas, así sostiene sin tocar nada.
+      const a = ajusteNivelado(f, ias, altFt);
       e = { ...e, cabeceo: a.cabeceo, colectivo: a.potencia };
-      mandos = { cx: 0, cy: a.cabeceo > 0 ? -a.cabeceo / C172.cabeceoArribaMax : -a.cabeceo / C172.cabeceoMax, colectivo: a.potencia, pedales: 0 };
+      mandos = { cx: 0, cy: a.cabeceo > 0 ? -a.cabeceo / f.cabeceoArribaMax : -a.cabeceo / f.cabeceoMax, colectivo: a.potencia, pedales: 0 };
     }
   }
   const nav = enElAire?.vor.mhz ?? 108;
@@ -130,6 +139,8 @@ export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV
     aeronave,
     flaps: 0,
     flapsListo: true,
+    tren: !(enElAire && f?.vle),
+    trenListo: true,
     e,
     mandos,
     previos: mandos,
@@ -145,5 +156,8 @@ export function inicio(lugar: { lat: number; lon: number; elevFt: number; rumboV
   };
 }
 
-/** La bocina de pérdida del C172 suena con el aviso de pérdida, salvo en pausa. */
-export const bocinaActiva = (s: Sim): boolean => s.aeronave === "c172" && !s.pausa && avisoPerdida(C172, s.e, s.flaps);
+/** La bocina de pérdida del avión suena con el aviso de pérdida, salvo en pausa. */
+export const bocinaActiva = (s: Sim): boolean => {
+  const f = fichaDe(s.aeronave);
+  return !!f && !s.pausa && avisoPerdida(f, s.e, s.flaps);
+};

@@ -97,3 +97,9 @@ test("en el H135 la barra espaciadora, G y T no son del simulador (la página la
   assert.equal(traducir("PageUp", "flechas", false), "PageUp");
   assert.equal(traducir("KeyR", "wasd", false), "PageUp");
 });
+
+test("L (tren) pasa en las dos asignaciones solo en avión", () => {
+  assert.equal(traducir("KeyL", "flechas"), "KeyL");
+  assert.equal(traducir("KeyL", "wasd"), "KeyL");
+  assert.equal(traducir("KeyL", "wasd", false), null);
+});

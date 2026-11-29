@@ -261,3 +261,38 @@ test("pasosPendientes con rapidez: ×4 da cuatro veces los pasos; el tope de 0.1
   assert.equal(pasosPendientes(0, 5, 8).pasos, 40);
   assert.equal(pasosPendientes(0, 0.02).pasos, 1);
 });
+
+test("A36 en el aire: arranca a 120 kt con el tren arriba y sostiene la altitud", () => {
+  let s = inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "a36");
+  assert.equal(s.e.ias, 120);
+  assert.equal(s.tren, false);
+  for (let i = 0; i < 1000; i++) s = avanzar(s, nada, [vor], sinSuelo, 5016, 7.3);
+  assert.ok(Math.abs(s.e.altFt - 8000) <= 150, `alt ${s.e.altFt}`);
+});
+
+test("L baja el tren debajo de Vle y lo sube en el aire; en tierra no sube; el C172 no tiene", () => {
+  const l = new Set(["KeyL"]);
+  let s = inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "a36");
+  s = { ...s, e: { ...s.e, ias: 170 } };
+  s = avanzar(s, l, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.tren, false, "arriba de Vle no baja");
+  s = avanzar({ ...s, e: { ...s.e, ias: 120 } }, nada, [vor], sinSuelo, 5016, 7.3);
+  s = avanzar(s, l, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.tren, true);
+  s = avanzar(s, l, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.tren, true, "una pulsación, un cambio");
+  s = avanzar(avanzar(s, nada, [vor], sinSuelo, 5016, 7.3), l, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.tren, false);
+  const tierra = avanzar(inicio(cabecera, undefined, "pa34"), l, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(tierra.tren, true);
+  const c = avanzar(inicio(gdl, { vor, distNm: 10, altFt: 8000 }, "c172"), l, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(c.tren, true);
+});
+
+test("PA-34 en tierra despega con potencia y elevador, como el C172", () => {
+  let s = { ...inicio(cabecera, undefined, "pa34"), mandos: { cx: 0, cy: 0, colectivo: 1, pedales: 0 } };
+  let i = 0;
+  while (s.e.enTierra && i++ < 3000) s = avanzar({ ...s, mandos: { ...s.mandos, colectivo: 1, cy: s.e.ias >= 75 ? -0.6 : 0 } }, nada, [vor], sinSuelo, 5016, 7.3);
+  assert.equal(s.e.enTierra, false);
+  assert.ok(s.e.ias >= 70, `despegó a ${s.e.ias} kt`);
+});

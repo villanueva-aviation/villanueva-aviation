@@ -1,4 +1,4 @@
-// /simulador: H135 o C172 en el navegador, gratis y sin cuenta. Cabina de laptop (vista 3D + PFD arriba, HSI abajo,
+// /simulador: H135, C172, A36 o PA-34 en el navegador, gratis y sin cuenta. Cabina de laptop (vista 3D + PFD arriba, HSI abajo,
 // paneles a la derecha) y de celular (vista 3D, HSI, palancas táctiles y pestañas).
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -12,9 +12,8 @@ import { PanelAp } from "../features/simulador/PanelAp";
 import { PanelInstructor } from "../features/simulador/PanelInstructor";
 import { Pfd } from "../features/simulador/Pfd";
 import { AVISO_VELOCIDAD_BAJA, pulsar } from "../features/simulador/piloto.ts";
-import { C172 } from "../features/simulador/fichaAvion.ts";
 import { sonarTonos } from "../features/instructor/tonos.ts";
-import { alternarMotor, bocinaActiva, type Aeronave } from "../features/simulador/bucle.ts";
+import { alternarMotor, bocinaActiva, fichaDe, type Aeronave } from "../features/simulador/bucle.ts";
 import { PanelRadios } from "../features/simulador/PanelRadios";
 import { guiaGps, nombreCom, recibirNav } from "../features/simulador/radios.ts";
 import type { Terreno } from "../features/simulador/terreno.ts";
@@ -125,7 +124,7 @@ export function Simulador() {
       onPulsar={(b) => accion((s) => ({ ...s, ap: pulsar(s.ap, b, s.e, s.sel) }))}
       onSel={(p) => accion((s) => ({ ...s, sel: { ...s.sel, ...p } }))}
       onSyncHdg={() => accion((s) => ({ ...s, sel: { ...s.sel, hdg: Math.round((s.e.rumboV - decl + 360) % 360) || 360 } }))}
-      sinIas={sim.aeronave === "c172"}
+      sinIas={!!fichaDe(sim.aeronave)}
     />
   );
   const radios = (
@@ -188,7 +187,7 @@ export function Simulador() {
             className={`relative aspect-video w-full overflow-hidden rounded-lg lg:mx-auto lg:max-w-[calc(54vh*16/9)] xl:max-w-[calc(52vh*16/9)] xl:shrink-0 border-4 border-[#1a1f27] bg-black ${tactil ? "" : "cursor-crosshair"}`}
           >
             <Vista3D leer={leerEstado} aeropuertos={eleccion.datos.aeropuertos} terrenoRef={terrenoRef} />
-            <Pfd e={e} ap={sim.ap} sel={sim.sel} decl={decl} avion={sim.aeronave === "c172" ? { ficha: C172, perdida } : undefined} />
+            <Pfd e={e} ap={sim.ap} sel={sim.sel} decl={decl} avion={fichaDe(sim.aeronave) ? { ficha: fichaDe(sim.aeronave)!, perdida, tren: sim.tren } : undefined} />
             {!tactil && !capturado && (
               <span className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 rounded bg-black/60 px-2 py-1 text-xs">Clic aquí para volar con el ratón · teclado siempre activo</span>
             )}
@@ -214,7 +213,7 @@ export function Simulador() {
         {/* Laptop: todo a la derecha. Pantalla ancha: los mandos bajo el instructor; AP, radios y mapa en la tercera columna.
             Celular: pestañas. */}
         <div className="hidden lg:block xl:col-start-2 xl:row-start-2">
-          <PosicionMandos m={sim.mandos} aeronave={sim.aeronave} flaps={sim.flaps} />
+          <PosicionMandos m={sim.mandos} aeronave={sim.aeronave} flaps={sim.flaps} tren={sim.tren} />
         </div>
         <div className="hidden content-start gap-2 lg:grid xl:col-start-3 xl:row-span-2 xl:row-start-1 xl:min-h-0 xl:overflow-y-auto">
           {panelAp}
@@ -227,7 +226,7 @@ export function Simulador() {
         </div>
         <div className="grid gap-2 lg:hidden">
           {/* En celular las palancas táctiles ya muestran dónde va cada mando. */}
-          {!tactil && <PosicionMandos m={sim.mandos} aeronave={sim.aeronave} flaps={sim.flaps} />}
+          {!tactil && <PosicionMandos m={sim.mandos} aeronave={sim.aeronave} flaps={sim.flaps} tren={sim.tren} />}
           <div className="grid grid-cols-3 gap-1" role="tablist">
             {(["ap", "radios", "mapa"] as const).map((p) => (
               <button key={p} role="tab" aria-selected={pestana === p} type="button" onClick={() => setPestana(p)} className={`rounded-md px-2 py-1.5 text-sm font-bold ${pestana === p ? "bg-[#24365a] text-white" : "bg-[#0a1220] text-[#9fb0c6]"}`}>
@@ -288,7 +287,7 @@ function Encabezado({ aeronave }: { aeronave?: Aeronave }) {
   return (
     <header className="mx-auto flex h-12 max-w-[1400px] items-center justify-between px-4 xl:max-w-[1900px]">
       <Link to={ROUTES.home} className="font-display text-sm font-bold text-white">Villanueva Aviation</Link>
-      <span className="text-xs text-[#9fb0c6]">{aeronave ? `Simulador ${aeronave === "c172" ? "C172" : "H135"} · gratis` : "Simulador web · gratis"}</span>
+      <span className="text-xs text-[#9fb0c6]">{aeronave ? `Simulador ${fichaDe(aeronave)?.nombre ?? "H135"} · gratis` : "Simulador web · gratis"}</span>
     </header>
   );
 }

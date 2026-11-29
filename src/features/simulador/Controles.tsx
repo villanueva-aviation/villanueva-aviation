@@ -1,6 +1,7 @@
 // Entrada del piloto: teclado en window, ratón con Pointer Lock sobre la vista 3D y palancas táctiles.
 import { useRef, useState, type ReactNode } from "react";
-import type { Aeronave, Sim } from "./bucle.ts";
+import { fichaDe, type Aeronave, type Sim } from "./bucle.ts";
+import { C172, type FichaAvion } from "./fichaAvion.ts";
 import { MANTENER, type Asignacion, type Mandos } from "./mandos.ts";
 import { elegirAsignacion, useAsignacion } from "./useControles";
 
@@ -81,7 +82,8 @@ function Sostener({ tecla, teclas, children }: { tecla: string; teclas: Set<stri
 
 /** Dos palancas: izquierda colectivo/acelerador (vertical) y pedales/timón (horizontal); derecha cíclico o palanca. */
 export function PalancasTactiles({ sim, accion, teclas }: { sim: Sim; accion: Accion; teclas: Set<string> }) {
-  const avion = sim.aeronave === "c172";
+  const ficha = fichaDe(sim.aeronave);
+  const avion = !!ficha;
   // MANTENER mientras haya al menos un dedo en alguna palanca.
   const dedos = useRef(0);
   const activa = (si: boolean) => {
@@ -109,9 +111,10 @@ export function PalancasTactiles({ sim, accion, teclas }: { sim: Sim; accion: Ac
       />
     </div>
       {avion && (
-        <div className="grid grid-cols-3 gap-2">
+        <div className={`grid gap-2 ${ficha?.vle ? "grid-cols-4" : "grid-cols-3"}`}>
           <Sostener tecla="KeyG" teclas={teclas}>Flaps ▼</Sostener>
           <Sostener tecla="KeyT" teclas={teclas}>Flaps ▲</Sostener>
+          {ficha?.vle && <Sostener tecla="KeyL" teclas={teclas}>Tren</Sostener>}
           <Sostener tecla="Space" teclas={teclas}>Frenos</Sostener>
         </div>
       )}
@@ -123,9 +126,10 @@ const pct = (v: number) => `${Math.round(Math.abs(v) * 100)}%`;
 const lado = (v: number, menos: string, mas: string) => (Math.abs(v) < 0.005 ? "centro" : `${v > 0 ? mas : menos} ${pct(v)}`);
 
 /** Dónde va cada mando, para verlo mientras vuelas (también lo que mueve el piloto automático). */
-export function PosicionMandos({ m, aeronave = "h135", flaps = 0 }: { m: Mandos; aeronave?: Aeronave; flaps?: number }) {
+export function PosicionMandos({ m, aeronave = "h135", flaps = 0, tren = true }: { m: Mandos; aeronave?: Aeronave; flaps?: number; tren?: boolean }) {
   const C = "#4cc9f0";
-  const avion = aeronave === "c172";
+  const ficha = fichaDe(aeronave);
+  const avion = !!ficha;
   const n = avion ? { potencia: "Acelerador", palanca: "Palanca", pies: "Timón" } : { potencia: "Colectivo", palanca: "Cíclico", pies: "Pedales" };
   return (
     <div className="grid grid-cols-[auto_auto_1fr] items-end gap-4 rounded-lg border border-[#1f2b3d] bg-[#0a1220] p-3 text-[11px] text-[#9fb0c6]" aria-label="Posición de los mandos">
@@ -151,7 +155,7 @@ export function PosicionMandos({ m, aeronave = "h135", flaps = 0 }: { m: Mandos;
           <path d="M60 1V19" stroke="#7d8da3" />
         </svg>
         <figcaption><b className="text-white">{lado(m.pedales, "izq.", "der.")}</b> · {n.pies}</figcaption>
-        {avion && <p><b className="text-white">Flaps {flaps}°</b></p>}
+        {avion && <p><b className="text-white">Flaps {flaps}°</b>{ficha?.vle && <> · <b className="text-white">Tren {tren ? "abajo" : "arriba"}</b></>}</p>}
       </figure>
     </div>
   );
@@ -167,12 +171,13 @@ const OPCIONES: { a: Asignacion; texto: string }[] = [
   { a: "wasd", texto: "WASD (laptop)" },
 ];
 type Fila = { mando: string; hace: string; teclado: string; raton: string; celular: string };
-const mandosAvion = (k: (typeof NOMBRES)[Asignacion]): Fila[] => [
+const mandosAvion = (k: (typeof NOMBRES)[Asignacion], f: FichaAvion): Fila[] => [
   { mando: "Elevador", hace: "La nariz: atrás (jalar) sube, adelante baja. Así pones la velocidad.", teclado: `${k.adelante} / ${k.atras} (se queda donde lo dejas)`, raton: "Mover adelante / atrás", celular: "Palanca derecha ↕" },
   { mando: "Alerones", hace: "Inclina y vira.", teclado: `${k.lados} (al soltar se nivela)`, raton: "Mover a los lados", celular: "Palanca derecha ↔" },
   { mando: "Timón", hace: "En tierra gira la rueda de nariz; en el aire centra la bola.", teclado: k.pedales, raton: "Botón derecho + mover", celular: "Palanca izquierda ↔" },
   { mando: "Acelerador", hace: "Más acelerador, más potencia: subes o aceleras.", teclado: `${k.sube} / ${k.baja}`, raton: "Rueda", celular: "Palanca izquierda ↕" },
-  { mando: "Flaps", hace: "G los baja un paso (10° debajo de 110 kt; 20° y 30° debajo de 85 kt); T los sube.", teclado: "G / T", raton: "—", celular: "Flaps ▼ / Flaps ▲" },
+  { mando: "Flaps", hace: `G los baja un paso (10° debajo de ${f.vfe10} kt; 20° y 30° debajo de ${f.vfe30} kt); T los sube.`, teclado: "G / T", raton: "—", celular: "Flaps ▼ / Flaps ▲" },
+  ...(f.vle ? [{ mando: "Tren", hace: `L lo sube (solo en el aire) o lo baja (debajo de ${f.vle} kt). Abajo frena el avión; si aterrizas con él arriba, te arrastras sobre la panza.`, teclado: "L", raton: "—", celular: "Tren" }] : []),
   { mando: "Frenos", hace: "Frenan en tierra mientras los mantienes.", teclado: "Barra espaciadora", raton: "—", celular: "Frenos" },
   { mando: "Centrar", hace: "Regresa la palanca al centro.", teclado: "C", raton: "—", celular: "—" },
 ];
@@ -183,11 +188,12 @@ const mandos = (k: (typeof NOMBRES)[Asignacion]): Fila[] => [
   { mando: "Pedales", hace: "Giran la nariz en estacionario y centran la bola.", teclado: k.pedales, raton: "Botón derecho + mover", celular: "Palanca izquierda ↔" },
 ];
 
-/** Cómo se vuela el H135 o el C172 en el simulador: mandos, primer vuelo y piloto automático. Abierta hasta que la cierras. */
+/** Cómo se vuela cada aeronave en el simulador: mandos, primer vuelo y piloto automático. Abierta hasta que la cierras. */
 export function GuiaControles({ aeronave = "h135" }: { aeronave?: Aeronave }) {
   const asig = useAsignacion();
   const k = NOMBRES[asig];
-  const avion = aeronave === "c172";
+  const f = fichaDe(aeronave) ?? C172;
+  const avion = aeronave !== "h135";
   const [abierta, setAbierta] = useState(() => {
     try {
       return localStorage.getItem(CLAVE_GUIA) !== "0";
@@ -237,7 +243,7 @@ export function GuiaControles({ aeronave = "h135" }: { aeronave?: Aeronave }) {
             </tr>
           </thead>
           <tbody>
-            {(avion ? mandosAvion(k) : mandos(k)).map((m) => (
+            {(avion ? mandosAvion(k, f) : mandos(k)).map((m) => (
               <tr key={m.mando} className="border-t border-[#1f2b3d] align-top">
                 <td className="py-1.5 pr-2 font-bold text-white">{m.mando}</td>
                 <td className="py-1.5 pr-2">{m.hace}</td>
@@ -255,8 +261,8 @@ export function GuiaControles({ aeronave = "h135" }: { aeronave?: Aeronave }) {
       <h3 className="mt-3 font-bold text-white">Tu primer vuelo</h3>
       {avion ? (
         <>
-          <p className="mt-1">Acelerador a fondo (Re Pág o R). A 55 kt jala suave (↓ o S) hasta despegar. Sube a 75 kt. Arriba de 1,000 ft sobre el terreno, potencia de crucero y nivela.</p>
-          <p className="mt-1">Para aterrizar: flaps abajo debajo de 85 kt, unos 65 kt en final y frena con la barra espaciadora.</p>
+          <p className="mt-1">Acelerador a fondo (Re Pág o R). A {f.vr} kt jala suave (↓ o S) hasta despegar. Sube a {f.vy} kt{f.vle ? "; con subida positiva, tren arriba (L)" : ""}. Arriba de 1,000 ft sobre el terreno, potencia de crucero y nivela.</p>
+          <p className="mt-1">Para aterrizar: {f.vle ? `tren abajo debajo de ${f.vle} kt, ` : ""}flaps abajo debajo de {f.vfe30} kt, unos {f.final} kt en final y frena con la barra espaciadora.</p>
         </>
       ) : (
       <ol className="mt-1 list-decimal space-y-0.5 pl-4">

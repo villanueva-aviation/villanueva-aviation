@@ -5,9 +5,8 @@ import type { Aeropuerto, TipoFrecuencia } from "../instructor/aeropuertoSim.ts"
 import type { Muestra } from "../instructor/evaluador.ts";
 import { tituloSimWeb } from "../instructor/simWeb.ts";
 import type { VorSim } from "../instructor/vorSim.ts";
-import type { Sim } from "./bucle.ts";
+import { fichaDe, type Sim } from "./bucle.ts";
 import type { AeropuertoSim, Vor } from "./datos.ts";
-import { C172 } from "./fichaAvion.ts";
 import type { EstadoAp } from "./piloto.ts";
 import { recibirNav } from "./radios.ts";
 
@@ -29,7 +28,7 @@ export function aMuestra(s: Sim, x: { t: number; sueloFt: number; decl: number; 
     rumbo: (((e.rumboV - x.decl) % 360) + 360) % 360,
     bola: e.bola,
     agl: e.altFt - x.sueloFt,
-    peso: s.aeronave === "c172" ? C172.pesoLb : PESO_LB,
+    peso: fichaDe(s.aeronave)?.pesoLb ?? PESO_LB,
     enTierra: e.enTierra,
     slew: false,
     tasa: 1,

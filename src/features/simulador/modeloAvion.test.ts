@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { C172, flapsSiguientes, vPerdida } from "./fichaAvion.ts";
+import { A36, C172, flapsSiguientes, PA34, vPerdida, type FichaAvion } from "./fichaAvion.ts";
 import { sigma, type Estado, type Objetivos } from "./modelo.ts";
 import { ajusteNivelado, avisoPerdida, pasoAvion } from "./modeloAvion.ts";
 
@@ -160,4 +160,62 @@ test("al tocar el suelo queda en tierra sin rebotar", () => {
   assert.equal(e.enTierra, true);
   assert.equal(e.vs, 0);
   assert.equal(e.altFt, 0);
+});
+
+// Aviones más rápidos: mismas pruebas con su ficha (tren arriba, como en las cifras de ascenso y crucero).
+function volarCon(f: FichaAvion, e: Estado, seg: number, m: (e: Estado) => Objetivos): Estado {
+  for (let i = 0; i < seg / DT; i++) e = pasoAvion(e, m(e), f, 0, false, CALMA, 0, DT, false);
+  return e;
+}
+for (const [f, vs, crucero] of [[A36, [1000, 1400], [140, 165]], [PA34, [1300, 1800], [140, 165]]] as const) {
+  test(`${f.nombre}: a Vy con potencia completa sube ${vs[0]}–${vs[1]} ft/min al nivel del mar`, () => {
+    const e = volarCon(f, en({ altFt: 1000, ias: f.vy }), 120, sostenerVel(f.vy, 1));
+    assert.ok(Math.abs(e.ias - f.vy) < 3, `ias ${e.ias}`);
+    assert.ok(e.vs >= vs[0] && e.vs <= vs[1], `vs ${e.vs}`);
+  });
+  test(`${f.nombre}: 75 % nivelado a 3,000 ft da ${crucero[0]}–${crucero[1]} kt, más que el C172`, () => {
+    const e = volarCon(f, en({ altFt: 3000, ias: 150 }), 240, sostenerVs(0.75));
+    assert.ok(Math.abs(e.vs) < 100, `vs ${e.vs}`);
+    assert.ok(e.ias >= crucero[0] && e.ias <= crucero[1], `ias ${e.ias}`);
+  });
+  test(`${f.nombre}: ajusteNivelado a 120 kt sostiene la altitud`, () => {
+    const a = ajusteNivelado(f, 120, 6000);
+    const e = volarCon(f, en({ altFt: 6000, ias: 120, cabeceo: a.cabeceo, colectivo: a.potencia }), 30, () => mando({ cabeceo: a.cabeceo, colectivo: a.potencia }));
+    assert.ok(Math.abs(e.altFt - 6000) <= 100, `alt ${e.altFt}`);
+  });
+  test(`${f.nombre}: carrera a Vr en 8–30 s con potencia completa`, () => {
+    let t = 0;
+    let e = en({ enTierra: true });
+    while (e.ias < f.vr && t < 40) {
+      e = pasoAvion(e, mando({ colectivo: 1 }), f, 0, false, CALMA, 0, DT);
+      t += DT;
+    }
+    assert.ok(t >= 8 && t <= 30, `Vr a los ${t} s`);
+  });
+}
+
+test("fichas rápidas: pérdida y límites de sus manuales", () => {
+  assert.equal(vPerdida(A36, 0, 0), A36.vs1);
+  assert.equal(vPerdida(PA34, 30, 0), PA34.vs0);
+  assert.ok(A36.vle! > A36.vfe30 && PA34.vle! > PA34.vfe30);
+  assert.equal(C172.vle, undefined);
+});
+
+test("tren abajo: el A36 al 75 % vuela más lento que con el tren arriba", () => {
+  const volarTren = (tren: boolean) => {
+    let e = en({ altFt: 3000, ias: 150 });
+    const m = sostenerVs(0.75);
+    for (let i = 0; i < 240 / DT; i++) e = pasoAvion(e, m(e), A36, 0, false, CALMA, 0, DT, tren);
+    return e.ias;
+  };
+  const arriba = volarTren(false);
+  const abajo = volarTren(true);
+  assert.ok(arriba - abajo > 8, `arriba ${arriba}, abajo ${abajo}`);
+});
+
+test("aterrizar con el tren arriba: se arrastra sobre la panza, se detiene y no despega", () => {
+  let e = en({ enTierra: true, ias: 80, gs: 80, cabeceo: 5 });
+  for (let i = 0; i < 6 / DT; i++) e = pasoAvion(e, mando({ colectivo: 1, cabeceo: 12 }), A36, 0, false, CALMA, 0, DT, false);
+  assert.equal(e.enTierra, true);
+  assert.ok(e.gs < 5, `gs ${e.gs}`);
 });

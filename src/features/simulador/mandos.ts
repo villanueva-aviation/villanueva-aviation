@@ -11,15 +11,15 @@ export const MANTENER = "Mantener";
 
 /** Dos asignaciones del teclado: la clásica y WASD (para laptops sin Re Pág / Av Pág). */
 export type Asignacion = "flechas" | "wasd";
-// Space = frenos, G/T = flaps abajo/arriba (avión); iguales en las dos asignaciones.
-const CLASICAS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "KeyZ", "KeyX", "KeyC", "Space", "KeyG", "KeyT"]);
-const WASD: Record<string, string> = { KeyW: "ArrowUp", KeyS: "ArrowDown", KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyR: "PageUp", KeyF: "PageDown", KeyQ: "KeyZ", KeyE: "KeyX", KeyC: "KeyC", Space: "Space", KeyG: "KeyG", KeyT: "KeyT" };
+// Space = frenos, G/T = flaps abajo/arriba, L = tren (avión); iguales en las dos asignaciones.
+const CLASICAS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "PageUp", "PageDown", "KeyZ", "KeyX", "KeyC", "Space", "KeyG", "KeyT", "KeyL"]);
+const WASD: Record<string, string> = { KeyW: "ArrowUp", KeyS: "ArrowDown", KeyA: "ArrowLeft", KeyD: "ArrowRight", KeyR: "PageUp", KeyF: "PageDown", KeyQ: "KeyZ", KeyE: "KeyX", KeyC: "KeyC", Space: "Space", KeyG: "KeyG", KeyT: "KeyT", KeyL: "KeyL" };
 
-const SOLO_AVION = new Set(["Space", "KeyG", "KeyT"]);
+const SOLO_AVION = new Set(["Space", "KeyG", "KeyT", "KeyL"]);
 
 /**
  * La tecla clásica que corresponde a `codigo` en la asignación elegida (la que lee avanzarTeclado), o null si no es del
- * simulador. Sin `avion`, la barra espaciadora, G y T se quedan para la página.
+ * simulador. Sin `avion`, la barra espaciadora, G, T y L se quedan para la página.
  */
 export function traducir(codigo: string, a: Asignacion, avion = true): string | null {
   if (!avion && SOLO_AVION.has(codigo)) return null;

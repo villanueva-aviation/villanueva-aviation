@@ -36,7 +36,7 @@ export function useControles(teclas: Set<string>, accion: Accion, vista: { curre
   const [capturado, setCapturado] = useState(false);
   useEffect(() => {
     if (!aeronave) return;
-    const avion = aeronave === "c172";
+    const avion = aeronave !== "h135";
     const abajo = (ev: KeyboardEvent) => {
       if (esCampo(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       const k = traducir(ev.code, asignacion, avion);

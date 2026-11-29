@@ -13,7 +13,7 @@ import {
 import { LECCIONES, REPASO, leccionIfrDe } from "./lecciones.ts";
 import { avionDe, avionParaGuardar, conSenal, entradaDe, instruirEnRampa, nombreHecha, ponerVor } from "./repaso.ts";
 import { elegirVor } from "./vorSim.ts";
-import { MOTIVO_AP, TITULO_SIM_WEB, TITULO_SIM_WEB_AVION } from "./simWeb.ts";
+import { esSimWeb, fichaWeb, MOTIVO_AP, TITULO_SIM_WEB, TITULO_SIM_WEB_AVION, tituloSimWeb } from "./simWeb.ts";
 
 test("una lección de maniobra la vuela 5 veces; el repaso sortea 4", () => {
   assert.deepEqual(maniobrasDe(LECCIONES[6]), Array(5).fill("vuelo-lento"));
@@ -550,4 +550,17 @@ test("avión web: aterrizar en la pista sí se califica, y su AP anula el checkr
   const ck = correr(ponerVor(crearRepaso("checkride", IFR, 2, "ifr"), VOR), vueloIfr().map((m) => ({ ...m, titulo: TITULO_SIM_WEB_AVION, autopiloto: m.agl > 1000 })));
   assert.equal(ck.e.etapa, "invalido");
   assert.equal(ck.e.motivo, MOTIVO_AP.es);
+});
+
+test("A36 y PA-34 del simulador web: sin checklist, con su nombre, y cuentan como simulador web", () => {
+  assert.equal(tituloSimWeb("a36"), "A36 simulador web");
+  assert.equal(tituloSimWeb("pa34"), "PA-34 simulador web");
+  assert.ok(tituloSimWeb("pa34").length <= 20);
+  for (const a of ["a36", "pa34"] as const) {
+    const t = tituloSimWeb(a);
+    assert.deepEqual(avionDe(t), { nombre: t.split(" ")[0], voz: null, c172: false });
+    assert.equal(esSimWeb({ titulo: t } as Muestra), true);
+  }
+  assert.equal(fichaWeb("C172 simulador web")?.nombre, "C172");
+  assert.equal(fichaWeb("Cessna Skyhawk"), null);
 });

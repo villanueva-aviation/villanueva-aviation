@@ -1,10 +1,10 @@
-// Elegir aeronave (H135 o C172), país, VOR o aeropuerto, empezar en tierra o en el aire, y el viento.
+// Elegir aeronave (H135, C172, A36 o PA-34), país, VOR o aeropuerto, empezar en tierra o en el aire, y el viento.
 import { useEffect, useMemo, useState } from "react";
 import { aNm, rumbo } from "../home/navGeo.ts";
 import { GuiaControles } from "./Controles";
 import { buscar, cargarPais, type AeropuertoSim, type DatosPais, type Pais, type Vor } from "./datos.ts";
 import type { Viento } from "./modelo.ts";
-import type { Aeronave, EnElAire } from "./bucle.ts";
+import { fichaDe, type Aeronave, type EnElAire } from "./bucle.ts";
 import { cabeceraActiva, esPad } from "./pistas.ts";
 
 const CLAVE = "simulador-pais";
@@ -13,11 +13,19 @@ export const CLAVE_AERONAVE = "simulador-aeronave";
 function leerAeronave(): Aeronave | null {
   try {
     const a = localStorage.getItem(CLAVE_AERONAVE);
-    return a === "h135" || a === "c172" ? a : null;
+    return a && OPCIONES.some((o) => o.a === a) ? (a as Aeronave) : null;
   } catch {
     return null;
   }
 }
+/** Las aeronaves de la pantalla «¿Qué vas a volar?», de la más lenta a la más rápida. Dibujos en public/images/simulador. */
+const OPCIONES: { a: Aeronave; titulo: string; texto: string }[] = [
+  { a: "h135", titulo: "Helicóptero · H135", texto: "Despega de la plataforma o de un helipuerto." },
+  { a: "c172", titulo: "Avión · C172", texto: "Despega desde la pista, alineado y listo. Unos 100 kt." },
+  { a: "a36", titulo: "Avión rápido · Bonanza A36", texto: "Unos 150 kt y tren retráctil: el IFR llega más rápido." },
+  { a: "pa34", titulo: "Bimotor · Seneca PA-34", texto: "Dos motores, unos 160 kt y tren retráctil." },
+];
+
 /** Un avión despega de una pista de verdad: fuera helipuertos y aeropuertos con solo pads. */
 const tienePista = (a: AeropuertoSim) => !a.helipuerto && a.pistas.some((p) => !esPad(p));
 
@@ -139,7 +147,7 @@ export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
         <h1 className="font-display text-2xl font-bold">¿Qué vas a volar?</h1>
         <p className="mt-1 text-sm text-[#9fb0c6]">Gratis y sin cuenta. Puedes cambiar después.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          {([["h135", "Helicóptero · H135", "Despega de la plataforma o de un helipuerto."], ["c172", "Avión · C172", "Despega desde la pista, alineado y listo."]] as const).map(([a, titulo, texto]) => (
+          {OPCIONES.map(({ a, titulo, texto }) => (
             <button key={a} type="button" onClick={() => setAeronave(a)} className="grid gap-1 overflow-hidden rounded-lg border-2 border-[#1f2b3d] bg-[#0a1220] pb-4 text-center hover:border-[#4cc9f0]">
               {/* Ilustraciones propias (public/images/simulador), sin marcas de fabricante. */}
               <img src={`/images/simulador/${a}.svg`} alt="" width={400} height={225} className="mb-2 aspect-video w-full" />
@@ -152,7 +160,7 @@ export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
       </div>
     );
   }
-  const avion = aeronave === "c172";
+  const avion = aeronave !== "h135";
   const aeropuertos = res ? (avion ? res.aeropuertos.filter(tienePista) : res.aeropuertos) : [];
 
   const enAire = (vor: Vor) => {
@@ -170,9 +178,9 @@ export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-6 text-[#e6edf3]">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-2xl font-bold">Simulador {avion ? "C172" : "H135"}</h1>
-        <button type="button" onClick={() => setAeronave(avion ? "h135" : "c172")} className="text-sm font-bold text-[#4cc9f0] hover:underline">
-          Cambiar a {avion ? "helicóptero" : "avión"}
+        <h1 className="font-display text-2xl font-bold">Simulador {fichaDe(aeronave)?.nombre ?? "H135"}</h1>
+        <button type="button" onClick={() => setAeronaveEstado(null)} className="text-sm font-bold text-[#4cc9f0] hover:underline">
+          Cambiar aeronave
         </button>
       </div>
       <p className="mt-1 text-sm text-[#9fb0c6]">

@@ -78,8 +78,8 @@ function modos(ap: EstadoAp) {
   return { lat: ap.lat === "ATT" ? "" : ap.lat, armado: ap.armado ?? "", vert: ap.vert === "ATT" ? "" : ap.vert === "ALTA" ? "ALT.A" : ap.vert, ias: ap.ias ? "IAS" : "" };
 }
 
-/** `avion`: el C172 dibuja sus arcos de velocidad y avisa la pérdida. */
-export function Pfd({ e, ap, sel, decl, avion }: { e: Estado; ap: EstadoAp; sel: Selecciones; decl: number; avion?: { ficha: FichaAvion; perdida: boolean } }) {
+/** `avion`: dibuja sus arcos de velocidad, avisa la pérdida y, con tren retráctil, dice dónde va el tren. */
+export function Pfd({ e, ap, sel, decl, avion }: { e: Estado; ap: EstadoAp; sel: Selecciones; decl: number; avion?: { ficha: FichaAvion; perdida: boolean; tren: boolean } }) {
   const m = modos(ap);
   const peldanos = [-20, -15, -10, -5, 5, 10, 15, 20];
   const arco = [-30, -20, -10, 10, 20, 30];
@@ -141,6 +141,11 @@ export function Pfd({ e, ap, sel, decl, avion }: { e: Estado; ap: EstadoAp; sel:
           <rect x={CX - 52} y={56} width="104" height="22" rx="3" fill="#000" stroke={ROJO} />
           <text x={CX} y={72} textAnchor="middle" fill={ROJO} className="font-display text-[15px] font-bold">PÉRDIDA</text>
         </g>
+      )}
+      {avion?.ficha.vle && (
+        <text x={92} y={H - 10} textAnchor="start" fill={avion.tren ? VERDE : e.enTierra ? ROJO : "#fff"} className="font-display text-[12px] font-bold">
+          {avion.tren ? "TREN ABAJO" : e.enTierra ? "SIN TREN" : "TREN ARRIBA"}
+        </text>
       )}
       {e.enTierra && <text x={CX} y={CY + 60} textAnchor="middle" className="fill-white text-[12px]" opacity="0.8">En tierra</text>}
       <text x={CX} y={H - 42} textAnchor="middle" className="fill-white text-[10px]" opacity="0.7">Solo para simulación</text>

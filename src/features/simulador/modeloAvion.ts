@@ -11,6 +11,7 @@ const G = 19.07; // kt/s
 const FPM_POR_KT = 101.27;
 const NM_POR_GRADO = 60;
 const ALFA_CERO = -2; // ángulo de ataque sin sustentación, limpio
+const PANZA = 20; // kt/s de frenado al arrastrarse sin tren
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const hacia = (v: number, obj: number, tau: number, dt: number) => v + (obj - v) * Math.min(1, dt / tau);
 
@@ -49,7 +50,9 @@ function mover(lat: number, lon: number, norte: number, este: number, dt: number
   return { lat: la, lon: lon + (este * dt) / 3600 / (NM_POR_GRADO * Math.cos(la * RAD)) };
 }
 
-export function pasoAvion(e: Estado, o: Objetivos, f: FichaAvion, flaps: number, frenos: boolean, viento: Viento, sueloFt: number, dt: number): Estado {
+/** `tren`: abajo (siempre en tren fijo). Arriba en tierra = sobre la panza: se arrastra hasta detenerse y no despega. */
+export function pasoAvion(e: Estado, o: Objetivos, f: FichaAvion, flaps: number, frenos: boolean, viento: Viento, sueloFt: number, dt: number, tren = true): Estado {
+  const cdTren = tren ? (f.cdTren ?? 0) : 0;
   const s = sigma(e.altFt);
   const raiz = Math.sqrt(s);
   const potencia = clamp(o.colectivo, 0, 1);
@@ -65,21 +68,21 @@ export function pasoAvion(e: Estado, o: Objetivos, f: FichaAvion, flaps: number,
     // 2. Carrera: la velocidad sobre el suelo es el estado; la IAS suma el viento de frente.
     const frente = viento.kt * Math.cos(difAngulo(e.rumboV, viento.dir) * RAD);
     const ias0 = Math.max(0, e.gs + frente);
-    const roce = e.gs > 0 ? f.friccion + (frenos ? f.frenos : 0) : 0;
-    const gs = Math.max(0, e.gs + (empuje(f, potencia, s, ias0 / raiz) - parasita(f, flaps, ias0) - roce) * dt);
+    const roce = e.gs > 0 ? (tren ? f.friccion + (frenos ? f.frenos : 0) : PANZA) : 0;
+    const gs = Math.max(0, e.gs + (empuje(f, potencia, s, ias0 / raiz) - parasita(f, flaps, ias0) - cdTren * ias0 ** 2 - roce) * dt);
     const ias = Math.max(0, gs + frente);
     // Rueda de nariz: gira con el timón, más rápido con más velocidad (hasta 20 °/s).
     const rumboV = (e.rumboV + o.pedales * Math.min(gs, 20) * dt + 360) % 360;
     const p = mover(e.lat, e.lon, gs * Math.cos(rumboV * RAD), gs * Math.sin(rumboV * RAD), dt);
     // Despega con Vr, rotado (elevador atrás) y el ala ya sosteniendo (trayectoria hacia arriba).
-    const despega = ias >= f.vr && cabeceo >= 3 && cabeceo + f.incidencia - alfaRequerido(f, flaps, ias, 1) > 0;
+    const despega = tren && ias >= f.vr && cabeceo >= 3 && cabeceo + f.incidencia - alfaRequerido(f, flaps, ias, 1) > 0;
     return { ...p, altFt: sueloFt, ias, gs, vs: 0, cabeceo, inclinacion, rumboV, track: rumboV, vLat: 0, colectivo: o.colectivo, enTierra: !despega, bola: 0 };
   }
 
   // 2. Velocidad y trayectoria en el aire.
   const carga = 1 / Math.cos(inclinacion * RAD);
   const gamma = cabeceo + f.incidencia - alfaRequerido(f, flaps, e.ias, carga);
-  const resistencia = parasita(f, flaps, e.ias) + (f.ci * carga ** 2) / Math.max(e.ias, 20) ** 2;
+  const resistencia = parasita(f, flaps, e.ias) + cdTren * e.ias ** 2 + (f.ci * carga ** 2) / Math.max(e.ias, 20) ** 2;
   let tas = e.ias / raiz;
   tas = clamp(tas + (empuje(f, potencia, s, tas) - resistencia - G * Math.sin(gamma * RAD)) * dt, 0, (1.05 * f.vne) / raiz);
   const ias = tas * raiz;

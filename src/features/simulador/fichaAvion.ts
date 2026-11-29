@@ -1,7 +1,13 @@
-// Cifras del avión para el modelo de equilibrio (aproximadas al C172S, para práctica de instrumentos).
-// Otro avión (C152…) es otra ficha: `pasoAvion` no cambia.
+// Cifras de cada avión para el modelo de equilibrio (aproximadas a sus manuales, para práctica de instrumentos).
+// Otro avión es otra ficha: `pasoAvion` no cambia. Flaps en pasos de 10° para todos (ponytail: el A36 usa 15/30 y el
+// PA-34 10/25/40; ajustar los pasos si alguien practica con las marcas reales).
 export type FichaAvion = {
   nombre: string;
+  matricula: string;
+  final: number; // kt IAS en final con flaps abajo (para la guía)
+  enAire: number; // kt IAS al empezar en el aire sobre un VOR
+  vle?: number; // tren retráctil: bajarlo solo hasta aquí (sin vle = tren fijo)
+  cdTren?: number; // resistencia del tren abajo: cdTren · IAS²
   vs0: number; // kt IAS, pérdida con flaps 30
   vs1: number; // kt IAS, pérdida limpio
   vr: number;
@@ -29,6 +35,9 @@ export type FichaAvion = {
 
 export const C172: FichaAvion = {
   nombre: "C172",
+  matricula: "XB-VNA",
+  final: 65,
+  enAire: 90,
   vs0: 40,
   vs1: 48,
   vr: 55,
@@ -52,6 +61,73 @@ export const C172: FichaAvion = {
   friccion: 0.4,
   frenos: 6,
 };
+
+/** Bonanza A36: monomotor de 300 hp, tren retráctil, unos 155 kt de crucero bajo. */
+export const A36: FichaAvion = {
+  nombre: "A36",
+  matricula: "XB-BNZ",
+  final: 85,
+  enAire: 120,
+  vle: 154,
+  cdTren: 1.7e-5,
+  vs0: 59,
+  vs1: 67,
+  vr: 75,
+  vy: 96,
+  vno: 165,
+  vne: 205,
+  vfe10: 154,
+  vfe30: 123,
+  cabeceoMax: 15,
+  cabeceoArribaMax: 20,
+  inclinacionMax: 30,
+  pesoLb: 3650,
+  tauActitud: 1.2,
+  alfaPerdida: 15,
+  incidencia: 1.5,
+  potencia: 400,
+  empujeVmin: 55,
+  cd0: 5.8e-5,
+  ci: 11055,
+  cdFlaps: 2.0e-4,
+  friccion: 0.4,
+  frenos: 6,
+};
+
+/** Seneca PA-34: bimotor (un acelerador para los dos, sin falla de motor), tren retráctil. */
+export const PA34: FichaAvion = {
+  nombre: "PA-34",
+  matricula: "XB-SNV",
+  final: 90,
+  enAire: 120,
+  vle: 140,
+  cdTren: 2.0e-5,
+  vs0: 61,
+  vs1: 69,
+  vr: 75,
+  vy: 88,
+  vno: 164,
+  vne: 204,
+  vfe10: 138,
+  vfe30: 111,
+  cabeceoMax: 15,
+  cabeceoArribaMax: 20,
+  inclinacionMax: 30,
+  pesoLb: 4750,
+  tauActitud: 1.3,
+  alfaPerdida: 15,
+  incidencia: 1.5,
+  potencia: 530,
+  empujeVmin: 55,
+  cd0: 6.5e-5,
+  ci: 12000,
+  cdFlaps: 2.4e-4,
+  friccion: 0.4,
+  frenos: 6,
+};
+
+export type Avion = "c172" | "a36" | "pa34";
+export const FICHAS: Record<Avion, FichaAvion> = { c172: C172, a36: A36, pa34: PA34 };
 
 /** Velocidad de pérdida (IAS) con los flaps y la inclinación dados. */
 export function vPerdida(f: FichaAvion, flaps: number, inclinacion: number): number {
