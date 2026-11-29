@@ -26,3 +26,11 @@ test("textos: beta presente y ninguna palabra prohibida", () => {
   assert.match(todo, /beta/);
   assert.doesNotMatch(todo, /certificad|cfi\b|licencia|certified|curso oficial|examen de la afac|con ia\b|garmin/);
 });
+
+test("seis capítulos con título y texto", () => {
+  const ids = ["zona", "entrada", "instructor", "error", "lado2", "debriefing"] as const;
+  for (const id of ids) {
+    const c = PAGINA_INSTRUCTOR.capitulos[id];
+    assert.ok(c.titulo.trim() && c.texto.trim(), id);
+  }
+});

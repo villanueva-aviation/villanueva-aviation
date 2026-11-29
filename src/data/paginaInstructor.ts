@@ -54,4 +54,13 @@ export const PAGINA_INSTRUCTOR = {
   gratis: ["El viraje escarpado en el C172, en práctica y en checkride, con tres niveles de dificultad", "Las hojas imprimibles de briefings y checklists"],
   beta: "El instructor virtual está en beta: lo mejoramos cada semana. Si algo falla o tienes una idea, cuéntanos en el Discord.",
   requisitos: "Necesitas Windows, MSFS 2020 y el lector gratis de Descargas.",
+  /** La historia de scroll (spec 2026-11-29): un capítulo por momento del vuelo de demostración. */
+  capitulos: {
+    zona: { titulo: "Llegas a la zona", texto: "Vas recto y nivelado a 3,500 pies en el C172. El instructor lee tu avión en vivo desde el simulador." },
+    entrada: { titulo: "Entras a 45°", texto: "Inclinas a 45° y empiezas el giro de 360°. El instructor anota tu rumbo y tu altitud de entrada." },
+    instructor: { titulo: "El instructor te habla", texto: "Mientras giras te dice qué sigue y qué cuidar, en español o en inglés, como alguien sentado a tu lado." },
+    error: { titulo: "Te sales de tolerancia", texto: "Pierdes 130 pies, más de los ±100 que se permiten, y en ese mismo segundo te dice cómo corregir." },
+    lado2: { titulo: "Lo corriges del otro lado", texto: "Ahora a la derecha. Ya sabes qué cuidar y este viraje sale limpio." },
+    debriefing: { titulo: "Tu debriefing", texto: "Al terminar ves tu calificación y cada error explicado: qué pasó, en qué momento y cómo corregirlo." },
+  },
 };
