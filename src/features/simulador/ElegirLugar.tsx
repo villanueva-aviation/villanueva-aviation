@@ -76,27 +76,6 @@ function rumboPista(a: AeropuertoSim): number {
   return rumbo(aNm(p.latA, p.lonA, a.lat, a.lon), aNm(p.latB, p.lonB, a.lat, a.lon));
 }
 
-/** Dibujo propio, de lado, con el trazo de la cabina. */
-function Silueta({ a }: { a: Aeronave }) {
-  return (
-    <svg viewBox="0 0 120 60" className="h-16 w-32" aria-hidden="true" fill="none" stroke="#4cc9f0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-      {a === "h135" ? (
-        <>
-          <path d="M14 12H106M60 12V20" />
-          <path d="M34 38c0-10 8-18 22-18h10c10 0 16 8 16 18v4H34Z" />
-          <path d="M82 32H108l4-10M40 50H78M46 42v8M70 42v8" />
-        </>
-      ) : (
-        <>
-          <path d="M10 34c8-6 20-8 34-8h44l20-12v18l-8 6H22c-6 0-10-2-12-4Z" />
-          <path d="M40 26l6-10h40l-4 10M30 38v10M82 38v10M26 48h8M78 48h8" />
-          <path d="M6 26v16" />
-        </>
-      )}
-    </svg>
-  );
-}
-
 export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
   const [aeronave, setAeronaveEstado] = useState<Aeronave | null>(leerAeronave);
   const setAeronave = (a: Aeronave) => {
@@ -161,10 +140,11 @@ export function ElegirLugar({ onElegir }: { onElegir: (e: Eleccion) => void }) {
         <p className="mt-1 text-sm text-[#9fb0c6]">Gratis y sin cuenta. Puedes cambiar después.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           {([["h135", "Helicóptero · H135", "Despega de la plataforma o de un helipuerto."], ["c172", "Avión · C172", "Despega desde la pista, alineado y listo."]] as const).map(([a, titulo, texto]) => (
-            <button key={a} type="button" onClick={() => setAeronave(a)} className="grid justify-items-center gap-2 rounded-lg border-2 border-[#1f2b3d] bg-[#0a1220] px-4 py-6 hover:border-[#4cc9f0]">
-              <Silueta a={a} />
+            <button key={a} type="button" onClick={() => setAeronave(a)} className="grid gap-1 overflow-hidden rounded-lg border-2 border-[#1f2b3d] bg-[#0a1220] pb-4 text-center hover:border-[#4cc9f0]">
+              {/* Ilustraciones propias (public/images/simulador), sin marcas de fabricante. */}
+              <img src={`/images/simulador/${a}.svg`} alt="" width={400} height={225} className="mb-2 aspect-video w-full" />
               <b className="font-display text-lg">{titulo}</b>
-              <span className="text-xs text-[#9fb0c6]">{texto}</span>
+              <span className="px-4 text-xs text-[#9fb0c6]">{texto}</span>
             </button>
           ))}
         </div>
