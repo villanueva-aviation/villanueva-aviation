@@ -27,7 +27,7 @@ export function PanelAventura() {
               The Adventure
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white text-balance sm:text-4xl">
-              Último vuelo: {ultimo.origen_icao} <span className="text-gold-500">→</span> {ultimo.destino_icao}
+              {`Último vuelo: ${ultimo.origen_icao} `}<span className="text-gold-500">→</span>{` ${ultimo.destino_icao}`}
             </h2>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-white/65">
               {ultimo.avion} · {formatoDuracion(ultimo.minutos)} · {ultimo.distancia_nm} NM. Un vuelo a la vez, sin

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { ArrowRight, ArrowUpRight, MessageCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Container } from "../components/ui/Container";
@@ -12,10 +13,22 @@ import { PruebaVOR } from "../features/landing/PruebaVOR";
 import { MetarEnVivo } from "../features/home/MetarEnVivo";
 import { FondoHero } from "../features/home/FondoHero";
 import { PreguntasFrecuentes } from "../features/home/PreguntasFrecuentes";
+import { Testimonios } from "../features/home/Testimonios";
+import { TESTIMONIOS } from "../data/testimonios";
 import { FLOTA, TOTAL_AVIONES, fotoFlota } from "../data/flota";
 import { SECCIONES } from "../data/secciones";
 import { PAGINA_INSTRUCTOR } from "../data/paginaInstructor";
-import { DemoVuelo, Pantalla } from "../features/instructor/DemoVuelo";
+
+// Perezoso: la demo arrastra el simulador entero (~600 KB) y si fuera estática todas las páginas lo bajarían antes de pintar.
+const DemoEnPantalla = lazy(() =>
+  import("../features/instructor/DemoVuelo").then(({ Pantalla, DemoVuelo }) => ({
+    default: () => (
+      <Pantalla>
+        <DemoVuelo autoplay />
+      </Pantalla>
+    ),
+  })),
+);
 
 // Uno por categoría: el primer vuelo, el salto a multimotor y el turbohélice.
 const ADELANTO_FLOTA = ["c152", "seneca", "c90"].map((clave) =>
@@ -86,9 +99,9 @@ export function Home() {
                 </Button>
               </div>
             </div>
-            <Pantalla>
-              <DemoVuelo autoplay />
-            </Pantalla>
+            <Suspense fallback={<div className="aspect-[4/3] rounded-2xl border border-white/10 bg-navy-900" />}>
+              <DemoEnPantalla />
+            </Suspense>
           </div>
         </Container>
       </section>
@@ -262,6 +275,7 @@ export function Home() {
         </Container>
       </section>
 
+      <Testimonios lista={TESTIMONIOS} />
       <PreguntasFrecuentes />
 
       {/* CTA FINAL */}

@@ -91,10 +91,10 @@ function TarjetaVuelo({ vuelo, numero }: { vuelo: VueloAventura; numero: number 
             {vuelo.red !== "ninguna" && ` (${vuelo.red.toUpperCase()})`}
           </p>
           <h3 className="mt-1 font-display text-xl font-semibold text-white">
-            {vuelo.origen_icao} <span className="text-gold-500">→</span> {vuelo.destino_icao}
+            {`${vuelo.origen_icao} `}<span className="text-gold-500">→</span>{` ${vuelo.destino_icao}`}
           </h3>
           <p className="text-sm text-white/60">
-            {vuelo.origen_nombre} a {vuelo.destino_nombre}
+            {`${vuelo.origen_nombre} a ${vuelo.destino_nombre}`}
           </p>
         </div>
         {vuelo.video_url && (

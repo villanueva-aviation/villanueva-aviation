@@ -85,6 +85,7 @@ const AdminFeedback = lazy(() => import("./pages/AdminFeedback").then((m) => ({ 
 const AdminGraduados = lazy(() => import("./pages/AdminGraduados").then((m) => ({ default: m.AdminGraduados })));
 const AdminCadetes = lazy(() => import("./pages/AdminCadetes").then((m) => ({ default: m.AdminCadetes })));
 const Feedback = lazy(() => import("./pages/Feedback").then((m) => ({ default: m.Feedback })));
+const QueNecesito = lazy(() => import("./pages/QueNecesito").then((m) => ({ default: m.QueNecesito })));
 const Legal = lazy(() => import("./pages/Legal").then((m) => ({ default: m.Legal })));
 const Empieza = lazy(() => import("./pages/Empieza").then((m) => ({ default: m.Empieza })));
 const TestNivel = lazy(() => import("./pages/TestNivel").then((m) => ({ default: m.TestNivel })));
@@ -117,6 +118,7 @@ const TITULOS: Record<string, string> = {
   [ROUTES.aeropuertoMMMY]: "Monterrey MMMY: guía de radio, salida y llegada para tu simulador — Villanueva Aviation",
   [ROUTES.aeropuertoMMUN]: "Cancún MMUN: guía de radio, salida y llegada para tu simulador — Villanueva Aviation",
   [ROUTES.aeropuertoMMPR]: "Puerto Vallarta MMPR: guía de radio, salida y llegada para tu simulador — Villanueva Aviation",
+  [ROUTES.queNecesito]: "Qué necesito para empezar — Villanueva Aviation",
   [ROUTES.eventos]: "Eventos de IVAO y VATSIM en español, en grupo — Villanueva Aviation",
   [ROUTES.instructorVirajeEscarpado]: "Instructor virtual: viraje escarpado del C172 — Villanueva Aviation",
   [ROUTES.instructor]: "Instructor virtual (beta) — Villanueva Aviation",
@@ -429,6 +431,7 @@ function RoutedContent() {
           />
           <Route path={ROUTES.ingresar} element={<Ingresar />} />
           <Route path={ROUTES.legal} element={<Legal />} />
+          <Route path={ROUTES.queNecesito} element={<QueNecesito />} />
           <Route
             path={ROUTES.adminVuelosPractica}
             element={

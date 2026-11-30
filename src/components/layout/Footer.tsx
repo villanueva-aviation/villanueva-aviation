@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Compass, Headphones, MessageCircle, MessageSquareText, Timer } from "lucide-react";
+import { Compass, Headphones, ListChecks, MessageCircle, MessageSquareText, Timer } from "lucide-react";
 import { NAV_LINKS, ROUTES } from "../../lib/routes";
 import { CONTACT_EMAIL, DISCORD_URL, SITE } from "../../lib/constants";
 import { RUTAS_EN } from "../../lib/idioma";
@@ -37,6 +37,13 @@ export function Footer() {
               <MessageCircle size={16} />
               Únete a nuestro Discord
             </a>
+            <Link
+              to={ROUTES.queNecesito}
+              className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:border-gold-500/50 hover:text-gold-400"
+            >
+              <ListChecks size={16} />
+              Qué necesito para empezar
+            </Link>
             <Link
               to={ROUTES.feedback}
               className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-sm font-medium text-white/80 transition-colors hover:border-gold-500/50 hover:text-gold-400"

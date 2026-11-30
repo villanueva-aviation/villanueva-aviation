@@ -36,7 +36,7 @@ const DE_PAGO: [string, string][] = [
   [`Prueba «Listo para volar en red» (${INTENTOS_POR_BLOQUE} intentos)`, `$${PRECIO_PRUEBA_RED}`],
 ];
 
-const PREGUNTAS: [string, ReactNode][] = [
+const PREGUNTAS: Pregunta[] = [
   [
     "¿Villanueva Aviation es una escuela autorizada por la AFAC?",
     "No. Somos una academia digital independiente de preparación en simulador, en español. No somos una escuela de aviación certificada ni otorgamos licencias.",
@@ -60,7 +60,11 @@ const PREGUNTAS: [string, ReactNode][] = [
       <Link to={ROUTES.descargas} className={enlace}>
         Descargas
       </Link>
-      . Los dashes de SimHub requieren SimHub con licencia. Para las asesorías necesitas tu simulador y Discord.
+      . Los dashes de SimHub requieren SimHub con licencia. Para las asesorías necesitas tu simulador y Discord. Lo tienes todo junto en{" "}
+      <Link to={ROUTES.queNecesito} className={enlace}>
+        Qué necesito para empezar
+      </Link>
+      .
     </>,
   ],
   [
@@ -101,23 +105,36 @@ const PREGUNTAS: [string, ReactNode][] = [
       <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className={enlace}>
         Discord
       </a>{" "}
-      o en <span className="select-all text-white/85">{CONTACT_EMAIL}</span>. Te confirmo la fecha por correo. Hay{" "}
+      o en{" "}
+      <a href={`mailto:${CONTACT_EMAIL}`} className={enlace}>
+        {CONTACT_EMAIL}
+      </a>
+      . Te confirmo la fecha por correo. Hay{" "}
       {DIAGNOSTICOS_POR_SEMANA} diagnósticos por semana y {ALUMNOS_NUEVOS_POR_MES} alumnos nuevos al mes.
     </>,
   ],
 ];
 
-export function PreguntasFrecuentes() {
+export type Pregunta = [string, ReactNode];
+
+/** Acordeón de preguntas; sin props es el general de la portada. */
+export function PreguntasFrecuentes({
+  preguntas = PREGUNTAS,
+  titulo = "Lo que conviene saber antes de empezar",
+}: {
+  preguntas?: Pregunta[];
+  titulo?: string;
+}) {
   return (
     <section className="border-t border-white/10 py-20 md:py-28">
       <Container>
         <div className="mx-auto max-w-3xl">
           <p className="font-display text-xs font-semibold uppercase tracking-[0.25em] text-gold-500">Preguntas frecuentes</p>
           <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-white text-balance sm:text-4xl">
-            Lo que conviene saber antes de empezar
+            {titulo}
           </h2>
           <div className="mt-8 divide-y divide-white/10 border-y border-white/10">
-            {PREGUNTAS.map(([pregunta, respuesta]) => (
+            {preguntas.map(([pregunta, respuesta]) => (
               <details key={pregunta} className="group py-1">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 font-display text-lg font-semibold text-white transition-colors hover:text-gold-400 [&::-webkit-details-marker]:hidden">
                   {pregunta}

@@ -15,7 +15,9 @@ import {
 } from "../lib/constants";
 import { fotoFlota } from "../data/flota";
 import { EtapasConFoto, type Etapa } from "../features/home/EtapasRuta";
-import { PreguntasFrecuentes } from "../features/home/PreguntasFrecuentes";
+import { PreguntasFrecuentes, type Pregunta } from "../features/home/PreguntasFrecuentes";
+import { Testimonios } from "../features/home/Testimonios";
+import { TESTIMONIOS } from "../data/testimonios";
 
 const CASOS = [
   {
@@ -136,6 +138,41 @@ export function PlanEjemplo({ en = false }: { en?: boolean }) {
   );
 }
 
+// Solo lo que esta página ya dice; las preguntas generales (AFAC, horas, PPL, gratis/pago) viven en la portada.
+const PREGUNTAS_ASESORIAS: Pregunta[] = [
+  [
+    "¿Qué pasa en el diagnóstico?",
+    "Son 30 minutos por Discord, gratis y sin compromiso. Me cuentas tu nivel, tu simulador y qué quieres lograr, y te entrego un plan corto por escrito: temas, número de sesiones y meta. El plan es tuyo aunque decidas no continuar.",
+  ],
+  [
+    "¿Cómo pido el diagnóstico?",
+    <>
+      Desde{" "}
+      <Link to={ROUTES.diagnostico} className="font-medium text-gold-400 underline-offset-4 hover:underline">
+        el formulario
+      </Link>{" "}
+      con tu cuenta gratis, o sin cuenta por Discord o por correo. Te confirmo la fecha por correo. Hay{" "}
+      {DIAGNOSTICOS_POR_SEMANA} diagnósticos por semana y {ALUMNOS_NUEVOS_POR_MES} alumnos nuevos al mes.
+    </>,
+  ],
+  [
+    "¿Cómo son las sesiones?",
+    "Duran 2 horas y son en vivo por Discord, tú en tu simulador. Entre sesión y sesión hay tareas con el material de la Academia. Erik da cada sesión en persona. Los horarios son en hora del centro de México.",
+  ],
+  [
+    "¿Qué necesito para las sesiones?",
+    "Tu simulador de vuelo en tu computadora y Discord para la llamada.",
+  ],
+  [
+    "¿Cuánto cuesta y cómo se paga?",
+    `El diagnóstico es gratis. Una sesión suelta de 2 horas cuesta $${PRECIO_SESION_2H} USD, y el paquete de 4 sesiones (8 horas) $${PRECIO_PAQUETE_4_SESIONES} USD. El pago es por PayPal cuando confirmamos tus fechas: no pagas nada antes de tener tu plan.`,
+  ],
+  [
+    "¿Qué puedo esperar al terminar?",
+    "Avanzar en la meta de tu plan, practicada en tu simulador. Las asesorías son de simulación de vuelo y preparación teórica: no cuentan como horas de vuelo ni dan una licencia.",
+  ],
+];
+
 /** El botón lleva a iniciar sesión: se avisa antes y se da la opción sin cuenta (los cupos de esas se llevan a mano). */
 function SinCuenta({ className = "" }: { className?: string }) {
   return (
@@ -144,7 +181,11 @@ function SinCuenta({ className = "" }: { className?: string }) {
       <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="text-gold-400 underline-offset-4 hover:underline">
         Discord
       </a>{" "}
-      o escribe a <span className="select-all text-white/75">{CONTACT_EMAIL}</span>.
+      o escribe a{" "}
+      <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold-400 underline-offset-4 hover:underline">
+        {CONTACT_EMAIL}
+      </a>
+      .
     </p>
   );
 }
@@ -304,7 +345,8 @@ export function Asesorias() {
         </Container>
       </section>
 
-      <PreguntasFrecuentes />
+      <Testimonios lista={TESTIMONIOS.filter((t) => t.asesorias)} />
+      <PreguntasFrecuentes preguntas={PREGUNTAS_ASESORIAS} titulo="Preguntas sobre las asesorías" />
 
       {/* CIERRE */}
       <section className="border-t border-white/10 bg-gradient-to-b from-navy-950 to-navy-900 py-20 text-center md:py-28">

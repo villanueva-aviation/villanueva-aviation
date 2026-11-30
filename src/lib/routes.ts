@@ -53,6 +53,7 @@ export const ROUTES = {
   adminCadetes: "/admin/cadetes",
   feedback: "/comparte-tu-experiencia",
   legal: "/legal",
+  queNecesito: "/que-necesito",
   ingresar: "/ingresar",
   empieza: "/empieza",
   aventura: "/aventura",
