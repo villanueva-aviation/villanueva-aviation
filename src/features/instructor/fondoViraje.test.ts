@@ -1,26 +1,50 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { capasFondo, indiceCuadro, masCercano, ordenCarga } from "./fondoViraje.ts";
-import type { IdCapitulo } from "./historia.ts";
+import { demoEscarpado } from "./demoEscarpado.ts";
+import { capasFondo, indiceCuadro, masCercano, ordenCarga, virajes } from "./fondoViraje.ts";
 
-test("cada capítulo arranca en el cuadro donde terminó el anterior", () => {
-  const ids: IdCapitulo[] = ["zona", "entrada", "instructor", "error", "lado2", "debriefing"];
-  for (let k = 0; k < ids.length - 1; k++) {
-    const fin = capasFondo(ids[k], 1).at(-1)!;
-    const ini = capasFondo(ids[k + 1], 0)[0];
-    assert.deepEqual([ini.seg, ini.espejo], [fin.seg, fin.espejo], `${ids[k]} → ${ids[k + 1]}`);
+const v = virajes(demoEscarpado());
+const cerca = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.05, `${a} ≈ ${b}`);
+
+test("virajes: cuándo el demo pasa los 20° de inclinación", () => {
+  assert.equal(v.inicio, 68.7);
+  cerca(v.entra1, 79.9);
+  cerca(v.sale1, 111.8);
+  cerca(v.entra2, 119.5);
+  cerca(v.sale2, 151.4);
+  assert.equal(v.fin, 158.7);
+});
+
+test("la toma se inclina junto con el demo", () => {
+  assert.deepEqual(capasFondo(v.inicio, v), [{ seg: 1, espejo: false, alfa: 1 }]);
+  assert.deepEqual(capasFondo(v.entra1, v), [{ seg: 15.5, espejo: false, alfa: 1 }]);
+  assert.deepEqual(capasFondo(v.sale1, v), [{ seg: 64, espejo: false, alfa: 1 }]);
+  assert.deepEqual(capasFondo(v.entra2, v), [{ seg: 15.5, espejo: true, alfa: 1 }]);
+  assert.deepEqual(capasFondo(v.sale2, v), [{ seg: 64, espejo: true, alfa: 1 }]);
+  assert.deepEqual(capasFondo(v.fin, v), [{ seg: 86, espejo: true, alfa: 1 }]);
+});
+
+test("entre los dos virajes, la toma espejeada aparece sobre la nivelada", () => {
+  const medio = (v.sale1 + v.entra2) / 2;
+  const [abajo, arriba] = capasFondo(medio, v);
+  assert.equal(abajo.espejo, false);
+  assert.equal(arriba.espejo, true);
+  assert.ok(arriba.alfa > 0 && arriba.alfa < 1);
+  assert.ok(abajo.seg > 64 && arriba.seg < 15.5, "ambas tomas niveladas");
+});
+
+test("fuera del recorrido se queda en los extremos", () => {
+  assert.deepEqual(capasFondo(0, v), capasFondo(v.inicio, v));
+  assert.deepEqual(capasFondo(999, v), capasFondo(v.fin, v));
+});
+
+test("la toma nunca va hacia atrás al avanzar el demo", () => {
+  let antes = capasFondo(v.inicio, v).at(-1)!;
+  for (let t = v.inicio; t <= v.fin; t += 0.1) {
+    const ahora = capasFondo(t, v).at(-1)!;
+    if (ahora.espejo === antes.espejo) assert.ok(ahora.seg >= antes.seg - 1e-9, `t=${t.toFixed(1)}`);
+    antes = ahora;
   }
-});
-
-test("lado2 funde la toma espejeada sobre el último cuadro nivelado", () => {
-  assert.deepEqual(capasFondo("lado2", 0), [{ seg: 64, espejo: false, alfa: 1 }, { seg: 12, espejo: true, alfa: 0 }]);
-  assert.deepEqual(capasFondo("lado2", 0.5), [{ seg: 36, espejo: true, alfa: 1 }]);
-});
-
-test("los extremos del recorrido", () => {
-  assert.deepEqual(capasFondo("zona", 0), [{ seg: 1, espejo: false, alfa: 1 }]);
-  assert.deepEqual(capasFondo("debriefing", 1), [{ seg: 86, espejo: true, alfa: 1 }]);
-  assert.deepEqual(capasFondo("zona", -3), capasFondo("zona", 0));
 });
 
 test("indiceCuadro redondea y acota", () => {

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { demoEscarpado } from "./demoEscarpado";
 import { EscenaVuelo } from "./EscenaVuelo";
+import { virajes } from "./fondoViraje";
+import { TomaDeFondo } from "./TomaDeFondo";
 import { capitulos, eventoNuevo, momento, type Capitulo } from "./historia";
 import { useVoz } from "./useVoz";
 import { paraVoz } from "./voz";
@@ -46,6 +48,7 @@ export function HistoriaInstructor({ portada, cta }: { portada: ReactNode; cta: 
   const caja = useRef<HTMLDivElement>(null);
   const [progreso, setProgreso] = useState(0);
   const { t, indice } = momento(progreso, caps);
+  const tramosToma = useMemo(() => virajes(demo), [demo]);
 
   useEffect(() => {
     if (reducido) return;
@@ -94,11 +97,22 @@ export function HistoriaInstructor({ portada, cta }: { portada: ReactNode; cta: 
     if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
   }, []);
 
+  // La toma real detrás de toda la historia, fija a la ventana; el degradado deja leer el texto.
+  const fondo = (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <TomaDeFondo t={t} virajes={tramosToma} fijo={reducido} />
+        <div className="absolute inset-0 bg-navy-950/30 lg:bg-gradient-to-r lg:from-navy-950/80 lg:via-navy-950/20 lg:to-transparent" />
+      </div>
+    </div>
+  );
+
   if (reducido) {
     return (
-      <>
-        {portada}
-        <div className="mx-auto grid max-w-6xl gap-16 px-6 py-16 md:px-8">
+      <div className="relative">
+        {fondo}
+        <div className="relative">{portada}</div>
+        <div className="relative mx-auto grid max-w-6xl gap-16 px-6 py-16 md:px-8">
           {caps.map((c, k) => (
             <div key={c.id} className="grid items-center gap-8 lg:grid-cols-[1fr_minmax(0,32rem)]">
               <div>
@@ -109,7 +123,7 @@ export function HistoriaInstructor({ portada, cta }: { portada: ReactNode; cta: 
             </div>
           ))}
         </div>
-      </>
+      </div>
     );
   }
 
@@ -126,25 +140,28 @@ export function HistoriaInstructor({ portada, cta }: { portada: ReactNode; cta: 
   );
 
   return (
-    <div className="mx-auto grid max-w-[100rem] px-6 md:px-8 lg:grid-cols-[1fr_minmax(0,34rem)] lg:gap-16 lg:px-10">
-      {/* Escena: arriba en celular (fija solo si la ventana es alta), a la derecha en escritorio. */}
-      {/* Hijo directo de la rejilla: así lo fijo dura toda la historia (en celular y en escritorio). */}
-      <div className="z-10 order-2 -mx-6 self-start bg-navy-950/90 px-6 pb-2 pt-3 backdrop-blur [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-[5.5rem] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none lg:[@media(min-height:600px)]:top-[max(7rem,calc(50svh-17rem))]">
-        <div className="mx-auto max-w-sm lg:max-w-none">
-          <EscenaVuelo demo={demo} t={t} capitulo={caps[indice].id} />
-          {botonVoz}
-        </div>
-      </div>
-      <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1">{portada}</div>
-      <div ref={caja} className="order-3 lg:order-none lg:col-start-1 lg:row-start-2">
-        {caps.map((c, k) => (
-          <div key={c.id} className="flex min-h-[85svh] items-end pb-10 lg:min-h-[100svh] lg:items-center lg:pb-0">
-            <div className="w-full rounded-2xl bg-navy-950/80 p-4 backdrop-blur lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
-              <Texto c={c} activo={k === indice} n={k + 1} />
-              {c.id === "debriefing" && <div className="mt-8">{cta}</div>}
-            </div>
+    <div className="relative">
+      {fondo}
+      <div className="relative mx-auto grid max-w-[100rem] px-6 md:px-8 lg:grid-cols-[1fr_minmax(0,34rem)] lg:gap-16 lg:px-10">
+        {/* Escena: arriba en celular (fija solo si la ventana es alta), a la derecha en escritorio. */}
+        {/* Hijo directo de la rejilla: así lo fijo dura toda la historia (en celular y en escritorio). */}
+        <div className="z-10 order-2 -mx-6 self-start bg-navy-950/90 px-6 pb-2 pt-3 backdrop-blur [@media(min-height:600px)]:sticky [@media(min-height:600px)]:top-[5.5rem] lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:backdrop-blur-none lg:[@media(min-height:600px)]:top-[max(7rem,calc(50svh-17rem))]">
+          <div className="mx-auto max-w-sm lg:max-w-none">
+            <EscenaVuelo demo={demo} t={t} capitulo={caps[indice].id} />
+            {botonVoz}
           </div>
-        ))}
+        </div>
+        <div className="order-1 lg:order-none lg:col-start-1 lg:row-start-1">{portada}</div>
+        <div ref={caja} className="order-3 lg:order-none lg:col-start-1 lg:row-start-2">
+          {caps.map((c, k) => (
+            <div key={c.id} className="flex min-h-[85svh] items-end pb-10 lg:min-h-[100svh] lg:items-center lg:pb-0">
+              <div className="w-full rounded-2xl bg-navy-950/80 p-4 backdrop-blur lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+                <Texto c={c} activo={k === indice} n={k + 1} />
+                {c.id === "debriefing" && <div className="mt-8">{cta}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
