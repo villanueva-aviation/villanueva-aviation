@@ -20,6 +20,22 @@ const enlace = "font-medium text-gold-400 underline-offset-4 hover:underline";
 
 // Solo lo que el sitio ya dice (precios de constants.ts, requisitos de /instructor, /simulador y /descargas).
 // Falta confirmar con Erik qué PC y controles recomienda; hasta entonces no se dan requisitos de hardware.
+const GRATIS: [string, string][] = [
+  ["Aprender", "Academia de 14 módulos (de Fundamentos a IFR) y test de nivel"],
+  ["Volar", "Simulador web con su primera lección y el viraje escarpado del instructor virtual (beta)"],
+  ["Planear", "Rutas VFR de México, briefing METAR/TAF, plan de vuelo y peso y balance"],
+  ["Tu cabina", "Dash de SimHub del C152"],
+  ["Acompañamiento", "Diagnóstico de 30 minutos y la comunidad en Discord"],
+];
+
+const DE_PAGO: [string, string][] = [
+  ["Contenido Exclusivo (pago único, de por vida)", `$${Number(PRECIO_CONTENIDO_EXCLUSIVO)}`],
+  ["Sesión 1 a 1 de 2 h", `$${PRECIO_SESION_2H}`],
+  ["Paquete de 4 sesiones", `$${PRECIO_PAQUETE_4_SESIONES}`],
+  ["Hora extra de sesión", `$${PRECIO_SESION_1A1}`],
+  [`Prueba «Listo para volar en red» (${INTENTOS_POR_BLOQUE} intentos)`, `$${PRECIO_PRUEBA_RED}`],
+];
+
 const PREGUNTAS: [string, ReactNode][] = [
   [
     "¿Villanueva Aviation es una escuela autorizada por la AFAC?",
@@ -49,14 +65,30 @@ const PREGUNTAS: [string, ReactNode][] = [
   ],
   [
     "¿Qué es gratis y qué es de pago?",
-    <>
-      Gratis: la Academia de 14 módulos (de Fundamentos a IFR), el test de nivel, el simulador web con su primera lección, las rutas
-      VFR de México, el briefing METAR/TAF, el plan de vuelo, el peso y balance, el dash de SimHub del C152, el viraje escarpado
-      del instructor virtual (beta), el diagnóstico de 30 minutos y la comunidad en Discord. De pago, en dólares: Contenido
-      Exclusivo ${Number(PRECIO_CONTENIDO_EXCLUSIVO)} en un solo pago de por vida, sesión de 2 h ${PRECIO_SESION_2H}, paquete de 4
-      sesiones ${PRECIO_PAQUETE_4_SESIONES}, sesiones extra ${PRECIO_SESION_1A1} la hora y la prueba «Listo para volar en red»
-      ${PRECIO_PRUEBA_RED} por {INTENTOS_POR_BLOQUE} intentos.
-    </>,
+    <div className="grid gap-6 sm:grid-cols-2">
+      <div>
+        <p className="font-display text-sm font-semibold uppercase tracking-[0.15em] text-gold-400">Gratis</p>
+        <dl className="mt-3 grid gap-3">
+          {GRATIS.map(([grupo, cosas]) => (
+            <div key={grupo}>
+              <dt className="font-semibold text-white">{grupo}</dt>
+              <dd className="text-white/70">{cosas}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+      <div>
+        <p className="font-display text-sm font-semibold uppercase tracking-[0.15em] text-gold-400">De pago · en dólares</p>
+        <ul className="mt-3 divide-y divide-white/10">
+          {DE_PAGO.map(([cosa, precio]) => (
+            <li key={cosa} className="flex items-baseline justify-between gap-4 py-2">
+              <span className="text-white/80">{cosa}</span>
+              <span className="shrink-0 font-semibold tabular-nums text-white">{precio}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>,
   ],
   [
     "¿Cómo funciona el diagnóstico gratis?",
@@ -91,7 +123,7 @@ export function PreguntasFrecuentes() {
                   {pregunta}
                   <ChevronDown size={20} className="shrink-0 text-gold-400 transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="pb-5 text-base leading-relaxed text-white/70">{respuesta}</p>
+                <div className="pb-5 text-base leading-relaxed text-white/70">{respuesta}</div>
               </details>
             ))}
           </div>
