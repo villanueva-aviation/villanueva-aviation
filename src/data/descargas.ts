@@ -57,15 +57,6 @@ export const RECURSOS_DESCARGAS: RecursoDescarga[] = [
     soloInteractivo: true,
   },
   {
-    id: "simhub-c172",
-    categoria: "SimHub Dashboards",
-    nombre: "Dashboard SimHub — Cessna 172",
-    descripcion: "Panel de instrumentos personalizado para SimHub compatible con el C172 de MSFS.",
-    version: "v1.2",
-    fecha: "2026-06-10",
-    imagen: "/images/descargas-simhub-c172.jpg",
-  },
-  {
     id: "checklist-c172",
     categoria: "Checklists",
     nombre: "Checklist Cessna 172 — Normal y emergencia",
@@ -354,5 +345,6 @@ export const RECURSOS_DESCARGAS: RecursoDescarga[] = [
     fecha: "2026-07-05",
     imagen: "/images/msfs-xbvla-farmland.jpg",
     interactivoHref: "/peso-y-balance",
+    soloInteractivo: true,
   },
 ];

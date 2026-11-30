@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "../components/ui/Container";
 import { Button } from "../components/ui/Button";
 import { ROUTES } from "../lib/routes";
+import { CONTACT_EMAIL, DESCARGO_CORTO, DISCORD_URL } from "../lib/constants";
 import {
   ALUMNOS_NUEVOS_POR_MES,
   DIAGNOSTICOS_POR_SEMANA,
@@ -14,6 +15,7 @@ import {
 } from "../lib/constants";
 import { fotoFlota } from "../data/flota";
 import { EtapasConFoto, type Etapa } from "../features/home/EtapasRuta";
+import { PreguntasFrecuentes } from "../features/home/PreguntasFrecuentes";
 
 const CASOS = [
   {
@@ -134,6 +136,19 @@ export function PlanEjemplo({ en = false }: { en?: boolean }) {
   );
 }
 
+/** El botón lleva a iniciar sesión: se avisa antes y se da la opción sin cuenta (los cupos de esas se llevan a mano). */
+function SinCuenta({ className = "" }: { className?: string }) {
+  return (
+    <p className={`text-sm leading-relaxed text-white/55 ${className}`}>
+      Para pedirlo aquí necesitas una cuenta gratis. ¿Sin cuenta? Pídelo por{" "}
+      <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" className="text-gold-400 underline-offset-4 hover:underline">
+        Discord
+      </a>{" "}
+      o escribe a <span className="select-all text-white/75">{CONTACT_EMAIL}</span>.
+    </p>
+  );
+}
+
 export function Asesorias() {
   return (
     <div>
@@ -166,6 +181,8 @@ export function Asesorias() {
             <p className="animate-fade-up mt-4 text-sm text-white/55" style={{ animationDelay: "160ms" }}>
               {`Cupos limitados: ${DIAGNOSTICOS_POR_SEMANA} diagnósticos por semana y ${ALUMNOS_NUEVOS_POR_MES} alumnos nuevos al mes.`}
             </p>
+            <SinCuenta className="animate-fade-up mt-2" />
+            <p className="animate-fade-up mt-2 text-xs text-white/45">{DESCARGO_CORTO}</p>
           </div>
           <div className="animate-fade-up lg:rotate-[1.5deg]" style={{ animationDelay: "200ms" }}>
             <PlanEjemplo />
@@ -287,6 +304,8 @@ export function Asesorias() {
         </Container>
       </section>
 
+      <PreguntasFrecuentes />
+
       {/* CIERRE */}
       <section className="border-t border-white/10 bg-gradient-to-b from-navy-950 to-navy-900 py-20 text-center md:py-28">
         <Container>
@@ -304,6 +323,7 @@ export function Asesorias() {
               Descubrir mi nivel
             </Button>
           </div>
+          <SinCuenta className="mx-auto mt-5 max-w-md" />
         </Container>
       </section>
     </div>

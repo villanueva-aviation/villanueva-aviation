@@ -5,12 +5,13 @@ import { Button } from "../components/ui/Button";
 import { SectionHeading } from "../components/ui/SectionHeading";
 import { Reveal } from "../components/ui/Reveal";
 import { ROUTES } from "../lib/routes";
-import { DISCORD_URL } from "../lib/constants";
+import { DESCARGO_CORTO, DISCORD_URL } from "../lib/constants";
 import { PanelAventura } from "../features/aventura/PanelAventura";
 import { NavDisplay } from "../features/home/NavDisplay";
 import { PruebaVOR } from "../features/landing/PruebaVOR";
 import { MetarEnVivo } from "../features/home/MetarEnVivo";
 import { FondoHero } from "../features/home/FondoHero";
+import { PreguntasFrecuentes } from "../features/home/PreguntasFrecuentes";
 import { FLOTA, TOTAL_AVIONES, fotoFlota } from "../data/flota";
 import { SECCIONES } from "../data/secciones";
 import { PAGINA_INSTRUCTOR } from "../data/paginaInstructor";
@@ -51,6 +52,9 @@ export function Home() {
                 La Academia es gratis
               </Link>
               .
+            </p>
+            <p className="animate-fade-up mt-2 text-xs text-white/45" style={{ animationDelay: "180ms" }}>
+              {DESCARGO_CORTO}
             </p>
           </div>
           <div className="animate-fade-up w-full lg:max-w-[min(860px,calc((100svh-23rem)*1.25))] lg:justify-self-end" style={{ animationDelay: "200ms" }}>
@@ -257,6 +261,8 @@ export function Home() {
           </div>
         </Container>
       </section>
+
+      <PreguntasFrecuentes />
 
       {/* CTA FINAL */}
       <section className="border-t border-white/10 py-24 md:py-32">

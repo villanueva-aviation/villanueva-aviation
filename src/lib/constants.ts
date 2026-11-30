@@ -29,6 +29,9 @@ export const ALUMNOS_NUEVOS_POR_MES = 5;
 
 export const CONTACT_EMAIL = "villanuevaaviation@gmail.com";
 
+/** Descargo corto, visible arriba en la portada, /asesorias y Contenido Exclusivo (el largo vive en el pie). */
+export const DESCARGO_CORTO = "Preparación en simulador. No somos una escuela de aviación certificada ni otorgamos licencias.";
+
 // Horas registradas por el fundador en IVAO (6884 h 7 min al 25 sep 2026). Se ponen a mano: actualizar de vez en cuando.
 export const HORAS_IVAO = 6884;
 

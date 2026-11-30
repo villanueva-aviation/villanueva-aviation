@@ -9,7 +9,7 @@ import { CONTENIDO_EXCLUSIVO } from "../data/exclusivo";
 import { useAuth } from "../features/auth/AuthContext";
 import { usePremiumAccess } from "../features/payments/usePremiumAccess";
 import { PayPalButton } from "../features/payments/PayPalButton";
-import { PRECIO_CONTENIDO_EXCLUSIVO, PRECIO_SESION_1A1 } from "../lib/constants";
+import { DESCARGO_CORTO, PRECIO_CONTENIDO_EXCLUSIVO, PRECIO_SESION_1A1 } from "../lib/constants";
 import { ROUTES } from "../lib/routes";
 
 const numChecklists = CONTENIDO_EXCLUSIVO.filter((i) => i.tipo === "Checklist").length;
@@ -37,7 +37,9 @@ export function ContenidoExclusivo() {
         eyebrow="Contenido Exclusivo"
         title="La biblioteca privada de la Academia"
         description="Checklists premium, dashes de SimHub, simulacros de checkride y revisión personal del fundador, disponibles únicamente para cadetes de Villanueva Aviation."
-      />
+      >
+        <p className="text-xs text-white/45">{DESCARGO_CORTO}</p>
+      </PageHero>
 
       {!puedeAbrir && (
         <Container className="pt-12">
@@ -47,7 +49,7 @@ export function ContenidoExclusivo() {
           >
             <p className="text-xs font-semibold uppercase tracking-wide text-gold-400">Todo lo que obtienes</p>
             <p className="mt-2 font-display text-xl font-semibold text-white sm:text-2xl">
-              Una biblioteca completa para llegar listo a tu checkride
+              Una biblioteca completa para practicar mejor en tu simulador
             </p>
 
             <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">
