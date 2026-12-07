@@ -1187,6 +1187,17 @@ export const TEMA_PUNTOS: Record<string, TemaDestacado> = {
       { titulo: "Lo que hará control", texto: "todo lo posible por asistirte." },
     ],
   },
+  "comunicaciones-tema14": {
+    clave: "Si pierdes la radio, la torre te sigue hablando: con una pistola de luces.",
+    puntos: [
+      { titulo: "Verde fijo", texto: "en el aire, autorizado a aterrizar; en tierra, autorizado a despegar." },
+      { titulo: "Rojo fijo", texto: "en el aire, cede el paso a otro avión y sigue en el circuito; en tierra, alto." },
+      { titulo: "Destellos verdes", texto: "en el aire, regresa para aterrizar; en tierra, autorizado a rodar." },
+      { titulo: "Destellos rojos", texto: "en el aire, el aeródromo no es seguro: no aterrices; en tierra, apártate del área de aterrizaje en uso." },
+      { titulo: "Destellos blancos", texto: "en el aire, aterriza aquí y dirígete a la plataforma; en tierra, regresa a tu punto de partida." },
+      { titulo: "Acusar recibo", texto: "en vuelo, de día alabea y de noche enciende y apaga dos veces las luces; en tierra, mueve alerones o timón de día, o las luces de noche." },
+    ],
+  },
   "comunicaciones-tema13": {
     clave: "Cada elemento de la fraseología existe porque previene un error que ya causó incidentes.",
     puntos: [

@@ -663,6 +663,15 @@ export const ESCENAS: Record<string, Visual[]> = {
     "la prioridad: MAYDAY, luego PAN-PAN, luego todo lo demás",
     "control confirma el MAYDAY y alerta a los servicios de emergencia",
   ]),
+  "comunicaciones-tema14": clips("comunicaciones-tema14", [
+    "la torre apunta su pistola de luces a un avión sin radio",
+    "verde fijo: en el aire aterriza, en tierra despega",
+    "rojo fijo: en el aire cede el paso y sigue en el circuito, en tierra alto",
+    "destellos verdes: en el aire regresa para aterrizar, en tierra rueda",
+    "destellos rojos: en el aire no aterrices, en tierra apártate de la pista",
+    "destellos blancos: en el aire aterriza y ve a la plataforma, en tierra regresa al punto de partida",
+    "el avión alabea de día y destella sus luces de noche para acusar recibo",
+  ]),
   "comunicaciones-tema13": clips("comunicaciones-tema13", [
     "los cinco errores comunes de radio",
     "contestar Roger a un mantenga corto, tachado, y la colación correcta",

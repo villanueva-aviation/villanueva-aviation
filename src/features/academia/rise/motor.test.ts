@@ -379,3 +379,13 @@ test("IFR: los textos no repiten los errores de la revisión", () => {
   assert.match(todo(8), /CDFA/);
   for (const r of [/70°/, /110°/, /1 minuto/]) assert.match(todo(9), r);
 });
+
+test("Comunicaciones enseña las señales con luz de la torre, después de Emergencias", () => {
+  const temas = flattenTemas("comunicaciones")!;
+  const i = temas.findIndex((t) => t.id === "comunicaciones-tema14");
+  assert.equal(temas[i - 1]?.id, "comunicaciones-tema12");
+  const tema = temas[i];
+  assert.equal(tema.titulo, "Señales con luz de la torre");
+  assert.deepEqual(pasosDeTema(tema).slice(1).map((p) => p.titulo), ["Verde fijo", "Rojo fijo", "Destellos verdes", "Destellos rojos", "Destellos blancos", "Acusar recibo"]);
+  assert.equal(ESCENAS[tema.id]?.length, 7);
+});
