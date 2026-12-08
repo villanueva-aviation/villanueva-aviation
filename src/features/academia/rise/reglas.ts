@@ -40,3 +40,15 @@ export function etapaInicial(etapa: string | null, etapas: string[]): string {
   const e = etapa === "interactividad" || etapa === "misiones" ? "leccion" : etapa;
   return e && etapas.includes(e) ? e : "introduccion";
 }
+
+/** Sin cuenta solo se lee el capítulo 1 (índice 0) de cada módulo. */
+export const capituloLibre = (i: number, conSesion: boolean): boolean => conSesion || i === 0;
+
+/** Sin cuenta se ven la introducción y la lección; práctica, evaluación y proyecto piden cuenta. */
+export const etapaLibre = (etapa: string, conSesion: boolean): boolean => conSesion || etapa === "introduccion" || etapa === "leccion";
+
+/** Ingreso que, al terminar, regresa a la misma etapa y capítulo (1-based) del módulo. */
+export function enlaceIngreso(slug: string, etapa: string, capitulo?: number): string {
+  const destino = `/academia/${slug}?etapa=${etapa}${capitulo ? `&capitulo=${capitulo}` : ""}`;
+  return `/ingresar?from=${encodeURIComponent(destino)}`;
+}

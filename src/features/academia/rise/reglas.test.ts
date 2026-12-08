@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CANDADO_NUEVO, candadoAbiertoDeInicio, capituloDeUrl, etapaInicial, responderCandado } from "./reglas.ts";
+import { CANDADO_NUEVO, candadoAbiertoDeInicio, capituloDeUrl, capituloLibre, enlaceIngreso, etapaInicial, etapaLibre, responderCandado } from "./reglas.ts";
 import type { Bloque } from "./motor.ts";
 
 test("candado: bien a la primera abre", () => {
@@ -62,4 +62,23 @@ test("etapaInicial: leccion, interactividad y misiones llevan a la lección", ()
   assert.equal(etapaInicial("practica", etapas), "practica");
   assert.equal(etapaInicial("otra", etapas), "introduccion");
   assert.equal(etapaInicial(null, etapas), "introduccion");
+});
+
+test("sin cuenta solo el capítulo 1 está libre; con cuenta, todos", () => {
+  assert.equal(capituloLibre(0, false), true);
+  assert.equal(capituloLibre(1, false), false);
+  assert.equal(capituloLibre(5, true), true);
+});
+
+test("sin cuenta se ven la introducción y la lección; práctica, evaluación y proyecto piden cuenta", () => {
+  assert.equal(etapaLibre("introduccion", false), true);
+  assert.equal(etapaLibre("leccion", false), true);
+  assert.equal(etapaLibre("practica", false), false);
+  assert.equal(etapaLibre("proyecto", false), false);
+  assert.equal(etapaLibre("evaluacion", true), true);
+});
+
+test("el enlace de ingreso regresa a la misma etapa y capítulo", () => {
+  assert.equal(enlaceIngreso("comunicaciones", "leccion", 4), "/ingresar?from=%2Facademia%2Fcomunicaciones%3Fetapa%3Dleccion%26capitulo%3D4");
+  assert.equal(enlaceIngreso("vfr", "practica"), "/ingresar?from=%2Facademia%2Fvfr%3Fetapa%3Dpractica");
 });
