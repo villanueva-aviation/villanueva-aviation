@@ -10,6 +10,7 @@ import { PREFIJO_DIAGNOSTICO } from "../features/payments/reglasSesiones";
 import { fechaMinima, horariosDisponibles } from "../lib/agendaSlots";
 import { ROUTES } from "../lib/routes";
 import { RUTAS_EN, esIngles } from "../lib/idioma";
+import { fuenteDeEnlace } from "../features/testNivel/reglas";
 
 const TEXTOS = {
   es: {
@@ -71,7 +72,10 @@ const CAMPO = "rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-
 /** Solicitud del diagnóstico gratuito: va a la misma tabla `reservas`, con un tema propio que nunca se cobra. */
 export function Diagnostico() {
   const { user } = useAuth();
-  const ingles = esIngles(useLocation().pathname);
+  const ubicacion = useLocation();
+  const ingles = esIngles(ubicacion.pathname);
+  // ?ref= del enlace (p. ej. «debriefing»), para que Erik vea de dónde llegó la solicitud.
+  const llegoDe = fuenteDeEnlace(ubicacion.search);
   const t = TEXTOS[ingles ? "en" : "es"];
   const [nivel, setNivel] = useState(t.niveles[0]);
   const [objetivo, setObjetivo] = useState("");
@@ -113,6 +117,7 @@ export function Diagnostico() {
       // Las etiquetas quedan en español para el panel de Erik; el idioma avisa en qué dar la sesión.
       comentarios: [
         ...(ingles ? ["Idioma: inglés (llegó por /en)"] : []),
+        ...(llegoDe ? [`Llegó desde: ${llegoDe}`] : []),
         `Nivel: ${nivel}`,
         `Objetivo: ${objetivo}`,
         `Simulador y avión: ${equipo}`,

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import type { Idioma } from "./idiomaInstructor";
+import { TarjetaDiagnostico } from "./TarjetaDiagnostico";
 import { traducirMotivo } from "./idiomaInstructor";
 import { MANIOBRAS } from "./maniobras";
 import { MapaVuelo } from "./MapaVuelo";
@@ -186,6 +187,8 @@ export function DebriefingMapa({ grabacion: g, idioma }: { grabacion: Grabacion;
           <span className="font-semibold text-emerald-300">{t.bien}:</span> {g.bien[idioma].join(" · ")}
         </div>
       )}
+
+      <TarjetaDiagnostico idioma={idioma} />
     </section>
   );
 }

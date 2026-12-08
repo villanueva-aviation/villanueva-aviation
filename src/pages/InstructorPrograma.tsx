@@ -17,6 +17,7 @@ import { debriefing, vozDebriefing } from "../features/instructor/briefing";
 import { Explicacion } from "../features/instructor/ExplicacionInstructor";
 import { PruebaMicrofono } from "../features/instructor/PruebaMicrofono";
 import { traducirMotivo, type Idioma } from "../features/instructor/idiomaInstructor";
+import { TarjetaDiagnostico } from "../features/instructor/TarjetaDiagnostico";
 import { defDe, lecturaFinalDe, type ManiobraId } from "../features/instructor/maniobras";
 import { HOJA } from "../features/instructor/vistasManiobra";
 import { puedeMandar } from "../features/instructor/reglasIntentos";
@@ -643,6 +644,7 @@ export function InstructorPrograma() {
             </ul>
           )}
           <Material deb={deb} t={t} />
+          <TarjetaDiagnostico idioma={idioma} />
           <Button className="w-full" onClick={nuevaSesion}>
             {t.nueva}
           </Button>
