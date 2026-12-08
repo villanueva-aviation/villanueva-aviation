@@ -5,7 +5,7 @@ import { CADETE_BASE, CERTIFICADOS_BASE, LOGROS_BASE, type Certificado, type Log
 import { EXAMENES_TIPO, NIVELES_INSIGNIA, REGLAS_EXAMEN_TIPO, nombreCorto } from "../../data/examenesTipo";
 import { combinarResultado, nivelInsignia, type NivelInsignia } from "../examenesTipo/reglas";
 import { fetchPracticosAprobados, temaInsigniaPractica } from "../admin/reservas";
-import { readStorage } from "../../lib/storage";
+import { readStorage, removeStorage, writeStorage } from "../../lib/storage";
 import { useAuth } from "../auth/AuthContext";
 import { fetchProgresoRemoto, guardarProgresoRemoto, type ProgresoRemoto, type QuizResult } from "./academiaProgresoRemoto";
 import { marcarGraduacionTeoria } from "./graduacionTeoria";
@@ -83,7 +83,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      setState(ESTADO_VACIO);
+      // Sin cuenta, el avance vive en el navegador con la clave legada: al registrarse se migra solo.
+      const local = readStorage<ProgressState | null>(LEGACY_STORAGE_KEY, null);
+      setState(local ? { ...local, completadas: reindexarLecciones(local.completadas ?? {}).completadas } : ESTADO_VACIO);
       setLoading(false);
       return;
     }
@@ -111,7 +113,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const inicial = legado
         ? { ...legado, completadas: reindexarLecciones(legado.completadas ?? {}).completadas }
         : ESTADO_VACIO;
-      if (legado) await guardarProgresoRemoto(user.id, inicial);
+      if (legado) {
+        await guardarProgresoRemoto(user.id, inicial);
+        removeStorage(LEGACY_STORAGE_KEY);
+      }
       if (!cancelado) {
         setState(inicial);
         setLoading(false);
@@ -126,6 +131,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const persist = (next: ProgressState) => {
     setState(next);
     if (user) guardarProgresoRemoto(user.id, next);
+    else writeStorage(LEGACY_STORAGE_KEY, next);
   };
 
   const value = useMemo<ProgressContextValue>(() => {

@@ -17,3 +17,11 @@ export function writeStorage<T>(key: string, value: T): void {
     // storage unavailable (private mode, quota) — fail silently, state stays in-memory only
   }
 }
+
+export function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(PREFIX + key);
+  } catch {
+    // storage unavailable — nothing to remove
+  }
+}
