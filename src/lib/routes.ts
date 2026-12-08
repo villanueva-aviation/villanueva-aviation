@@ -43,6 +43,8 @@ export const ROUTES = {
   adminVuelosPractica: "/admin/vuelos-practica",
   adminManiobras: "/admin/maniobras",
   adminVuelo: "/admin/vuelo",
+  adminClase: "/admin/clase",
+  claseEnVivo: "/clase-en-vivo",
   adminReservas: "/admin/agenda-y-proyectos",
   rutaRed: "/ruta/listo-para-red",
   rutaRedLeccion: (id: string) => `/ruta/listo-para-red/${id}`,

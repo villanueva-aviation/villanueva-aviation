@@ -79,6 +79,8 @@ const Perfil = lazy(() => import("./pages/Perfil").then((m) => ({ default: m.Per
 const AdminVuelosPractica = lazy(() => import("./pages/AdminVuelosPractica").then((m) => ({ default: m.AdminVuelosPractica })));
 const AdminManiobras = lazy(() => import("./pages/AdminManiobras").then((m) => ({ default: m.AdminManiobras })));
 const AdminVuelo = lazy(() => import("./pages/AdminVuelo").then((m) => ({ default: m.AdminVuelo })));
+const AdminClase = lazy(() => import("./pages/AdminClase").then((m) => ({ default: m.AdminClase })));
+const ClaseEnVivo = lazy(() => import("./pages/ClaseEnVivo").then((m) => ({ default: m.ClaseEnVivo })));
 const AdminReservas = lazy(() => import("./pages/AdminReservas").then((m) => ({ default: m.AdminReservas })));
 const AdminPruebasRed = lazy(() => import("./pages/AdminPruebasRed").then((m) => ({ default: m.AdminPruebasRed })));
 const AdminFeedback = lazy(() => import("./pages/AdminFeedback").then((m) => ({ default: m.AdminFeedback })));
@@ -453,6 +455,22 @@ function RoutedContent() {
             element={
               <ProtectedRoute>
                 <AdminVuelo />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.adminClase}
+            element={
+              <ProtectedRoute>
+                <AdminClase />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.claseEnVivo}
+            element={
+              <ProtectedRoute>
+                <ClaseEnVivo />
               </ProtectedRoute>
             }
           />
