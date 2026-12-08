@@ -5,7 +5,7 @@ import { Button } from "../components/ui/Button";
 import { MATERIAL_LENTO, MATERIAL_RECTO, MATERIAL_VIRAJE } from "../data/materialInstructor";
 import { useAuth } from "../features/auth/AuthContext";
 import { ACTIVIDADES, estadoActividad } from "../features/instructor/actividades";
-import { claveLeccion, estadoLeccion, LECCIONES, LECCIONES_IFR } from "../features/instructor/lecciones";
+import { claveLeccion, estadoLeccion, LECCIONES } from "../features/instructor/lecciones";
 import { fetchMisLecciones } from "../features/instructor/intentos";
 import { FOUNDER_EMAIL } from "../lib/constants";
 import { BANCO } from "../features/instructor/bancoPreguntas";
@@ -378,7 +378,8 @@ export function InstructorPrograma() {
             const fila = (
               <span className="flex items-baseline justify-between gap-3">
                 <span><span className="mr-2 font-mono text-white/50">{l.numero}</span>{l.nombre[idioma]}</span>
-                {e !== "abierta" && <span className="shrink-0 text-xs text-white/50">{t.acceso.proximamente}</span>}
+                {e === "proximamente" && <span className="shrink-0 text-xs text-white/50">{t.acceso.proximamente}</span>}
+                {e === "candado" && <span className="shrink-0 rounded-full bg-gold-500/20 px-2 py-0.5 text-xs font-semibold text-gold-200">{t.acceso.exclusivo}</span>}
               </span>
             );
             return (
@@ -399,12 +400,15 @@ export function InstructorPrograma() {
             );
           })}
         </ol>
-        {/* El programa IFR, para quien ya puede abrir sus lecciones. */}
-        {estadoLeccion(LECCIONES_IFR[0], { fundador: user?.email === FOUNDER_EMAIL, exclusivo: hasAccess }) === "abierta" && (
-          <Link to={ROUTES.instructorIfr} className="block rounded-xl border border-white/15 px-4 py-2.5 font-semibold text-white hover:border-gold-500/60">
-            {idioma === "en" ? "IFR program" : "Programa IFR"} →
-          </Link>
+        {LECCIONES.some((l) => estadoLeccion(l, { fundador: user?.email === FOUNDER_EMAIL, exclusivo: hasAccess }) === "candado") && (
+          <p className="text-sm text-gold-300">
+            {t.candado} · <Link to={ROUTES.contenidoExclusivo} target="_blank" className="underline">{t.verExclusivo}</Link>
+          </p>
         )}
+        {/* El programa IFR: con candado adentro para quien no tiene Exclusivo. */}
+        <Link to={ROUTES.instructorIfr} className="block rounded-xl border border-white/15 px-4 py-2.5 font-semibold text-white hover:border-gold-500/60">
+          {idioma === "en" ? "IFR program" : "Programa IFR"} →
+        </Link>
         <h2 className="pt-2 font-display text-sm font-bold uppercase tracking-wide text-gold-300">{t.actividades}</h2>
         <ul className="space-y-3">
           {ACTIVIDADES.map((a) => {

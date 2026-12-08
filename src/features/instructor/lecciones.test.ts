@@ -14,13 +14,14 @@ test("14 lecciones en el orden de la escuela", () => {
   for (const l of LECCIONES) assert.doesNotMatch(l.nombre.en, /[áéíóúñ¿¡«»]/);
 });
 
-test("acceso al repaso: por ahora solo el fundador", () => {
+test("acceso a las lecciones: el fundador y quien tiene Contenido Exclusivo", () => {
   const r = LECCIONES[REPASO - 1];
-  assert.equal(ACCESO_REPASO, "fundador");
+  assert.equal(ACCESO_REPASO, "exclusivo");
   assert.equal(estadoLeccion({ ...LECCIONES[0], disponible: false }, { fundador: true, exclusivo: true }), "proximamente");
   assert.equal(estadoLeccion(r, { fundador: true, exclusivo: false }), "abierta");
-  assert.equal(estadoLeccion(r, { fundador: false, exclusivo: true }), "candado");
+  assert.equal(estadoLeccion(r, { fundador: false, exclusivo: true }), "abierta");
   assert.equal(estadoLeccion(r, { fundador: false, exclusivo: false }), "candado");
+  assert.equal(estadoLeccion(LECCIONES_IFR[3], { fundador: false, exclusivo: true }), "abierta", "también el programa IFR en MSFS");
 });
 
 test("2 y 3 (recto y nivelado) y 7 (vuelo lento) se abren con su maniobra, con la misma regla de acceso", () => {
@@ -41,7 +42,8 @@ test("2 y 3 (recto y nivelado) y 7 (vuelo lento) se abren con su maniobra, con l
   assert.equal(LECCIONES[6].maniobra, "vuelo-lento");
   assert.equal(LECCIONES[REPASO - 1].maniobra, undefined);
   assert.equal(estadoLeccion(LECCIONES[6], { fundador: true, exclusivo: false }), "abierta");
-  assert.equal(estadoLeccion(LECCIONES[6], { fundador: false, exclusivo: true }), "candado");
+  assert.equal(estadoLeccion(LECCIONES[6], { fundador: false, exclusivo: true }), "abierta");
+  assert.equal(estadoLeccion(LECCIONES[6], { fundador: false, exclusivo: false }), "candado");
 });
 
 test("cada lección se guarda con su clave; el repaso conserva la de antes", () => {

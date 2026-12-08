@@ -17,6 +17,9 @@ const T = {
     titulo: "Instructor virtual IFR",
     intro: "Navegación con VOR en el avión que quieras, de la plataforma a la plataforma: teoría, práctica y examen por tema.",
     proximamente: "Próximamente",
+    exclusivo: "Exclusivo",
+    candado: "Incluido en Contenido Exclusivo",
+    verExclusivo: "Ver Contenido Exclusivo",
     ultimo: "Último vuelo",
     teoria: "Teoría con dibujos",
     volver: "Volver al programa VFR",
@@ -26,6 +29,9 @@ const T = {
     titulo: "IFR virtual instructor",
     intro: "VOR navigation in the aircraft of your choice, from ramp to ramp: theory, practice and a graded flight for each topic.",
     proximamente: "Coming soon",
+    exclusivo: "Exclusive",
+    candado: "Included in Exclusive Content",
+    verExclusivo: "See Exclusive Content",
     ultimo: "Last flight",
     teoria: "Illustrated theory",
     volver: "Back to the VFR program",
@@ -76,7 +82,8 @@ export function InstructorIfr() {
           const fila = (
             <span className="flex items-baseline justify-between gap-3">
               <span><span className="mr-2 font-mono text-white/50">{l.numero}</span>{l.nombre[idioma]}</span>
-              {e !== "abierta" && <span className="shrink-0 text-xs text-white/50">{t.proximamente}</span>}
+              {e === "proximamente" && <span className="shrink-0 text-xs text-white/50">{t.proximamente}</span>}
+              {e === "candado" && <span className="shrink-0 rounded-full bg-gold-500/20 px-2 py-0.5 text-xs font-semibold text-gold-200">{t.exclusivo}</span>}
             </span>
           );
           return (
@@ -97,6 +104,11 @@ export function InstructorIfr() {
           );
         })}
       </ol>
+      {LECCIONES_IFR.some((l) => estadoLeccion(l, { fundador: user?.email === FOUNDER_EMAIL, exclusivo: hasAccess }) === "candado") && (
+        <p className="text-sm text-gold-300">
+          {t.candado} · <Link to={ROUTES.contenidoExclusivo} target="_blank" className="underline">{t.verExclusivo}</Link>
+        </p>
+      )}
       <Link to={ROUTES.instructorPrograma} className="block text-center text-sm text-white/60 underline">{t.volver}</Link>
     </div>
   );

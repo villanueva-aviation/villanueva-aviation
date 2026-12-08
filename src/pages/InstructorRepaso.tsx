@@ -104,6 +104,8 @@ const T = {
     esperaApagado: "Termina el checklist de apagado. El debriefing empieza al cerrar la sección o en un minuto.",
     terminar: "Terminar y ver el debriefing",
     candado: "Esta lección todavía no está abierta. Muy pronto.",
+    exclusivo: "Esta lección viene incluida en Contenido Exclusivo.",
+    verExclusivo: "Ver Contenido Exclusivo",
     mapaGuardando: "Guardando el mapa del vuelo…",
     mapaNoGuardado: (e: string) => `No se pudo guardar el mapa del vuelo: ${e}`,
     verDespues: "Ver este vuelo después",
@@ -198,6 +200,8 @@ const T = {
     esperaApagado: "Finish the shutdown checklist. The debriefing starts when you close the section or in one minute.",
     terminar: "Finish and see the debriefing",
     candado: "This lesson is not open yet. Coming soon.",
+    exclusivo: "This lesson is included in Exclusive Content.",
+    verExclusivo: "See Exclusive Content",
     mapaGuardando: "Saving the flight map…",
     mapaNoGuardado: (e: string) => `Couldn't save the flight map: ${e}`,
     verDespues: "See this flight later",
@@ -799,7 +803,8 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
   if (!leccion || acceso !== "abierta") {
     return (
       <div className="mx-auto max-w-xl space-y-4 px-4 py-8 text-white">
-        <p>{t.candado}</p>
+        <p>{acceso === "candado" ? t.exclusivo : t.candado}</p>
+        {acceso === "candado" && <Link to={ROUTES.contenidoExclusivo} className="block text-gold-300 underline">{t.verExclusivo}</Link>}
         <Link to={menuRuta} className="text-gold-300 underline">{ifr ? t.menuIfr : t.menu}</Link>
       </div>
     );

@@ -20,8 +20,8 @@ export interface Leccion {
 }
 
 export const REPASO = 13;
-/** Quién abre las lecciones mientras no existe la suscripción (paso 6). Erik, 2026-11-08: «Solo yo primero». */
-export const ACCESO_REPASO: "fundador" | "exclusivo" | "todos" = "fundador";
+/** Quién abre las lecciones en MSFS (VFR e IFR). Erik, 2026-11-08: «Solo yo primero»; 2026-12-08: abiertas con Exclusivo. */
+export const ACCESO_REPASO: "fundador" | "exclusivo" | "todos" = "exclusivo";
 
 const l = (numero: number, es: string, en: string, maniobra?: ManiobraId): Leccion => ({ numero, nombre: { es, en }, disponible: numero === REPASO || !!maniobra, maniobra });
 
