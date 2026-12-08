@@ -36,7 +36,7 @@ export function ContenidoExclusivo() {
       <PageHero
         eyebrow="Contenido Exclusivo"
         title="La biblioteca privada de la Academia"
-        description="Checklists premium, dashes de SimHub, simulacros de checkride y revisión personal del fundador, disponibles únicamente para cadetes de Villanueva Aviation."
+        description="El instructor virtual completo, checklists premium, dashes de SimHub, simulacros de checkride y revisión personal del fundador, disponibles únicamente para cadetes de Villanueva Aviation."
       >
         <p className="text-xs text-white/45">{DESCARGO_CORTO}</p>
       </PageHero>
@@ -50,6 +50,9 @@ export function ContenidoExclusivo() {
             <p className="text-xs font-semibold uppercase tracking-wide text-gold-400">Todo lo que obtienes</p>
             <p className="mt-2 font-display text-xl font-semibold text-white sm:text-2xl">
               Una biblioteca completa para practicar mejor en tu simulador
+            </p>
+            <p className="mt-3 text-sm text-gold-200">
+              Incluye el instructor virtual completo: 14 lecciones VFR y el programa IFR en MSFS, por voz y calificadas.
             </p>
 
             <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-3">

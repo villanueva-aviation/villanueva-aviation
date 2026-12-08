@@ -1,6 +1,6 @@
 export interface ContenidoExclusivo {
   id: string;
-  tipo: "Checklist" | "Examen" | "Agenda" | "Audio" | "Práctica" | "SimHub";
+  tipo: "Instructor" | "Checklist" | "Examen" | "Agenda" | "Audio" | "Práctica" | "SimHub";
   titulo: string;
   descripcion: string;
   duracion: string;
@@ -9,6 +9,15 @@ export interface ContenidoExclusivo {
 }
 
 export const CONTENIDO_EXCLUSIVO: ContenidoExclusivo[] = [
+  {
+    id: "instructor-virtual",
+    tipo: "Instructor",
+    titulo: "Instructor virtual — 14 lecciones VFR + programa IFR",
+    descripcion: "Vuela en MSFS mientras el instructor te da cada ejercicio por voz, te califica con tolerancias de examen práctico y al final te explica tu vuelo. De la familiarización a los toques y despegues, y de interceptar radiales a los patrones de espera. Requiere el lector gratis de Descargas.",
+    duracion: "14 lecciones VFR · 5 IFR",
+    imagen: "/images/instructor-debriefing.jpg",
+    interactivoHref: "/instructor",
+  },
   {
     id: "simhub-dashes",
     tipo: "SimHub",
