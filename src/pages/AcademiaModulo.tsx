@@ -19,7 +19,8 @@ import { ModuloFeedback } from "../features/academia/ModuloFeedback";
 import { Reveal } from "../components/ui/Reveal";
 import { LeccionRise } from "../features/academia/rise/LeccionRise";
 import { armarCapitulos } from "../features/academia/rise/motor";
-import { etapaInicial } from "../features/academia/rise/reglas";
+import { enlaceIngreso, etapaInicial, etapaLibre } from "../features/academia/rise/reglas";
+import { CandadoCuenta } from "../features/academia/rise/CandadoCuenta";
 
 // Sugerencia de Contenido Exclusivo más relacionada con cada módulo, mostrada al completarlo.
 const MODULO_EXCLUSIVO_SUGERIDO: Record<string, string> = {
@@ -90,11 +91,11 @@ export function AcademiaModulo() {
   const [searchParams] = useSearchParams();
   // Los enlaces viejos (?etapa=interactividad o misiones) llevan a la lección.
   const [activeStage, setActiveStage] = useState<string>(() => etapaInicial(searchParams.get("etapa"), stageKeys));
-  const { user } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
   const esBienvenida = searchParams.get("bienvenida") === "1";
 
   if (!modulo) return <Navigate to={ROUTES.academia} replace />;
-  if (progresoLoading) return null;
+  if (authLoading || progresoLoading) return null;
 
   const progreso = moduloProgreso(modulo.slug);
   const leccionActividades = modulo.actividades.filter((a) => a.tipo === "leccion");
@@ -186,10 +187,19 @@ export function AcademiaModulo() {
               isCompleted={(id) => isActividadCompletada(modulo.slug, id)}
               onComplete={(id) => completarActividad(modulo.slug, id)}
               onTerminar={() => setActiveStage(practicaActividad ? "practica" : "evaluacion")}
+              conSesion={isAuthenticated}
             />
           )}
 
-          {activeStage === "practica" && practicaActividad && (
+          {!etapaLibre(activeStage, isAuthenticated) && (
+            <CandadoCuenta
+              titulo={STAGE_LABELS[activeStage as keyof typeof STAGE_LABELS]}
+              temas={[]}
+              href={enlaceIngreso(modulo.slug, activeStage)}
+            />
+          )}
+
+          {activeStage === "practica" && practicaActividad && isAuthenticated && (
             <div className="flex flex-col gap-6">
               {practicaPreguntas ? (
                 <Quiz
@@ -213,7 +223,7 @@ export function AcademiaModulo() {
             </div>
           )}
 
-          {activeStage === "evaluacion" && evaluacionActividad && (
+          {activeStage === "evaluacion" && evaluacionActividad && isAuthenticated && (
             <div className="flex flex-col gap-6">
               {evaluacionPreguntas ? (
                 <Quiz
@@ -240,7 +250,7 @@ export function AcademiaModulo() {
             </div>
           )}
 
-          {activeStage === "proyecto" && proyectoActividad && (
+          {activeStage === "proyecto" && proyectoActividad && isAuthenticated && (
             <div className="flex flex-col gap-6">
               {isActividadCompletada(modulo.slug, proyectoActividad.id) ? (
                 <div className="flex flex-col items-center gap-3 rounded-2xl border border-gold-500/30 bg-gold-500/10 px-6 py-14 text-center">

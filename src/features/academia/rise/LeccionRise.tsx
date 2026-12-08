@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Lock } from "lucide-react";
 import type { AcademiaModulo } from "../../../data/academia";
 import { CapituloRise } from "./CapituloRise";
 import { armarCapitulos, capituloCompleto, capituloInicial } from "./motor";
-import { capituloDeUrl } from "./reglas";
+import { CandadoCuenta } from "./CandadoCuenta";
+import { capituloDeUrl, capituloLibre, enlaceIngreso } from "./reglas";
 
 /**
  * La etapa Lección de cualquier módulo: capítulos que se recorren bajando. El avance llega por props
@@ -15,8 +16,11 @@ export function LeccionRise({
   isCompleted,
   onComplete,
   onTerminar,
+  conSesion = true,
 }: {
   modulo: AcademiaModulo;
+  /** Sin sesión solo el capítulo 1 se lee; los demás muestran la tarjeta de candado. */
+  conSesion?: boolean;
   isCompleted: (id: string) => boolean;
   onComplete: (id: string) => void;
   onTerminar: () => void;
@@ -77,7 +81,11 @@ export function LeccionRise({
                 >
                   <span className="flex w-full items-center justify-between font-display text-[11px] font-semibold uppercase tracking-wider text-gold-500">
                     Capítulo {i + 1}
-                    {capituloCompleto(c, isCompleted) && <CheckCircle2 size={14} className="text-gold-400" aria-label="Completo" />}
+                    {!capituloLibre(i, conSesion) ? (
+                      <Lock size={13} className="text-white/45" aria-label="Necesita cuenta" />
+                    ) : (
+                      capituloCompleto(c, isCompleted) && <CheckCircle2 size={14} className="text-gold-400" aria-label="Completo" />
+                    )}
                   </span>
                   <span className={`text-xs font-medium leading-snug ${actual ? "text-white" : "text-white/65"}`}>{c.titulo}</span>
                 </button>
@@ -87,6 +95,13 @@ export function LeccionRise({
         </ol>
       )}
 
+      {!capituloLibre(activo, conSesion) ? (
+        <CandadoCuenta
+          titulo={`Capítulo ${activo + 1}: ${cap.titulo}`}
+          temas={cap.bloques.flatMap((b) => (b.tipo === "lectura" ? b.temas.map((t) => t.titulo) : []))}
+          href={enlaceIngreso(modulo.slug, "leccion", activo + 1)}
+        />
+      ) : (
       <CapituloRise
         key={cap.id}
         modulo={modulo}
@@ -99,6 +114,7 @@ export function LeccionRise({
         onTerminar={onTerminar}
         todoCompleto={todoCompleto}
       />
+      )}
     </div>
   );
 }

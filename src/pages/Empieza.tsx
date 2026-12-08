@@ -82,11 +82,11 @@ export function Empieza() {
     };
   }, []);
 
-  // Sin `from`, Ingresar lleva a Mi Formación, que manda al cadete nuevo directo a la lección 1.
-  const irEmpezar = isAuthenticated ? ROUTES.miFormacion : ROUTES.ingresar;
+  // Sin cuenta, directo al capítulo 1 (abierto); la cuenta se pide al llegar al capítulo 2.
+  const irEmpezar = isAuthenticated ? ROUTES.miFormacion : `${ROUTES.academiaModulo("fundamentos")}?etapa=leccion&capitulo=1`;
   const irNavegacion = isAuthenticated
     ? ROUTES.academiaModulo("navegacion")
-    : `${ROUTES.ingresar}?from=${encodeURIComponent(ROUTES.academiaModulo("navegacion"))}`;
+    : `${ROUTES.academiaModulo("navegacion")}?etapa=leccion&capitulo=1`;
 
   return (
     <div className="pb-24 md:pb-0">

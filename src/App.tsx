@@ -176,11 +176,7 @@ function RoutedContent() {
           <Route path={ROUTES.aprende} element={<SeccionPage clave="aprende" />} />
           <Route
             path={ROUTES.academia}
-            element={
-              <ProtectedRoute>
-                <Academia />
-              </ProtectedRoute>
-            }
+            element={<Academia />}
           />
           <Route
             path="/academia/avion/:clave/guia"
@@ -200,11 +196,7 @@ function RoutedContent() {
           />
           <Route
             path="/academia/:slug"
-            element={
-              <ProtectedRoute>
-                <AcademiaModulo />
-              </ProtectedRoute>
-            }
+            element={<AcademiaModulo />}
           />
           <Route
             path={ROUTES.miFormacion}
