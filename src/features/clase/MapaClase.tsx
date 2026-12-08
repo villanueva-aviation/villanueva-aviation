@@ -25,7 +25,7 @@ export function MapaClase({ rastro, rumbo }: { rastro: [number, number][]; rumbo
 
   useEffect(() => {
     if (!contenedor.current) return;
-    const m = L.map(contenedor.current, { zoomControl: true, maxZoom: 18 }).setView([20.5, -103.3], 11);
+    const m = L.map(contenedor.current, { zoomControl: true, scrollWheelZoom: false, maxZoom: 18 }).setView([20.5, -103.3], 11);
     L.tileLayer(MOSAICO, { attribution: ATRIBUCION, maxZoom: 18 }).addTo(m);
     linea.current = L.polyline([], { color: ORO, weight: 3, opacity: 0.9 }).addTo(m);
     m.on("dragstart", () => (seguir.current = false));
@@ -33,6 +33,7 @@ export function MapaClase({ rastro, rumbo }: { rastro: [number, number][]; rumbo
     return () => {
       m.remove();
       mapa.current = null;
+      marca.current = null; // el marcador era de este mapa; el siguiente mapa crea el suyo
     };
   }, []);
 
@@ -47,7 +48,7 @@ export function MapaClase({ rastro, rumbo }: { rastro: [number, number][]; rumbo
   }, [rastro, ultimo, rumbo]);
 
   return (
-    <div className="relative">
+    <div className="relative isolate">
       <div ref={contenedor} className="h-[420px] w-full overflow-hidden rounded-xl border border-white/10" />
       <button
         type="button"
@@ -55,7 +56,7 @@ export function MapaClase({ rastro, rumbo }: { rastro: [number, number][]; rumbo
           seguir.current = true;
           if (ultimo) mapa.current?.panTo(ultimo);
         }}
-        className="absolute bottom-3 right-3 z-[500] rounded-full bg-navy-950/90 px-3 py-1.5 text-xs font-semibold text-gold-300 ring-1 ring-gold-500/40"
+        className="absolute right-3 top-3 z-[500] rounded-full bg-navy-950/90 px-3 py-1.5 text-xs font-semibold text-gold-300 ring-1 ring-gold-500/40"
       >
         Seguir al avión
       </button>

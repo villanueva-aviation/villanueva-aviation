@@ -5,7 +5,9 @@ import { Container } from "../components/ui/Container";
 import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
 import { useAuth } from "../features/auth/AuthContext";
-import { useLector, type EstadoLector } from "../features/instructor/useLector";
+import { URL_LECTOR, useLector, type EstadoLector } from "../features/instructor/useLector";
+import { leerAeropuerto } from "../features/instructor/aeropuertoSim";
+import type { Muestra } from "../features/instructor/evaluador";
 import { generarCodigo, muestraClase } from "../features/clase/clase";
 import { useCompartir } from "../features/clase/useClaseRealtime";
 import { ROUTES } from "../lib/routes";
@@ -21,12 +23,19 @@ export function ClaseEnVivo() {
   const { user } = useAuth();
   const { estado, muestra, aeropuerto } = useLector();
   const [codigo, setCodigo] = useState<string | null>(null);
-  const ultima = useRef({ muestra, aeropuerto });
-  ultima.current = { muestra, aeropuerto };
+  const nombre = useRef("Cadete");
+  nombre.current = user?.nombre ?? "Cadete";
 
-  const canal = useCompartir(codigo, () => {
-    const { muestra: m, aeropuerto: a } = ultima.current;
-    return m ? muestraClase(m, user?.nombre ?? "Cadete", a?.icao ?? null, Date.now()) : null;
+  // Lee el lector por su cuenta en cada envío: detrás de MSFS el navegador frena la lectura de la página.
+  const canal = useCompartir(codigo, async () => {
+    try {
+      const res = await fetch(URL_LECTOR, { cache: "no-store", signal: AbortSignal.timeout(900) });
+      const json = (await res.json()) as { conectado: boolean; muestra: Muestra | null; aeropuerto?: unknown };
+      if (!json.conectado || !json.muestra) return null;
+      return muestraClase(json.muestra, nombre.current, leerAeropuerto(json.aeropuerto)?.icao ?? null, Date.now());
+    } catch {
+      return null;
+    }
   });
 
   const l = LECTOR[estado];

@@ -5,7 +5,7 @@ import { leerAeropuerto, type Aeropuerto } from "./aeropuertoSim.ts";
 import { leerVors, type VorSim } from "./vorSim.ts";
 import { useFuenteMuestras } from "./fuenteMuestras.ts";
 
-const URL_LECTOR = "http://127.0.0.1:8766/muestra";
+export const URL_LECTOR = "http://127.0.0.1:8766/muestra";
 const CADA_MS = 100;
 
 export type EstadoLector = "sin-lector" | "sin-simulador" | "conectado";

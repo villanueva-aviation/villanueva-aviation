@@ -100,7 +100,7 @@ export function AdminClase() {
               ) : (
                 <span className="text-white/60">{estado === "error" ? "No se pudo conectar al canal." : "Esperando datos del cadete…"}</span>
               )}
-              {sin !== null && <Badge tone={viejo ? "red" : "green"}>{viejo ? `Sin datos desde hace ${sin} s` : `hace ${sin} s`}</Badge>}
+              {sin !== null && <Badge tone={viejo ? "red" : "green"}>{viejo ? `Sin datos desde hace ${sin} s` : "En vivo"}</Badge>}
             </div>
 
             {muestra && (

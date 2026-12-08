@@ -43,6 +43,8 @@ test("muestraClase redondea y omite NAV sin frecuencia", () => {
 test("segundosSinDatos", () => {
   assert.equal(segundosSinDatos(null, 5000), null);
   assert.equal(segundosSinDatos(1000, 4500), 3);
+  // El reloj de la página se actualiza cada segundo: una muestra recién llegada no da negativo.
+  assert.equal(segundosSinDatos(5000, 4200), 0);
 });
 
 test("agregarRastro no duplica y recorta", () => {

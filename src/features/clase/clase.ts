@@ -75,7 +75,7 @@ export function muestraClase(m: Muestra, nombre: string, aeropuerto: string | nu
 }
 
 export const segundosSinDatos = (ultimaMs: number | null, ahoraMs: number): number | null =>
-  ultimaMs === null ? null : Math.floor((ahoraMs - ultimaMs) / 1000);
+  ultimaMs === null ? null : Math.max(0, Math.floor((ahoraMs - ultimaMs) / 1000));
 
 /** El rastro del avión en el mapa: sin puntos repetidos y con tope (1800 = media hora a 1 por segundo). */
 export function agregarRastro(rastro: [number, number][], p: [number, number] | null, max = 1800): [number, number][] {
