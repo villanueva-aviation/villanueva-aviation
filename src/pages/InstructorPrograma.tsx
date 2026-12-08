@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { EnlaceReportar } from "../features/instructor/EnlaceReportar";
 import { AlertTriangle, Check, Volume2, VolumeX } from "lucide-react";
 import { Button } from "../components/ui/Button";
 import { MATERIAL_LENTO, MATERIAL_RECTO, MATERIAL_VIRAJE } from "../data/materialInstructor";
@@ -446,6 +447,7 @@ export function InstructorPrograma() {
             );
           })}
         </ul>
+        <EnlaceReportar idioma={idioma} />
       </div>
     );
   }
@@ -518,6 +520,7 @@ export function InstructorPrograma() {
           </div>
         </details>
         {micApagado && <p className="text-sm text-gold-300">{t.micApagado}</p>}
+        <EnlaceReportar idioma={idioma} />
       </header>
 
       {pregunta && escucha.fase !== "inactivo" && (

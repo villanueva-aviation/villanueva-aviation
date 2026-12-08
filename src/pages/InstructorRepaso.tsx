@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { EnlaceReportar } from "../features/instructor/EnlaceReportar";
 import { Button } from "../components/ui/Button";
 import { AVIONES_VOZ } from "../data/checklistVozAviones";
 import type { SeccionId } from "../data/checklistVozC172";
@@ -811,9 +812,12 @@ export function InstructorRepaso({ programa = "vfr", numero: numeroFijo }: { pro
   }
 
   const cabecera = (
-    <header className="flex items-baseline justify-between gap-3">
-      <h1 className="font-display text-base font-bold text-white">{t.titulo(leccion.nombre[idioma], nombreAvion)}</h1>
-      <span className={`text-xs ${COLOR_ESTADO[estado]}`}>{web ? t.conectadoWeb : ifr && estado === "sin-simulador" ? t.abreMsfs : t.estado[estado]}</span>
+    <header className="space-y-1">
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="font-display text-base font-bold text-white">{t.titulo(leccion.nombre[idioma], nombreAvion)}</h1>
+        <span className={`text-xs ${COLOR_ESTADO[estado]}`}>{web ? t.conectadoWeb : ifr && estado === "sin-simulador" ? t.abreMsfs : t.estado[estado]}</span>
+      </div>
+      <EnlaceReportar idioma={idioma} />
     </header>
   );
 

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { EnlaceReportar } from "../features/instructor/EnlaceReportar";
 import { useAuth } from "../features/auth/AuthContext";
 import type { Idioma } from "../features/instructor/idiomaInstructor";
 import { fetchMisLecciones } from "../features/instructor/intentos";
@@ -110,6 +111,7 @@ export function InstructorIfr() {
         </p>
       )}
       <Link to={ROUTES.instructorPrograma} className="block text-center text-sm text-white/60 underline">{t.volver}</Link>
+      <EnlaceReportar idioma={idioma} />
     </div>
   );
 }

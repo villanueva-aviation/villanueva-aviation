@@ -84,6 +84,8 @@ const ClaseEnVivo = lazy(() => import("./pages/ClaseEnVivo").then((m) => ({ defa
 const AdminReservas = lazy(() => import("./pages/AdminReservas").then((m) => ({ default: m.AdminReservas })));
 const AdminPruebasRed = lazy(() => import("./pages/AdminPruebasRed").then((m) => ({ default: m.AdminPruebasRed })));
 const AdminFeedback = lazy(() => import("./pages/AdminFeedback").then((m) => ({ default: m.AdminFeedback })));
+const AdminReportes = lazy(() => import("./pages/AdminReportes").then((m) => ({ default: m.AdminReportes })));
+const ReportarProblema = lazy(() => import("./pages/ReportarProblema").then((m) => ({ default: m.ReportarProblema })));
 const AdminGraduados = lazy(() => import("./pages/AdminGraduados").then((m) => ({ default: m.AdminGraduados })));
 const AdminCadetes = lazy(() => import("./pages/AdminCadetes").then((m) => ({ default: m.AdminCadetes })));
 const Feedback = lazy(() => import("./pages/Feedback").then((m) => ({ default: m.Feedback })));
@@ -503,6 +505,22 @@ function RoutedContent() {
             element={
               <ProtectedRoute>
                 <AdminCadetes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.adminReportes}
+            element={
+              <ProtectedRoute>
+                <AdminReportes />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path={ROUTES.reportarProblema}
+            element={
+              <ProtectedRoute>
+                <ReportarProblema />
               </ProtectedRoute>
             }
           />
