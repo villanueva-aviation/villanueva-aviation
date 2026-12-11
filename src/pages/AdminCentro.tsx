@@ -142,7 +142,7 @@ export function AdminCentro() {
   const guardar = (n: Tarea) => { const vieja = tareas?.find((x) => x.id === n.id); setAbierta(null); if (vieja) aplicar(n, vieja, () => guardarTarea(n)); };
   const borrar = (t: Tarea) => { setAbierta(null); aplicar(null, t, () => borrarTarea(t.id)); };
   const crear = async (d: { titulo: string; fecha: string | null; area: Area }) => {
-    if (demo) { setTareas((ts) => [...(ts ?? []), { id: `demo-${Date.now()}`, ...d, estado: "por_hacer", hecho_en: null, nota: "", enlace: "", persona_clave: null, orden: 999, created_at: new Date().toISOString() }]); return true; }
+    if (demo) { setTareas((ts) => [...(ts ?? []), { id: `demo-${Date.now()}`, ...d, estado: "por_hacer", hecho_en: null, nota: "", enlace: "", persona_clave: null, orden: 999, created_at: new Date().toISOString(), textos: {}, ref: null }]); return true; }
     try { const t = await crearTarea(d); setTareas((ts) => [...(ts ?? []), t]); setError(null); return true; }
     catch { setError("No se pudo agregar la tarea. Revisa tu conexión."); return false; }
   };

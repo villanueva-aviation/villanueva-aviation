@@ -11,16 +11,23 @@ function revisar(error: { code?: string; message: string } | null) {
   throw new Error(error.message);
 }
 
+/** Columnas de la migración 0029; sin ella se leen las de antes y textos/ref quedan vacíos. */
+const CON_TEXTOS = `${COLUMNAS}, textos, ref`;
+let hayTextos = true;
+const completar = (t: Omit<Tarea, "textos" | "ref"> & Partial<Tarea>): Tarea => ({ ...t, textos: t.textos ?? {}, ref: t.ref ?? null });
+
 export async function fetchTareas(): Promise<Tarea[]> {
-  const { data, error } = await supabase.from(TABLA).select(COLUMNAS).order("orden").order("created_at");
-  revisar(error);
-  return (data as Tarea[]) ?? [];
+  const leer = (cols: string) => supabase.from(TABLA).select(cols).order("orden").order("created_at");
+  let r = await leer(hayTextos ? CON_TEXTOS : COLUMNAS);
+  if (r.error?.code === "42703" && hayTextos) { hayTextos = false; r = await leer(COLUMNAS); }
+  revisar(r.error);
+  return ((r.data ?? []) as unknown as Tarea[]).map(completar);
 }
 
 export async function crearTarea(t: { titulo: string; fecha: string | null; area: Area; nota?: string; enlace?: string }): Promise<Tarea> {
-  const { data, error } = await supabase.from(TABLA).insert({ ...t, nota: t.nota ?? "", enlace: t.enlace ?? "" }).select(COLUMNAS).single();
+  const { data, error } = await supabase.from(TABLA).insert({ ...t, nota: t.nota ?? "", enlace: t.enlace ?? "" }).select(hayTextos ? CON_TEXTOS : COLUMNAS).single();
   revisar(error);
-  return data as Tarea;
+  return completar(data as unknown as Tarea);
 }
 
 export async function guardarTarea(t: Tarea): Promise<void> {

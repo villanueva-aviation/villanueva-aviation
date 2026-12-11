@@ -4,7 +4,7 @@ import { fechaLocal, type DatosSitio, type Tarea } from "./hoy.ts";
 const dia = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return fechaLocal(d); };
 let n = 0;
 const t = (titulo: string, fecha: string | null, area: Tarea["area"], estado: Tarea["estado"] = "por_hacer"): Tarea => ({
-  id: `demo${++n}`, titulo, fecha, area, estado, hecho_en: estado === "hecho" ? dia(0) : null, nota: "Nota de prueba", enlace: "https://villanueva-aviation.pages.dev", persona_clave: null, orden: n, created_at: "2026-12-01T00:00:00Z",
+  id: `demo${++n}`, titulo, fecha, area, estado, hecho_en: estado === "hecho" ? dia(0) : null, nota: "Nota de prueba", enlace: "https://villanueva-aviation.pages.dev", persona_clave: null, orden: n, created_at: "2026-12-01T00:00:00Z", textos: {}, ref: null,
 });
 
 export const TAREAS_DEMO: Tarea[] = [

@@ -11,6 +11,15 @@ export const ESTADOS: { id: Estado; nombre: string }[] = [
   { id: "hecho", nombre: "Hecho" },
 ];
 
+export type Red = "fb" | "ig" | "tt" | "historia" | "discord";
+export const REDES: { id: Red; nombre: string }[] = [
+  { id: "fb", nombre: "Facebook" },
+  { id: "ig", nombre: "Instagram" },
+  { id: "tt", nombre: "TikTok" },
+  { id: "historia", nombre: "Historia" },
+  { id: "discord", nombre: "Discord" },
+];
+
 export interface Tarea {
   id: string;
   titulo: string;
@@ -23,6 +32,10 @@ export interface Tarea {
   persona_clave: string | null;
   orden: number;
   created_at: string;
+  /** Textos listos por red (solo tareas de Redes con borrador). Vacío si la migración 0029 no se ha corrido. */
+  textos: Partial<Record<Red, string>>;
+  /** Nombre base del ?ref= de la publicación, p. ej. «reel-simulador». */
+  ref: string | null;
 }
 
 export const fechaLocal = (d: Date) =>
