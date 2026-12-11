@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { geoNaturalEarth1, geoPath } from "d3-geo";
 import { feature, mesh } from "topojson-client";
-import type { GeometryCollection, Topology } from "topojson-specification";
 import { formatoHoras, paisesVisitados, resumen, type Region, type Volados } from "../tours.ts";
 
-type Paises = Topology<{ countries: GeometryCollection<{ name: string }> }>;
-let mapaBase: Promise<Paises | null> | null = null;
-const cargarMapa = () => (mapaBase ??= fetch("/data/paises-50m.json").then((r) => r.json() as Promise<Paises>).catch(() => null));
+import { Globo } from "./Globo";
+import { cargarMapa, type Paises } from "../toursDatos";
 
 const W = 960;
 const MAG = "#f06bb6";
@@ -101,7 +99,7 @@ export function Tours({ regiones, volados, activo, abierta, onAbrir, onMarcar, o
       <div className="cm-tours">
         {aviso}
         <div className="cm-pasaporte">
-          <Mapa regiones={regiones} volados={volados} />
+          <Globo regiones={regiones} volados={volados} />
           <p>{sellos === 1 ? "1 país sellado" : `${sellos} países sellados`} · {regiones.length} tours</p>
         </div>
         <div className="cm-regiones">

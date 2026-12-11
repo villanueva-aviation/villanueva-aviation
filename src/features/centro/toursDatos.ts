@@ -2,6 +2,12 @@ import { supabase } from "../../lib/supabaseClient";
 import { esSinMigracion } from "./hoy.ts";
 import type { Region, Volados } from "./tours.ts";
 import datos from "./tours.json";
+import type { GeometryCollection, Topology } from "topojson-specification";
+
+export type Paises = Topology<{ countries: GeometryCollection<{ name: string }> }>;
+let mapaBase: Promise<Paises | null> | null = null;
+/** Contornos de países (se descargan una sola vez y los comparten el globo y los mapas de cada tour). */
+export const cargarMapa = () => (mapaBase ??= fetch("/data/paises-50m.json").then((r) => r.json() as Promise<Paises>).catch(() => null));
 
 export const REGIONES = (datos as { regiones: Region[] }).regiones;
 

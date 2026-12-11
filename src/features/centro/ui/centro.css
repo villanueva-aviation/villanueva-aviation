@@ -165,3 +165,6 @@
   .cm-tramo-num b { display:inline; margin-right:8px; }
 }
 @media (prefers-reduced-motion: reduce) { .cm-barra i { transition:none; } }
+
+.cm-globo { width:100%; aspect-ratio: 16/9; display:block; background:radial-gradient(ellipse at center, #0a1a30 0%, #03080f 75%); border:1px solid var(--cm-linea); border-radius:12px; cursor:grab; touch-action: pan-y; }
+@media (max-width: 600px) { .cm-globo { aspect-ratio: 1/1; } }
