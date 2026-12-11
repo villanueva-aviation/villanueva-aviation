@@ -52,6 +52,7 @@ export const ROUTES = {
   adminPruebasRed: "/admin/pruebas-red",
   adminFeedback: "/admin/feedback",
   adminReportes: "/admin/reportes",
+  adminCentro: "/admin/centro",
   reportarProblema: "/reportar-problema",
   adminGraduados: "/admin/graduados",
   adminCadetes: "/admin/cadetes",
