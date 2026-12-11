@@ -8,7 +8,7 @@ import { cargarMapa, type Paises } from "../toursDatos";
 const MAG = "#f06bb6";
 /**
  * Contornos más ligeros solo para el globo: decodifica los arcos y deja un punto cada ~0.4° (a ese tamaño no se nota).
- * Con el mapa completo cada cuadro tardaba ~85 ms; así, ~25 ms.
+ * Con el mapa completo cada cuadro tardaba ~85 ms; así, menos de la mitad.
  */
 function aligerar(t: Paises, tol = 0.4): Paises {
   const tr = t.transform;
@@ -40,15 +40,15 @@ export function Globo({ regiones, volados }: { regiones: Region[]; volados: Vola
   const datos = useMemo(() => {
     // EE. UU. y Canadá van por estado/provincia: no se sella el país entero, sus paradas salen como punto.
     const sellados = paisesVisitados(regiones.filter((r) => !r.puntos), volados);
-    const ligero = paises && aligerar(paises);
+    // Contornos ligeros para que gire fluido. Las islas pequeñas conservan su contorno original: al simplificarlas
+    // se vuelven casi planas y, en ciertos ángulos, el recorte las «voltea» y cubren todo el globo (se veía un destello).
+    const ligero = paises && aligerar(paises, 0.5);
     const orig = paises ? feature(paises, paises.objects.countries).features : [];
-    // Al aligerar, algunas islitas quedan «volteadas» y cubrirían todo el globo: se quitan; si el país cambia de tamaño, se usa el original.
+    const partes = (g: (typeof orig)[number]["geometry"]) => (!g ? [] : g.type === "Polygon" ? [g.coordinates] : g.type === "MultiPolygon" ? g.coordinates : []);
     const fs = ligero ? feature(ligero, ligero.objects.countries).features.map((f, i) => {
-      const g = f.geometry?.type === "MultiPolygon"
-        ? { ...f.geometry, coordinates: f.geometry.coordinates.filter((c) => geoArea({ type: "Polygon", coordinates: c }) < 2 * Math.PI) }
-        : f.geometry;
-      const f2 = { ...f, geometry: g };
-      return Math.abs(geoArea(f2) - geoArea(orig[i])) > 0.02 ? orig[i] : f2;
+      const po = partes(orig[i].geometry), ps = partes(f.geometry);
+      if (!ps.length || ps.length !== po.length) return orig[i];
+      return { ...f, geometry: { type: "MultiPolygon" as const, coordinates: ps.map((c, k) => (geoArea({ type: "Polygon", coordinates: po[k] }) < 0.0003 ? po[k] : c)) } };
     }) : [];
     const visitada = (r: Region, i: number) => (i === 0 ? r.tramos.some((t) => volados.has(t.id)) : volados.has(r.tramos[i - 1].id));
     return {
