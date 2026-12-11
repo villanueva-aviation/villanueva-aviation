@@ -23,7 +23,7 @@ export function Vuelos({ datos, error }: { datos: DatosAxolojet | null; error: b
   ];
   return (
     <div className="cm-lista" style={{ gap: 18 }}>
-      <div className="cm-regiones">
+      <div className="cm-regiones" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
         {tarjetas.map((t) => (
           <div key={t.nombre} className="cm-region">
             <small>{t.nombre}</small>
@@ -62,7 +62,7 @@ export function Vuelos({ datos, error }: { datos: DatosAxolojet | null; error: b
 
       <section className="cm-grupo">
         <h2>Axolojet</h2>
-        <div className="cm-regiones">
+        <div className="cm-regiones" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
           <div className="cm-region"><small>Este mes</small><span className="cm-region-num">{datos.mes.horas} h</span><small>{datos.mes.vuelos} vuelos · {datos.mes.pilotos} pilotos</small></div>
           <div className="cm-region"><small>Desde el inicio</small><span className="cm-region-num">{datos.total.horas.toLocaleString("es-MX")} h</span><small>{datos.total.vuelos} vuelos · {datos.total.pilotos} pilotos</small></div>
         </div>

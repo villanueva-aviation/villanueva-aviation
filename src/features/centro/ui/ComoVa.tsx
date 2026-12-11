@@ -48,7 +48,7 @@ export function ComoVa({ tareas, reservas, pagos, registros, sinMigracion }: {
       </div>
       {sinMigracion && <div className="cm-aviso">Falta correr la migración 0029 en Supabase → SQL Editor: sin ella no se pueden contar las cuentas nuevas por origen.</div>}
 
-      <div className="cm-regiones">
+      <div className="cm-regiones" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))" }}>
         {TARJETAS.map((c) => {
           const sinDato = c.id === "cuentas" && sinCuentas;
           const dif = este[c.id] - antes[c.id];
