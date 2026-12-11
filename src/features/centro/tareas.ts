@@ -1,5 +1,5 @@
 import { supabase } from "../../lib/supabaseClient";
-import type { Area, Tarea } from "./hoy.ts";
+import { esSinMigracion, type Area, type Tarea } from "./hoy.ts";
 
 const TABLA = "centro_tareas";
 const COLUMNAS = "id, titulo, fecha, area, estado, hecho_en, nota, enlace, persona_clave, orden, created_at";
@@ -7,7 +7,7 @@ const COLUMNAS = "id, titulo, fecha, area, estado, hecho_en, nota, enlace, perso
 /** Si la migración 0026 no se ha corrido, avisa con un error reconocible en vez de una lista vacía. */
 function revisar(error: { code?: string; message: string } | null) {
   if (!error) return;
-  if (error.code === "42P01" || error.code === "PGRST205" || error.message.includes(TABLA)) throw new Error("SIN_MIGRACION");
+  if (esSinMigracion(error)) throw new Error("SIN_MIGRACION");
   throw new Error(error.message);
 }
 

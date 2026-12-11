@@ -104,3 +104,6 @@ export function acomodar(ecos: Eco[]): Eco[] {
   const exceso = Math.max(0, (ys.at(-1) ?? 0) - ABAJO);
   return orden.map((e, i) => ({ ...e, y: Math.max(ARRIBA + i * RENGLON, ys[i] - exceso) }));
 }
+
+/** Solo «la tabla no existe» (migración 0026 sin correr); cualquier otro error se reporta tal cual. */
+export const esSinMigracion = (e: { code?: string }) => e.code === "42P01" || e.code === "PGRST205";

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { acomodar, anillo, ecosDelSitio, mover, tirasDeHoy, type Tarea } from "./hoy.ts";
+import { acomodar, anillo, ecosDelSitio, esSinMigracion, mover, tirasDeHoy, type Tarea } from "./hoy.ts";
 import type { Reserva } from "../admin/reservas.ts";
 import type { ReporteProblema } from "../reportes/reportes.ts";
 
@@ -75,4 +75,10 @@ test("acomodar_separa_etiquetas", () => {
 test("conteo_singular", () => {
   const ecos = ecosDelSitio(sitio({ graduados: 1, vuelos: 2 }), HOY);
   assert.deepEqual(ecos.map((e) => e.etiqueta).sort(), ["1 GRADUADO POR RECONOCER", "2 VUELOS POR REVISAR"]);
+});
+
+test("sin_migracion_solo_si_falta_la_tabla", () => {
+  assert.equal(esSinMigracion({ code: "PGRST205", message: "Could not find the table 'public.centro_tareas' in the schema cache" }), true);
+  assert.equal(esSinMigracion({ code: "42P01", message: 'relation "public.centro_tareas" does not exist' }), true);
+  assert.equal(esSinMigracion({ code: "23514", message: 'new row for relation "centro_tareas" violates check constraint' }), false);
 });
