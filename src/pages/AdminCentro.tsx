@@ -22,17 +22,20 @@ import { REGIONES, fetchTourActivo, fetchVolados, guardarTourActivo, marcarTramo
 import { resumen, type Volados } from "../features/centro/tours.ts";
 import { Tours } from "../features/centro/ui/Tours";
 import { ComoVa } from "../features/centro/ui/ComoVa";
+import { Vuelos } from "../features/centro/ui/Vuelos";
+import type { DatosAxolojet } from "../features/centro/axolojet.ts";
 import { fetchRegistros } from "../features/centro/comoVaDatos";
 import type { Registro } from "../features/centro/comoVa.ts";
 import "../features/centro/ui/centro.css";
 
-type Seccion = "hoy" | "agenda" | "personas" | "como-va" | "tours" | "tareas" | "sitio";
+type Seccion = "hoy" | "agenda" | "personas" | "como-va" | "tours" | "vuelos" | "tareas" | "sitio";
 const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: "hoy", nombre: "Hoy" },
   { id: "agenda", nombre: "Agenda" },
   { id: "personas", nombre: "Personas" },
   { id: "como-va", nombre: "Cómo va" },
   { id: "tours", nombre: "Tours" },
+  { id: "vuelos", nombre: "Vuelos" },
   { id: "tareas", nombre: "Tareas" },
   { id: "sitio", nombre: "Del sitio" },
 ];
@@ -79,12 +82,13 @@ export function AdminCentro() {
   const [sinMigracion28, setSinMigracion28] = useState(false);
   const [registros, setRegistros] = useState<Registro[] | null>(null);
   const [sinMigracion29, setSinMigracion29] = useState(false);
+  const [axolojet, setAxolojet] = useState<{ datos: DatosAxolojet | null; error: boolean }>({ datos: null, error: false });
   const instalar = useInstalable();
   const esFundador = !!demo || user?.email === FOUNDER_EMAIL;
 
   const cargar = useCallback(async () => {
     if (import.meta.env.DEV && demo) {
-      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO, TOURS_DEMO, REGISTROS_DEMO } = await import("../features/centro/demo");
+      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO, TOURS_DEMO, REGISTROS_DEMO, AXOLOJET_DEMO } = await import("../features/centro/demo");
       if (demo === "sinmigracion") { setSinMigracion27(true); setSinMigracion28(true); setSinMigracion29(true); return setError("SIN_MIGRACION"); }
       setTareas(TAREAS_DEMO);
       setSitio(SITIO_DEMO);
@@ -92,6 +96,7 @@ export function AdminCentro() {
       setVolados(new Map(TOURS_DEMO.volados));
       setTourActivo(TOURS_DEMO.activo);
       setRegistros(REGISTROS_DEMO);
+      setAxolojet({ datos: AXOLOJET_DEMO, error: false });
       return;
     }
     fetchDelSitio().then(setSitio);
@@ -104,6 +109,8 @@ export function AdminCentro() {
     fetchTourActivo().then(setTourActivo, sin28);
     // Cuentas nuevas de los últimos ~13 meses, para comparar cualquier mes con el anterior.
     const desde = new Date(); desde.setMonth(desde.getMonth() - 13, 1);
+    fetch("/api/axolojet").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((datos: DatosAxolojet) => setAxolojet({ datos, error: false }), () => setAxolojet({ datos: null, error: true }));
     fetchRegistros(fechaLocal(desde), fechaLocal(new Date())).then(setRegistros, (e: Error) => { if (e.message === "SIN_MIGRACION_0029") setSinMigracion29(true); });
   }, [demo]);
 
@@ -274,6 +281,7 @@ export function AdminCentro() {
             sinMigracion={sinMigracion28}
           />
         )}
+        {seccion === "vuelos" && <Vuelos datos={axolojet.datos} error={axolojet.error} />}
         {seccion === "tareas" && tareas && (
           <>
             <NuevaTarea hoy={hoy} onCrear={crear} />

@@ -54,3 +54,18 @@ export const REGISTROS_DEMO = [
   { dia: dia(-2), ref: null, cuentas: 4 },
   { dia: dia(-35), ref: null, cuentas: 6 },
 ];
+
+/** Resumen de Axolojet de prueba para «Vuelos». */
+export const AXOLOJET_DEMO = {
+  total: { horas: 1415.1, vuelos: 643, pilotos: 11 },
+  mes: { horas: 25.8, vuelos: 11, pilotos: 3 },
+  tablas: {
+    meses: [
+      { periodo: "2026-12", filas: [{ nombre: "Erik", vid: "443369", horas: 9.6, vuelos: 4, fpm: 230 }, { nombre: "Gonzalo", vid: "296192", horas: 9.2, vuelos: 6, fpm: 337 }] },
+      { periodo: "2026-11", filas: [{ nombre: "Dirk", vid: "434686", horas: 141.3, vuelos: 28, fpm: null }, { nombre: "Gonzalo", vid: "296192", horas: 52.7, vuelos: 31, fpm: 337 }, { nombre: "Erik", vid: "443369", horas: 40.9, vuelos: 12, fpm: 210 }] },
+    ],
+    historico: [{ nombre: "Dirk", vid: "434686", horas: 600, vuelos: 120, fpm: null }, { nombre: "Erik", vid: "443369", horas: 300, vuelos: 90, fpm: 225 }],
+  },
+  aterrizajes: { masSuave: { nombre: "Erik", fpm: 23, arr: "YPPH", arrC: "Perth", avion: "B748", fecha: "2026-02-19" }, mes: [] },
+  records: {},
+};
