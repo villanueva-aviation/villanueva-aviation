@@ -42,8 +42,20 @@ export const CRM_DEMO = {
 };
 
 export const TOURS_DEMO = {
-  volados: new Map([["eeuu-01", "2026-12-10"], ["eeuu-02", "2026-12-11"], ["mexico-ca-01", "2026-12-01"], ["sudamerica-01", "2026-12-03"]]),
+  volados: new Map([["eeuu-01", "2026-12-10"], ["eeuu-02", "2026-12-11"], ["mexico-ca-01", "2026-12-01"], ["sudamerica-01", "2026-12-03"], ["demo-ivao:1", "2026-12-05"], ["demo-ivao:2", "2026-12-07"], ["demo-ivao:3", "2026-12-09"]]),
   activo: "eeuu",
+  estados: new Map([["demo-ivao:1", "validado"], ["demo-ivao:2", "reportado"]] as const),
+  propios: [{
+    id: "demo-ivao", nombre: "Tour de México 2026", origen: "ivao-div" as const, division: "México", enlace: "https://example.com/tour",
+    paradas: [
+      { icao: "MMGL", lugar: "Guadalajara International Airport", paisId: "484", lat: 20.5233, lon: -103.3101 },
+      { icao: "MMMX", lugar: "Licenciado Benito Juarez International Airport", paisId: "484", lat: 19.4363, lon: -99.0721 },
+      { icao: "MMUN", lugar: "Cancún International Airport", paisId: "484", lat: 21.0365, lon: -86.8771 },
+      { icao: "MGGT", lugar: "La Aurora Airport", paisId: "320", lat: 14.5833, lon: -90.5275 },
+      { icao: "MMMY", lugar: "Monterrey International Airport", paisId: "484", lat: 25.7785, lon: -100.107 },
+    ],
+    notas: ["", "Ruta: UT11 · FL350", "", ""],
+  }],
 };
 
 /** Cuentas nuevas de prueba por día y ref para «Cómo va». */

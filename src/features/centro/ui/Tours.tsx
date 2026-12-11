@@ -1,86 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
-import { geoNaturalEarth1, geoPath } from "d3-geo";
-import { feature, mesh } from "topojson-client";
-import { formatoHoras, paisesVisitados, resumen, type Region, type Volados } from "../tours.ts";
-
+import { useState } from "react";
+import { avanzar, esIvao, estadoDe, etiquetaOrigen, formatoHoras, paisesVisitados, pendientesIvao, resumen, type EstadoTramo, type Estados, type Region, type TourPropio, type Volados } from "../tours.ts";
 import { Globo } from "./Globo";
-import { cargarMapa, type Paises } from "../toursDatos";
-
-const W = 960;
-const MAG = "#f06bb6";
-
-/** Longitud central de un grupo de puntos (sirve aunque crucen el antimeridiano, como Oceanía). */
-function centroLon(lons: number[]): number {
-  const r = lons.map((l) => (l * Math.PI) / 180);
-  return (Math.atan2(r.reduce((s, x) => s + Math.sin(x), 0), r.reduce((s, x) => s + Math.cos(x), 0)) * 180) / Math.PI;
-}
-
-function Mapa({ regiones, volados, region }: { regiones: Region[]; volados: Volados; region?: Region }) {
-  const [paises, setPaises] = useState<Paises | null>(null);
-  useEffect(() => { let vivo = true; cargarMapa().then((p) => vivo && setPaises(p)); return () => { vivo = false; }; }, []);
-  const H = region ? 520 : 480;
-
-  const dibujo = useMemo(() => {
-    const pts = region ? region.paradas.map((p) => [p.lon, p.lat] as [number, number]) : [];
-    const proy = geoNaturalEarth1();
-    if (region) proy.rotate([-centroLon(pts.map((p) => p[0])), 0]).fitExtent([[36, 36], [W - 36, H - 36]], { type: "MultiPoint", coordinates: pts });
-    else proy.rotate([-10, 0]).fitExtent([[6, 6], [W - 6, H - 6]], { type: "Sphere" });
-    const camino = geoPath(proy);
-    // EE. UU. y Canadá van por estado/provincia: no se pinta el país entero, sus paradas salen como punto.
-    const sellados = paisesVisitados((region ? [region] : regiones).filter((r) => !r.puntos), volados);
-    const base = paises && {
-      paises: feature(paises, paises.objects.countries).features.map((f) => ({
-        d: camino(f) ?? "", sello: !!f.id && sellados.has(String(f.id)), nombre: f.properties.name,
-      })),
-      fronteras: camino(mesh(paises, paises.objects.countries, (a, b) => a !== b)) ?? "",
-    };
-    // Paradas visitadas como punto: EE. UU. y Canadá (van por estado/provincia) y los países sin figura en el mapa.
-    const rs = region ? [region] : regiones;
-    const visitada = (r: Region, i: number) => (i === 0 ? r.tramos.some((t) => volados.has(t.id)) : volados.has(r.tramos[i - 1].id));
-    const puntos = rs.flatMap((r) => r.paradas.map((p, i) => ({ p, r, ok: visitada(r, i) })))
-      .filter((x) => region || (x.ok && (x.r.puntos || !x.p.paisId)))
-      .map((x) => ({ ...x, xy: proy([x.p.lon, x.p.lat]) }));
-    const lineas = region
-      ? region.tramos.map((t) => {
-          const a = region.paradas.find((p) => p.icao === t.de)!, b = region.paradas.find((p) => p.icao === t.a)!;
-          return { id: t.id, ok: volados.has(t.id), d: camino({ type: "LineString", coordinates: [[a.lon, a.lat], [b.lon, b.lat]] }) ?? "" };
-        })
-      : [];
-    const sig = region && resumen(region, volados).siguiente;
-    const destino = sig && region!.paradas.find((p) => p.icao === sig.a);
-    return { base, puntos, lineas, meta: destino ? { xy: proy([destino.lon, destino.lat]), icao: destino.icao } : null, esfera: camino({ type: "Sphere" }) ?? "" };
-  }, [paises, regiones, volados, region, H]);
-
-  return (
-    <svg className="cm-mapa" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={region ? `Ruta del tour ${region.nombre}` : "Mapa del mundo con los países visitados"}>
-      {!region && <path d={dibujo.esfera} fill="#081426" stroke="#1c3350" />}
-      {dibujo.base?.paises.map((p, i) => (
-        <path key={i} d={p.d} fill={p.sello ? MAG : "#10243d"} fillOpacity={p.sello ? 0.6 : 1}><title>{p.nombre}</title></path>
-      ))}
-      {dibujo.base && <path d={dibujo.base.fronteras} fill="none" stroke="#1c3350" strokeWidth={0.6} />}
-      {dibujo.lineas.map((l) => (
-        <path key={l.id} d={l.d} fill="none" stroke={l.ok ? MAG : "#7fb8ff"} strokeWidth={l.ok ? 2.6 : 1.4} strokeDasharray={l.ok ? undefined : "5 4"} strokeLinecap="round" opacity={l.ok ? 1 : 0.75} />
-      ))}
-      {dibujo.puntos.map(({ p, ok, xy }) => xy && (
-        <circle key={`${p.icao}`} cx={xy[0]} cy={xy[1]} r={region ? 4.5 : 3.5} fill={ok ? MAG : "#0a1a2e"} stroke={ok ? MAG : "#7fb8ff"} strokeWidth={1.5}>
-          <title>{`${p.icao} · ${p.lugar}`}</title>
-        </circle>
-      ))}
-      {dibujo.meta?.xy && (
-        <g className="cm-meta">
-          <circle cx={dibujo.meta.xy[0]} cy={dibujo.meta.xy[1]} r={11} fill="none" stroke={MAG} strokeWidth={2} />
-          <text x={dibujo.meta.xy[0] + 15} y={dibujo.meta.xy[1] + 5}>{dibujo.meta.icao}</text>
-        </g>
-      )}
-    </svg>
-  );
-}
+import { Mapa } from "./MapaTour";
+import { FormTour } from "./FormTour";
 
 const lugarDe = (r: Region, icao: string) => r.paradas.find((p) => p.icao === icao)?.lugar ?? icao;
 
 export interface ToursProps {
   regiones: Region[];
   volados: Volados;
+  estados: Estados;
+  propios: TourPropio[];
+  onEstado: (tramoId: string, estado: EstadoTramo) => void;
+  onCrear: (t: Omit<TourPropio, "id">) => Promise<boolean>;
+  onEditar: (t: TourPropio) => Promise<boolean>;
+  onBorrar: (id: string) => void;
+  sinMigracion30: boolean;
   activo: string | null;
   abierta: string | null;
   onAbrir: (id: string | null) => void;
@@ -89,12 +24,33 @@ export interface ToursProps {
   sinMigracion: boolean;
 }
 
-export function Tours({ regiones, volados, activo, abierta, onAbrir, onMarcar, onActivar, sinMigracion }: ToursProps) {
+function Tarjeta({ r, volados, activo, onAbrir }: { r: Region; volados: Volados; activo: string | null; onAbrir: (id: string) => void }) {
+  const s = resumen(r, volados);
+  return (
+    <button type="button" className={`cm-region ${r.id === activo ? "activa" : ""}`} onClick={() => onAbrir(r.id)}>
+      <span className="cm-region-tit"><b>{r.nombre}</b>{r.id === activo && <em>Activo</em>}</span>
+      {r.propio && <small className="cm-origen">{etiquetaOrigen(r.propio)}</small>}
+      <span className="cm-region-num">{s.visitadas}/{s.total} <small>paradas</small></span>
+      <span className="cm-barra"><i style={{ width: `${(s.visitadas / s.total) * 100}%` }} /></span>
+      <small>{s.siguiente ? `Siguiente: ${s.siguiente.de} → ${s.siguiente.a}` : "¡Tour completo!"}</small>
+    </button>
+  );
+}
+
+export function Tours(props: ToursProps) {
+  const { regiones, volados, activo, abierta, onAbrir, onMarcar, onActivar, sinMigracion, propios, onCrear, sinMigracion30 } = props;
+  const [nuevo, setNuevo] = useState(false);
   const region = regiones.find((r) => r.id === abierta);
   const aviso = sinMigracion && <div className="cm-aviso">Falta correr la migración 0028 (<code>centro_tours</code>) en Supabase → SQL Editor. Puedes ver las rutas, pero no marcar tramos.</div>;
 
+  if (region?.propio) {
+    const t = propios.find((x) => x.id === region.id);
+    return t ? <DetallePropio {...props} region={region} tour={t} aviso={aviso} /> : null;
+  }
+
   if (!region) {
     const sellos = paisesVisitados(regiones, volados).size;
+    const fijos = regiones.filter((r) => !r.propio), mios = regiones.filter((r) => r.propio);
     return (
       <div className="cm-tours">
         {aviso}
@@ -102,19 +58,17 @@ export function Tours({ regiones, volados, activo, abierta, onAbrir, onMarcar, o
           <Globo regiones={regiones} volados={volados} />
           <p>{sellos === 1 ? "1 país sellado" : `${sellos} países sellados`} · {regiones.length} tours</p>
         </div>
-        <div className="cm-regiones">
-          {regiones.map((r) => {
-            const s = resumen(r, volados);
-            return (
-              <button key={r.id} type="button" className={`cm-region ${r.id === activo ? "activa" : ""}`} onClick={() => onAbrir(r.id)}>
-                <span className="cm-region-tit"><b>{r.nombre}</b>{r.id === activo && <em>Activo</em>}</span>
-                <span className="cm-region-num">{s.visitadas}/{s.total} <small>paradas</small></span>
-                <span className="cm-barra"><i style={{ width: `${(s.visitadas / s.total) * 100}%` }} /></span>
-                <small>{s.siguiente ? `Siguiente: ${s.siguiente.de} → ${s.siguiente.a}` : "¡Tour completo!"}</small>
-              </button>
-            );
-          })}
+        <div className="cm-tours-cab">
+          <h2>Tus tours</h2>
+          {!nuevo && !sinMigracion30 && <button type="button" className="cm-btn cm-btn-oro" onClick={() => setNuevo(true)}>+ Tour</button>}
         </div>
+        {sinMigracion30 && <div className="cm-aviso">Para agregar tours de IVAO o BeyondATC falta correr la migración 0030 (<code>centro_tours_propios</code>) en Supabase → SQL Editor.</div>}
+        {nuevo && <FormTour onGuardar={onCrear} onCancelar={() => setNuevo(false)} />}
+        {mios.length > 0
+          ? <div className="cm-regiones">{mios.map((r) => <Tarjeta key={r.id} r={r} volados={volados} activo={activo} onAbrir={onAbrir} />)}</div>
+          : !nuevo && !sinMigracion30 && <p className="cm-vacio">Agrega aquí tus tours de IVAO HQ, de una división o de BeyondATC.</p>}
+        <div className="cm-tours-cab"><h2>Tours por región</h2></div>
+        <div className="cm-regiones">{fijos.map((r) => <Tarjeta key={r.id} r={r} volados={volados} activo={activo} onAbrir={onAbrir} />)}</div>
       </div>
     );
   }
@@ -159,6 +113,76 @@ export function Tours({ regiones, volados, activo, abierta, onAbrir, onMarcar, o
         })}
       </ol>
       <p className="cm-vacio">Distancias en línea recta entre aeropuertos; el tiempo supone unos 470 kt más rodaje. Tu plan real de SimBrief será un poco más largo.</p>
+    </div>
+  );
+}
+
+const NOMBRE_ESTADO: Record<EstadoTramo, string> = { pendiente: "Pendiente", volado: "Volado", reportado: "Reportado", validado: "Validado" };
+const ORDEN: EstadoTramo[] = ["pendiente", "volado", "reportado", "validado"];
+
+function DetallePropio({ region, tour, aviso, volados, estados, activo, onAbrir, onActivar, onEstado, onEditar, onBorrar, sinMigracion }: ToursProps & { region: Region; tour: TourPropio; aviso: React.ReactNode }) {
+  const [editando, setEditando] = useState(false);
+  const ivao = esIvao(tour.origen);
+  const s = resumen(region, volados);
+  const p = pendientesIvao(region, volados, estados);
+  const nota = (i: number) => {
+    const t = window.prompt(`Nota del tramo ${i + 1} (ruta, nivel, avión…)`, tour.notas[i] ?? "");
+    if (t === null) return;
+    const notas = region.tramos.map((_, k) => (k === i ? t.trim().slice(0, 300) : tour.notas[k] ?? ""));
+    onEditar({ ...tour, notas });
+  };
+  return (
+    <div className="cm-tours">
+      {aviso}
+      <div className="cm-tour-cab">
+        <button type="button" className="cm-btn" onClick={() => onAbrir(null)}>← Todos los tours</button>
+        <h2>{region.nombre}</h2>
+        <span className="cm-etapa" style={{ "--c": "#7fb8ff" } as React.CSSProperties}>{etiquetaOrigen(tour)}</span>
+        {region.id === activo
+          ? <span className="cm-etapa">Tour activo</span>
+          : <button type="button" className="cm-btn cm-btn-oro" disabled={sinMigracion} onClick={() => onActivar(region.id)}>Hacer tour activo</button>}
+      </div>
+      {editando && <FormTour inicial={tour} onGuardar={(d) => onEditar({ ...tour, ...d })} onCancelar={() => setEditando(false)} />}
+      <div className="cm-tour-datos">
+        <div><b>{s.visitadas}/{s.total}</b><small>paradas</small></div>
+        <div><b>{s.nm.toLocaleString("es-MX")}</b><small>nm volados</small></div>
+        {ivao && <div><b>{p.porReportar.length}</b><small>por reportar</small></div>}
+        {ivao && <div><b>{p.porValidar.length}</b><small>por validar</small></div>}
+      </div>
+      <Mapa regiones={[region]} volados={volados} region={region} />
+      <div className="cm-siguiente">
+        {s.siguiente
+          ? <>Siguiente tramo: <b>{s.siguiente.de} → {s.siguiente.a}</b> · {lugarDe(region, s.siguiente.a)} · {s.siguiente.nm.toLocaleString("es-MX")} nm</>
+          : <b>¡Tour completo!</b>}
+      </div>
+      <ol className="cm-tramos cm-tramos-propios">
+        {region.tramos.map((t, i) => {
+          const e = estadoDe(t.id, volados, estados);
+          const sig = avanzar(e, ivao), ant = ORDEN[ORDEN.indexOf(e) - 1];
+          return (
+            <li key={t.id} className={e !== "pendiente" ? "hecho" : ""}>
+              <button type="button" className={`cm-estado cm-estado-${e}`} disabled={sinMigracion || sig === e} onClick={() => onEstado(t.id, sig)}
+                title={sig === e ? NOMBRE_ESTADO[e] : `Pasar a ${NOMBRE_ESTADO[sig].toLowerCase()}`}>{NOMBRE_ESTADO[e]}</button>
+              <div>
+                <b>{i + 1}. {lugarDe(region, t.a)}</b>
+                <small><code>{t.de} → {t.a}</code>{volados.get(t.id) && ` · volado el ${volados.get(t.id)}`}</small>
+                {t.nota && <span className="cm-tramo-nota">{t.nota}</span>}
+                <span className="cm-tramo-acc">
+                  <button type="button" onClick={() => nota(i)}>{t.nota ? "Editar nota" : "Nota"}</button>
+                  {ant && <button type="button" disabled={sinMigracion} onClick={() => onEstado(t.id, ant)}>Regresar a {NOMBRE_ESTADO[ant].toLowerCase()}</button>}
+                </span>
+              </div>
+              <span className="cm-tramo-num"><b>{t.nm.toLocaleString("es-MX")} nm</b></span>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="cm-tour-pie">
+        {tour.enlace && /^https?:\/\//.test(tour.enlace) && <a className="cm-btn" href={tour.enlace} target="_blank" rel="noopener noreferrer">Página del tour ↗</a>}
+        {!editando && <button type="button" className="cm-btn" onClick={() => setEditando(true)}>Editar</button>}
+        <button type="button" className="cm-btn cm-btn-peligro" onClick={() => { if (window.confirm(`¿Borrar «${tour.nombre}» y su avance? No se puede deshacer.`)) onBorrar(tour.id); }}>Borrar tour</button>
+      </div>
+      <p className="cm-vacio">{ivao ? "Toca el estado de cada tramo para avanzarlo: volado, reportado en IVAO y validado. " : ""}Distancias en línea recta entre aeropuertos.</p>
     </div>
   );
 }

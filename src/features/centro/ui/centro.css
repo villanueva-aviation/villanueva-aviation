@@ -168,3 +168,27 @@
 
 .cm-globo { width:100%; aspect-ratio: 16/9; display:block; background:radial-gradient(ellipse at center, #0a1a30 0%, #03080f 75%); border:1px solid var(--cm-linea); border-radius:12px; cursor:grab; touch-action: pan-y; }
 @media (max-width: 600px) { .cm-globo { aspect-ratio: 1/1; } }
+
+/* Tours propios */
+.cm-tours-cab { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:6px; }
+.cm-tours-cab h2 { margin:0; font: 700 17px/1.1 var(--font-display, system-ui); }
+.cm-origen { color:#7fb8ff !important; font-weight:600; }
+.cm-tour-form { display:grid; gap:10px; background:#0e2139; border:1px solid #1f3756; border-radius:12px; padding:14px; }
+.cm-tour-form h3 { margin:0; font: 700 16px/1.1 var(--font-display, system-ui); }
+.cm-tour-form-fila { display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:10px; }
+.cm-tour-form-nota { margin:0; font-size:13px; color:#9fb0c8; }
+.cm-tour-form-nota.mal { color:#ffb4a8; }
+.cm-tour-form-botones { display:flex; justify-content:flex-end; gap:8px; }
+.cm-tramos-propios li { grid-template-columns: 96px 1fr auto; }
+.cm-estado { font: 700 11px/1 var(--font-display, system-ui); letter-spacing:.04em; padding:8px 6px; min-height:34px; border-radius:99px; border:1px solid #3a5272; background:#081426; color:#9fb0c8; cursor:pointer; }
+.cm-estado:disabled { cursor:default; }
+.cm-estado-volado { border-color:#f06bb6; color:#f06bb6; }
+.cm-estado-reportado { border-color:#f2b84b; color:#f2b84b; }
+.cm-estado-validado { border-color:#4cd39a; background:#4cd39a22; color:#4cd39a; }
+.cm-tramos-propios small { display:block; color:#9fb0c8; font-size:12px; }
+.cm-tramo-nota { display:block; font-size:12.5px; color:#cfd9e8; margin-top:3px; }
+.cm-tramo-acc { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; }
+.cm-tramo-acc button { background:none; border:0; padding:4px 0; color:#7fb8ff; font-size:12px; cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+.cm-tramo-acc button:disabled { color:#5a6b82; cursor:default; }
+.cm-tour-pie { display:flex; flex-wrap:wrap; gap:8px; }
+.cm-btn-peligro { color:#ffb4a8; border-color:#6b3434; }

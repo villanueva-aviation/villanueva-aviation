@@ -83,7 +83,7 @@ export function regionPropia(t: TourPropio): Region {
     const a = t.paradas[i], nm = Math.round(geoDistance([a.lon, a.lat], [b.lon, b.lat]) * NM_RAD);
     return { id: `${t.id}:${i + 1}`, de: a.icao, a: b.icao, nm, min: minutos(nm), avisos: [], nota: t.notas[i] ?? "" };
   });
-  return { id: t.id, nombre: t.nombre, puntos: true, paradas: t.paradas, tramos, propio: { origen: t.origen, division: t.division, enlace: t.enlace } };
+  return { id: t.id, nombre: t.nombre, puntos: false, paradas: t.paradas, tramos, propio: { origen: t.origen, division: t.division, enlace: t.enlace } };
 }
 
 /** Siguiente paso al tocar el estado: solo los tours de IVAO pasan de volado. */
