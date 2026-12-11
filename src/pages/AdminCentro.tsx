@@ -21,13 +21,17 @@ import { crearNota, fetchCadetes, fetchNotas, fetchPagos, fetchPersonasGuardadas
 import { REGIONES, fetchTourActivo, fetchVolados, guardarTourActivo, marcarTramo } from "../features/centro/toursDatos";
 import { resumen, type Volados } from "../features/centro/tours.ts";
 import { Tours } from "../features/centro/ui/Tours";
+import { ComoVa } from "../features/centro/ui/ComoVa";
+import { fetchRegistros } from "../features/centro/comoVaDatos";
+import type { Registro } from "../features/centro/comoVa.ts";
 import "../features/centro/ui/centro.css";
 
-type Seccion = "hoy" | "agenda" | "personas" | "tours" | "tareas" | "sitio";
+type Seccion = "hoy" | "agenda" | "personas" | "como-va" | "tours" | "tareas" | "sitio";
 const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: "hoy", nombre: "Hoy" },
   { id: "agenda", nombre: "Agenda" },
   { id: "personas", nombre: "Personas" },
+  { id: "como-va", nombre: "Cómo va" },
   { id: "tours", nombre: "Tours" },
   { id: "tareas", nombre: "Tareas" },
   { id: "sitio", nombre: "Del sitio" },
@@ -73,18 +77,21 @@ export function AdminCentro() {
   const [volados, setVolados] = useState<Volados>(() => new Map());
   const [tourActivo, setTourActivo] = useState<string | null>(null);
   const [sinMigracion28, setSinMigracion28] = useState(false);
+  const [registros, setRegistros] = useState<Registro[] | null>(null);
+  const [sinMigracion29, setSinMigracion29] = useState(false);
   const instalar = useInstalable();
   const esFundador = !!demo || user?.email === FOUNDER_EMAIL;
 
   const cargar = useCallback(async () => {
     if (import.meta.env.DEV && demo) {
-      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO, TOURS_DEMO } = await import("../features/centro/demo");
-      if (demo === "sinmigracion") { setSinMigracion27(true); setSinMigracion28(true); return setError("SIN_MIGRACION"); }
+      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO, TOURS_DEMO, REGISTROS_DEMO } = await import("../features/centro/demo");
+      if (demo === "sinmigracion") { setSinMigracion27(true); setSinMigracion28(true); setSinMigracion29(true); return setError("SIN_MIGRACION"); }
       setTareas(TAREAS_DEMO);
       setSitio(SITIO_DEMO);
       setCrm(CRM_DEMO);
       setVolados(new Map(TOURS_DEMO.volados));
       setTourActivo(TOURS_DEMO.activo);
+      setRegistros(REGISTROS_DEMO);
       return;
     }
     fetchDelSitio().then(setSitio);
@@ -95,6 +102,9 @@ export function AdminCentro() {
     const sin28 = (e: Error) => { if (e.message === "SIN_MIGRACION_0028") setSinMigracion28(true); else setError(e.message); };
     fetchVolados().then(setVolados, sin28);
     fetchTourActivo().then(setTourActivo, sin28);
+    // Cuentas nuevas de los últimos ~13 meses, para comparar cualquier mes con el anterior.
+    const desde = new Date(); desde.setMonth(desde.getMonth() - 13, 1);
+    fetchRegistros(fechaLocal(desde), fechaLocal(new Date())).then(setRegistros, (e: Error) => { if (e.message === "SIN_MIGRACION_0029") setSinMigracion29(true); });
   }, [demo]);
 
   useEffect(() => {
@@ -248,6 +258,9 @@ export function AdminCentro() {
             onNuevo={nuevoContacto}
             sinMigracion={sinMigracion27}
           />
+        )}
+        {seccion === "como-va" && (
+          <ComoVa tareas={tareas ?? []} reservas={sitio.reservas} pagos={crm.pagos} registros={registros} sinMigracion={sinMigracion29} />
         )}
         {seccion === "tours" && (
           <Tours

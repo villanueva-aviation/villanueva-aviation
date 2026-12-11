@@ -14,6 +14,7 @@ export const TAREAS_DEMO: Tarea[] = [
   t("Preparar sesión con David", null, "Clientes", "en_curso"),
   t("Voz del Reel de intercepción", dia(0), "Grabar"),
   t("Subir Reel: Dos aviones", dia(2), "Redes"),
+  { ...t("Publicar Reel del simulador", null, "Redes", "hecho"), hecho_en: dia(-1), ref: "reel-simulador", enlace: "/simulador", textos: { fb: "¿Quieres practicar IFR y no tienes simulador en casa? ✈️\n\nAbre el simulador web gratis.", ig: "¿Practicar IFR sin simulador en casa? Sí se puede ✈️", tt: "Simulador IFR gratis en el navegador ✈️" } },
   t("Volar el Repaso general", null, "Vuelo"),
 ];
 
@@ -44,3 +45,12 @@ export const TOURS_DEMO = {
   volados: new Map([["eeuu-01", "2026-12-10"], ["eeuu-02", "2026-12-11"], ["mexico-ca-01", "2026-12-01"], ["sudamerica-01", "2026-12-03"]]),
   activo: "eeuu",
 };
+
+/** Cuentas nuevas de prueba por día y ref para «Cómo va». */
+export const REGISTROS_DEMO = [
+  { dia: dia(-1), ref: "reel-simulador-fb", cuentas: 3 },
+  { dia: dia(-1), ref: "reel-simulador-ig", cuentas: 1 },
+  { dia: dia(-3), ref: "messenger", cuentas: 1 },
+  { dia: dia(-2), ref: null, cuentas: 4 },
+  { dia: dia(-35), ref: null, cuentas: 6 },
+];
