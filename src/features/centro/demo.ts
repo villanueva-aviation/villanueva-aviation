@@ -19,11 +19,23 @@ export const TAREAS_DEMO: Tarea[] = [
 
 const r = (id: string, estado: string, fecha: string | null, hora: string | null) => ({
   id, user_id: "u", email: "demo@ejemplo.com", tipo: "revision" as const, tema: "Diagnóstico gratuito", fecha_preferida: fecha, horario_preferido: hora,
-  comentarios: null, estado, motivo_revision: null, tiempo_escritura_segundos: null, created_at: new Date().toISOString(),
+  comentarios: "Nivel: VFR\nObjetivo: PCA\nSimulador y avión: MSFS, Tecnam P2002\nPaís / zona horaria: Argentina", estado, motivo_revision: null, tiempo_escritura_segundos: null, created_at: new Date().toISOString(),
 });
 
 export const SITIO_DEMO: DatosSitio = {
   reservas: [r("demo-r1", "pendiente", dia(3), "18:00"), r("demo-r2", "confirmada", dia(2), "21:00"), r("demo-r3", "confirmada", dia(6), "21:00"), r("demo-r4", "confirmada", dia(0), "20:00")],
   reportes: [{ id: "demo-rep", email: "x@y.z", pagina: "/instructor", descripcion: "demo", navegador: null, estado: "abierto", created_at: new Date(Date.now() - 3 * 3_600_000).toISOString(), resuelto_at: null }],
   vuelos: 2, maniobras: 0, graduados: 1,
+};
+
+export const CRM_DEMO = {
+  cadetes: [
+    { user_id: "c1", email: "demo@ejemplo.com", nombre: "David Demo", created_at: "2026-11-20T00:00:00Z" },
+    { user_id: "c2", email: "ana@ejemplo.com", nombre: "Ana Sin Vínculos", created_at: "2026-11-02T00:00:00Z" },
+  ],
+  guardadas: [
+    { clave: "manual:mack", nombre: "Mack (Chile)", etapa_manual: "cliente" as const, pais: "Chile", avion: "Cabina C172", nivel: "", objetivo: "Bolsa de 8 h", origen: "manual" as const, created_at: "2026-10-23T00:00:00Z" },
+  ],
+  notas: [{ id: "n1", persona_clave: "manual:mack", texto: "Le mandé la propuesta en PDF.", created_at: "2026-10-23T12:00:00Z" }],
+  pagos: [],
 };

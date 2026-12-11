@@ -11,6 +11,7 @@
 .cm-lado-pie { margin-top:auto; display:grid; gap:6px; }
 .cm-btn { border:1px solid #2a4566; border-radius:8px; padding:8px 12px; font-size:13px; color:#e9eef6; background:transparent; }
 .cm-btn:hover { border-color:var(--cm-oro); }
+.cm-btn:disabled { opacity:.45; cursor:not-allowed; }
 .cm-btn-oro { background:var(--cm-oro); color:#1b1404; border-color:var(--cm-oro); font-weight:700; }
 .cm-main { padding:22px 26px 90px; display:grid; gap:18px; align-content:start; min-width:0; }
 .cm-titulo { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px; }
@@ -80,6 +81,45 @@
   .cm-radar { min-height:210px; } .cm-radar-pie { display:none; } .cm-eco { left:calc(4% + var(--x) * 18%); font-size:10px; }
   .cm-bahia { min-height:auto; }
   .cm-form { grid-template-columns: 1fr 1fr; } .cm-form input[type=text] { grid-column: 1 / -1; } .cm-form button { grid-column: 1 / -1; }
+}
+/* Agenda */
+.cm-semana { display:grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap:8px; }
+.cm-dia { background:var(--cm-panel); border:1px solid var(--cm-linea); border-radius:10px; padding:8px; display:flex; flex-direction:column; gap:6px; min-height:180px; }
+.cm-dia.hoy { border-color:var(--cm-oro); box-shadow: inset 0 0 0 1px #e8c76633; }
+.cm-dia > header { font: 700 12px/1 var(--font-display, system-ui); letter-spacing:.06em; color:#9fb0c8; text-transform:capitalize; padding-bottom:4px; }
+.cm-dia.hoy > header { color:var(--cm-oro); }
+.cm-chip-ag { text-align:left; border-radius:6px; padding:6px 7px; font: 12px/1.3 ui-monospace, Consolas, monospace; background:var(--cm-papel); color:#1b1404; border:0; border-left:5px solid var(--c, #3fe0a0); overflow-wrap:anywhere; }
+.cm-chip-ag.sesion { background:#d9eadf; --c:#3fe0a0; }
+.cm-chip-ag.hecha { opacity:.55; text-decoration:line-through; }
+/* Personas */
+.cm-personas { display:grid; grid-template-columns: minmax(260px, 340px) 1fr; gap:16px; align-items:start; }
+.cm-buscar { flex:1; min-width:0; background:#060e1a; border:1px solid #1f3756; border-radius:8px; padding:9px 10px; color:#e9eef6; font-size:14px; min-height:40px; }
+.cm-persona { grid-template-columns: auto 1fr auto; width:100%; color:inherit; }
+.cm-persona[aria-current="true"] { border-color:var(--cm-oro); background:#13294a; }
+.cm-avatar { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:#14304f; color:var(--cm-oro); font-weight:700; }
+.cm-etapa { font: 700 10.5px/1 var(--font-display, system-ui); letter-spacing:.06em; padding:4px 8px; border-radius:99px; color:var(--c); border:1px solid var(--c); white-space:nowrap; }
+.cm-ficha { background:#0e2139; border:1px solid #1f3756; border-radius:14px; padding:16px; display:grid; gap:12px; position:sticky; top:16px; }
+.cm-ficha h2 { margin:0; font: 700 22px/1.2 var(--font-display, system-ui); }
+.cm-correo { color:var(--cm-oro); text-decoration:underline; overflow-wrap:anywhere; }
+.cm-datos { display:grid; grid-template-columns: 1fr 1fr; gap:8px; }
+.cm-nota { display:grid; gap:6px; }
+.cm-nota textarea { background:#060e1a; border:1px solid #1f3756; border-radius:8px; padding:9px 10px; color:#e9eef6; font-size:14px; min-height:64px; resize:vertical; }
+.cm-tiempo { list-style:none; margin:0; padding:0 0 0 6px; display:grid; gap:10px; border-left:2px solid #1f3756; }
+.cm-tiempo li { display:grid; grid-template-columns: 26px 1fr; gap:6px; margin-left:-14px; }
+.cm-tiempo li > span { width:26px; height:26px; border-radius:50%; background:#060e1a; border:1px solid #1f3756; display:grid; place-items:center; font-size:13px; }
+.cm-tiempo small { color:#7f93ad; font-size:11px; }
+.cm-tiempo p { margin:2px 0 0; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere; }
+.cm-solo-movil { display:none; }
+.cm-sin-ficha { align-self:center; text-align:center; }
+@media (max-width: 1100px) { .cm-semana { grid-template-columns: repeat(2, minmax(0,1fr)); } .cm-dia { min-height:auto; } }
+@media (max-width: 860px) {
+  .cm-abajo { grid-template-columns: repeat(5,1fr); }
+  .cm-semana { grid-template-columns: 1fr; }
+  .cm-personas { grid-template-columns: 1fr; }
+  .cm-personas.con-ficha .cm-col-lista, .cm-sin-ficha { display:none; }
+  .cm-solo-movil { display:inline-block; }
+  .cm-ficha { position:static; }
+  .cm-datos { grid-template-columns: 1fr; }
 }
 @media (pointer: coarse) { .cm-tira { touch-action:auto; cursor:pointer; } }
 @media (prefers-reduced-motion: reduce) { .cm-barrido { animation:none; opacity:.4; } .cm-eco.ambar i { animation:none; } .cm-anillo { transition:none; } }

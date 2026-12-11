@@ -14,11 +14,17 @@ import { TiraMenu } from "../features/centro/ui/TiraMenu";
 import { NuevaTarea } from "../features/centro/ui/NuevaTarea";
 import { ListaTareas } from "../features/centro/ui/ListaTareas";
 import { DelSitio } from "../features/centro/ui/DelSitio";
+import { Agenda } from "../features/centro/ui/Agenda";
+import { Personas, type CambioPersona } from "../features/centro/ui/Personas";
+import { armarPersonas, claveDe, visibles, type CadeteBasico, type Nota, type Pago, type Persona, type PersonaGuardada } from "../features/centro/personas.ts";
+import { crearNota, fetchCadetes, fetchNotas, fetchPagos, fetchPersonasGuardadas, guardarPersona } from "../features/centro/personasDatos";
 import "../features/centro/ui/centro.css";
 
-type Seccion = "hoy" | "tareas" | "sitio";
+type Seccion = "hoy" | "agenda" | "personas" | "tareas" | "sitio";
 const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: "hoy", nombre: "Hoy" },
+  { id: "agenda", nombre: "Agenda" },
+  { id: "personas", nombre: "Personas" },
   { id: "tareas", nombre: "Tareas" },
   { id: "sitio", nombre: "Del sitio" },
 ];
@@ -58,19 +64,25 @@ export function AdminCentro() {
   const [sitio, setSitio] = useState<DatosSitio>(VACIO);
   const [error, setError] = useState<string | null>(null);
   const [abiertaId, setAbierta] = useState<string | null>(null);
+  const [crm, setCrm] = useState<{ cadetes: CadeteBasico[]; guardadas: PersonaGuardada[]; notas: Nota[]; pagos: Pago[] }>({ cadetes: [], guardadas: [], notas: [], pagos: [] });
+  const [sinMigracion27, setSinMigracion27] = useState(false);
   const instalar = useInstalable();
   const esFundador = !!demo || user?.email === FOUNDER_EMAIL;
 
   const cargar = useCallback(async () => {
     if (import.meta.env.DEV && demo) {
-      const { TAREAS_DEMO, SITIO_DEMO } = await import("../features/centro/demo");
-      if (demo === "sinmigracion") return setError("SIN_MIGRACION");
+      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO } = await import("../features/centro/demo");
+      if (demo === "sinmigracion") { setSinMigracion27(true); return setError("SIN_MIGRACION"); }
       setTareas(TAREAS_DEMO);
       setSitio(SITIO_DEMO);
+      setCrm(CRM_DEMO);
       return;
     }
     fetchDelSitio().then(setSitio);
     fetchTareas().then(setTareas, (e: Error) => setError(e.message));
+    const faltante = (e: Error) => { if (e.message === "SIN_MIGRACION_0027") setSinMigracion27(true); return []; };
+    Promise.all([fetchCadetes(), fetchPersonasGuardadas().catch(faltante), fetchNotas().catch(faltante), fetchPagos()])
+      .then(([cadetes, guardadas, notas, pagos]) => setCrm({ cadetes, guardadas, notas, pagos }));
   }, [demo]);
 
   useEffect(() => {
@@ -94,6 +106,9 @@ export function AdminCentro() {
     [sitio, hoy],
   );
 
+  const personas = useMemo(() => armarPersonas({ ...crm, reservas: sitio.reservas, tareas: tareas ?? [] }, hoy), [crm, sitio.reservas, tareas, hoy]);
+  const paraElegir = useMemo(() => visibles(personas).map((p) => ({ clave: p.clave, nombre: p.nombre })), [personas]);
+
   if (loading && !demo) return null;
   if (!esFundador) return <Navigate to={ROUTES.home} replace />;
 
@@ -112,7 +127,37 @@ export function AdminCentro() {
     try { const t = await crearTarea(d); setTareas((ts) => [...(ts ?? []), t]); setError(null); return true; }
     catch { setError("No se pudo agregar la tarea. Revisa tu conexión."); return false; }
   };
-  const ir = (s: Seccion) => setParams((p) => { const n = new URLSearchParams(p); if (s === "hoy") n.delete("s"); else n.set("s", s); return n; });
+  const ir = (s: Seccion, persona?: string | null) => setParams((p) => {
+    const n = new URLSearchParams(p);
+    if (s === "hoy") n.delete("s"); else n.set("s", s);
+    if (persona) n.set("p", persona); else n.delete("p");
+    return n;
+  });
+  const abrirPersona = (clave: string | null) => { setAbierta(null); ir("personas", clave); };
+  const guardarCambio = async (p: Persona, c: CambioPersona): Promise<boolean> => {
+    const fila = { clave: p.clave, nombre: c.nombre, etapa_manual: c.etapa_manual, ...c.datos, origen: p.guardada?.origen ?? "editado" } as const;
+    const antes = crm.guardadas;
+    setCrm((x) => ({ ...x, guardadas: [...x.guardadas.filter((g) => g.clave !== p.clave), { ...fila, created_at: p.guardada?.created_at ?? new Date().toISOString() }] }));
+    if (demo) return true;
+    try { await guardarPersona(fila); setError(null); return true; }
+    catch { setCrm((x) => ({ ...x, guardadas: antes })); setError("No se pudo guardar la ficha. Revisa tu conexión."); return false; }
+  };
+  const agregarNota = async (p: Persona, texto: string): Promise<boolean> => {
+    if (demo) { setCrm((x) => ({ ...x, notas: [...x.notas, { id: `demo-${Date.now()}`, persona_clave: p.clave, texto, created_at: new Date().toISOString() }] })); return true; }
+    try { const n = await crearNota(p.clave, texto); setCrm((x) => ({ ...x, notas: [...x.notas, n] })); setError(null); return true; }
+    catch { setError("No se pudo guardar la nota. Revisa tu conexión."); return false; }
+  };
+  const nuevoContacto = async (nombre: string, email: string): Promise<string | null> => {
+    const clave = email ? claveDe(email) : `manual:${crypto.randomUUID()}`;
+    if (personas.some((p) => p.clave === clave)) return clave;
+    const fila = { clave, nombre, etapa_manual: null, pais: "", avion: "", nivel: "", objetivo: "", origen: "manual" } as const;
+    if (!demo) {
+      try { await guardarPersona(fila); setError(null); }
+      catch { setError("No se pudo crear el contacto. Revisa tu conexión."); return null; }
+    }
+    setCrm((x) => ({ ...x, guardadas: [...x.guardadas, { ...fila, created_at: new Date().toISOString() }] }));
+    return clave;
+  };
   const abierta = tareas?.find((t) => t.id === abiertaId) ?? null;
   const ambar = ecosTodos.filter((e) => e.tono === "ambar").length;
   const sinMigracion = error === "SIN_MIGRACION";
@@ -154,6 +199,20 @@ export function AdminCentro() {
             <NuevaTarea hoy={hoy} onCrear={crear} deshabilitado={sinMigracion} />
           </>
         )}
+        {seccion === "agenda" && (
+          <Agenda reservas={sitio.reservas} tareas={tareas ?? []} hoy={hoy} onPersona={abrirPersona} onTarea={(t) => setAbierta(t.id)} />
+        )}
+        {seccion === "personas" && (
+          <Personas
+            personas={personas}
+            abierta={params.get("p")}
+            onAbrir={abrirPersona}
+            onGuardar={guardarCambio}
+            onNota={agregarNota}
+            onNuevo={nuevoContacto}
+            sinMigracion={sinMigracion27}
+          />
+        )}
         {seccion === "tareas" && tareas && (
           <>
             <NuevaTarea hoy={hoy} onCrear={crear} />
@@ -173,6 +232,8 @@ export function AdminCentro() {
           onMover={(e) => moverTarea(abierta, e)}
           onGuardar={guardar}
           onBorrar={() => borrar(abierta)}
+          personas={paraElegir}
+          onPersona={abrirPersona}
         />
       )}
     </div>
