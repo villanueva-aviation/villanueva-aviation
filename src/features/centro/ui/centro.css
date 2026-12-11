@@ -35,7 +35,7 @@
 .cm-eco.ambar { color:#ffd38a; } .cm-eco.ambar i { background:var(--cm-ambar); box-shadow:0 0 12px var(--cm-ambar); animation: cm-late 1.6s ease-in-out infinite; }
 .cm-eco:hover span, .cm-eco:focus-visible span { text-decoration:underline; }
 @keyframes cm-late { 50% { opacity:.45; } }
-.cm-radar-pie { position:absolute; right:10px; bottom:8px; font: 10px ui-monospace, Consolas, monospace; color:#5e9c86; z-index:1; }
+.cm-radar-pie { position:absolute; right:10px; top:8px; font: 10px ui-monospace, Consolas, monospace; color:#5e9c86; z-index:1; }
 .cm-radar-vacio { position:absolute; inset:0; display:grid; place-items:center; color:#5e9c86; font: 12px ui-monospace, Consolas, monospace; z-index:1; }
 .cm-bahias { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:12px; }
 .cm-bahia { background:var(--cm-panel); border:1px solid var(--cm-linea); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; min-height:220px; transition: border-color .15s, background .15s; }
