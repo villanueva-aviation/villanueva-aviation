@@ -18,13 +18,17 @@ import { Agenda } from "../features/centro/ui/Agenda";
 import { Personas, type CambioPersona } from "../features/centro/ui/Personas";
 import { armarPersonas, claveDe, visibles, type CadeteBasico, type Nota, type Pago, type Persona, type PersonaGuardada } from "../features/centro/personas.ts";
 import { crearNota, fetchCadetes, fetchNotas, fetchPagos, fetchPersonasGuardadas, guardarPersona } from "../features/centro/personasDatos";
+import { REGIONES, fetchTourActivo, fetchVolados, guardarTourActivo, marcarTramo } from "../features/centro/toursDatos";
+import { resumen, type Volados } from "../features/centro/tours.ts";
+import { Tours } from "../features/centro/ui/Tours";
 import "../features/centro/ui/centro.css";
 
-type Seccion = "hoy" | "agenda" | "personas" | "tareas" | "sitio";
+type Seccion = "hoy" | "agenda" | "personas" | "tours" | "tareas" | "sitio";
 const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: "hoy", nombre: "Hoy" },
   { id: "agenda", nombre: "Agenda" },
   { id: "personas", nombre: "Personas" },
+  { id: "tours", nombre: "Tours" },
   { id: "tareas", nombre: "Tareas" },
   { id: "sitio", nombre: "Del sitio" },
 ];
@@ -66,16 +70,21 @@ export function AdminCentro() {
   const [abiertaId, setAbierta] = useState<string | null>(null);
   const [crm, setCrm] = useState<{ cadetes: CadeteBasico[]; guardadas: PersonaGuardada[]; notas: Nota[]; pagos: Pago[] }>({ cadetes: [], guardadas: [], notas: [], pagos: [] });
   const [sinMigracion27, setSinMigracion27] = useState(false);
+  const [volados, setVolados] = useState<Volados>(() => new Map());
+  const [tourActivo, setTourActivo] = useState<string | null>(null);
+  const [sinMigracion28, setSinMigracion28] = useState(false);
   const instalar = useInstalable();
   const esFundador = !!demo || user?.email === FOUNDER_EMAIL;
 
   const cargar = useCallback(async () => {
     if (import.meta.env.DEV && demo) {
-      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO } = await import("../features/centro/demo");
-      if (demo === "sinmigracion") { setSinMigracion27(true); return setError("SIN_MIGRACION"); }
+      const { TAREAS_DEMO, SITIO_DEMO, CRM_DEMO, TOURS_DEMO } = await import("../features/centro/demo");
+      if (demo === "sinmigracion") { setSinMigracion27(true); setSinMigracion28(true); return setError("SIN_MIGRACION"); }
       setTareas(TAREAS_DEMO);
       setSitio(SITIO_DEMO);
       setCrm(CRM_DEMO);
+      setVolados(new Map(TOURS_DEMO.volados));
+      setTourActivo(TOURS_DEMO.activo);
       return;
     }
     fetchDelSitio().then(setSitio);
@@ -83,6 +92,9 @@ export function AdminCentro() {
     const faltante = (e: Error) => { if (e.message === "SIN_MIGRACION_0027") setSinMigracion27(true); return []; };
     Promise.all([fetchCadetes(), fetchPersonasGuardadas().catch(faltante), fetchNotas().catch(faltante), fetchPagos()])
       .then(([cadetes, guardadas, notas, pagos]) => setCrm({ cadetes, guardadas, notas, pagos }));
+    const sin28 = (e: Error) => { if (e.message === "SIN_MIGRACION_0028") setSinMigracion28(true); else setError(e.message); };
+    fetchVolados().then(setVolados, sin28);
+    fetchTourActivo().then(setTourActivo, sin28);
   }, [demo]);
 
   useEffect(() => {
@@ -100,10 +112,17 @@ export function AdminCentro() {
   const ecosTodos = useMemo(() => ecosDelSitio(sitio, hoy, undefined, false), [sitio, hoy]);
   const tiras = useMemo(() => tirasDeHoy(tareas ?? [], hoy), [tareas, hoy]);
   const avance = useMemo(() => anillo(tareas ?? [], hoy), [tareas, hoy]);
+  const regionActiva = REGIONES.find((r) => r.id === tourActivo);
+  const siguienteTramo = regionActiva ? resumen(regionActiva, volados).siguiente : null;
   const fijas: TiraFija[] = useMemo(
-    () => sitio.reservas.filter((r) => r.estado === "confirmada" && r.fecha_preferida === hoy)
-      .map((r) => ({ id: r.id, titulo: `Sesión ${r.horario_preferido ?? ""} · ${r.tema ?? "asesoría"}`, detalle: "CLIENTES · HOY" })),
-    [sitio, hoy],
+    () => [
+      ...sitio.reservas.filter((r) => r.estado === "confirmada" && r.fecha_preferida === hoy)
+        .map((r) => ({ id: r.id, titulo: `Sesión ${r.horario_preferido ?? ""} · ${r.tema ?? "asesoría"}`, detalle: "CLIENTES · HOY" })),
+      ...(regionActiva && siguienteTramo
+        ? [{ id: "tour", titulo: `Volar ${siguienteTramo.de} → ${siguienteTramo.a} · ${regionActiva.paradas.find((p) => p.icao === siguienteTramo.a)?.lugar ?? ""}`, detalle: `VUELO · TOUR ${regionActiva.nombre.toUpperCase()} · ${siguienteTramo.nm} NM`, area: "Vuelo" as const, onClick: () => setParams((p) => { const n = new URLSearchParams(p); n.set("s", "tours"); n.set("t", regionActiva.id); n.delete("p"); return n; }) }]
+        : []),
+    ],
+    [sitio, hoy, regionActiva, siguienteTramo, setParams],
   );
 
   const personas = useMemo(() => armarPersonas({ ...crm, reservas: sitio.reservas, tareas: tareas ?? [] }, hoy), [crm, sitio.reservas, tareas, hoy]);
@@ -127,12 +146,29 @@ export function AdminCentro() {
     try { const t = await crearTarea(d); setTareas((ts) => [...(ts ?? []), t]); setError(null); return true; }
     catch { setError("No se pudo agregar la tarea. Revisa tu conexión."); return false; }
   };
-  const ir = (s: Seccion, persona?: string | null) => setParams((p) => {
+  const ir = (s: Seccion, persona?: string | null, tour?: string | null) => setParams((p) => {
     const n = new URLSearchParams(p);
     if (s === "hoy") n.delete("s"); else n.set("s", s);
     if (persona) n.set("p", persona); else n.delete("p");
+    if (tour) n.set("t", tour); else n.delete("t");
     return n;
   });
+  const marcar = async (id: string, ok: boolean) => {
+    const antes = volados;
+    const n = new Map(volados);
+    if (ok) n.set(id, hoy); else n.delete(id);
+    setVolados(n);
+    if (demo) return;
+    try { await marcarTramo(id, ok ? hoy : null); setError(null); }
+    catch { setVolados(antes); setError("No se pudo guardar el tramo. Revisa tu conexión."); }
+  };
+  const activar = async (id: string) => {
+    const antes = tourActivo;
+    setTourActivo(id);
+    if (demo) return;
+    try { await guardarTourActivo(id); setError(null); }
+    catch { setTourActivo(antes); setError("No se pudo cambiar el tour activo. Revisa tu conexión."); }
+  };
   const abrirPersona = (clave: string | null) => { setAbierta(null); ir("personas", clave); };
   const guardarCambio = async (p: Persona, c: CambioPersona): Promise<boolean> => {
     const fila = { clave: p.clave, nombre: c.nombre, etapa_manual: c.etapa_manual, ...c.datos, origen: p.guardada?.origen ?? "editado" } as const;
@@ -211,6 +247,18 @@ export function AdminCentro() {
             onNota={agregarNota}
             onNuevo={nuevoContacto}
             sinMigracion={sinMigracion27}
+          />
+        )}
+        {seccion === "tours" && (
+          <Tours
+            regiones={REGIONES}
+            volados={volados}
+            activo={tourActivo}
+            abierta={params.get("t")}
+            onAbrir={(id) => ir("tours", null, id)}
+            onMarcar={marcar}
+            onActivar={activar}
+            sinMigracion={sinMigracion28}
           />
         )}
         {seccion === "tareas" && tareas && (

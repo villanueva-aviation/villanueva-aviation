@@ -39,3 +39,8 @@ export const CRM_DEMO = {
   notas: [{ id: "n1", persona_clave: "manual:mack", texto: "Le mandé la propuesta en PDF.", created_at: "2026-10-23T12:00:00Z" }],
   pagos: [],
 };
+
+export const TOURS_DEMO = {
+  volados: new Map([["eeuu-01", "2026-12-10"], ["eeuu-02", "2026-12-11"], ["mexico-ca-01", "2026-12-01"], ["sudamerica-01", "2026-12-03"]]),
+  activo: "eeuu",
+};

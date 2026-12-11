@@ -1,9 +1,10 @@
 import { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ESTADOS, esAtrasada, type Estado, type Tarea } from "../hoy.ts";
+import { ESTADOS, esAtrasada, type Area, type Estado, type Tarea } from "../hoy.ts";
 import { COLOR_AREA, diaLargo } from "./colores.ts";
 
-export interface TiraFija { id: string; titulo: string; detalle: string }
+/** Tira que no se arrastra: sesiones de hoy y el siguiente tramo del tour activo. */
+export interface TiraFija { id: string; titulo: string; detalle: string; area?: Area; onClick?: () => void }
 
 /** Bahía bajo un punto de la pantalla (coordenadas del viewport). */
 function bahiaEn(x: number, y: number): Estado | null {
@@ -65,9 +66,15 @@ export function Bahias({ tiras, fijas, hoy, onMover, onAbrir }: { tiras: Tarea[]
           <section key={b.id} data-bahia={b.id} className={`cm-bahia ${sobre === b.id ? "sobre" : ""}`} aria-label={b.nombre}>
             <header><span>{b.nombre.toUpperCase()}</span><span>{aqui.length + (b.id === "por_hacer" ? fijas.length : 0)}</span></header>
             {b.id === "por_hacer" && fijas.map((f) => (
-              <div key={f.id} className="cm-tira fija" style={{ ["--c" as string]: COLOR_AREA.Clientes }}>
-                <b>{f.titulo}</b><small><span>{f.detalle}</span></small>
-              </div>
+              f.onClick ? (
+                <button key={f.id} type="button" className="cm-tira fija" style={{ ["--c" as string]: COLOR_AREA[f.area ?? "Clientes"], textAlign: "left" }} onClick={f.onClick}>
+                  <b>{f.titulo}</b><small><span>{f.detalle}</span></small>
+                </button>
+              ) : (
+                <div key={f.id} className="cm-tira fija" style={{ ["--c" as string]: COLOR_AREA[f.area ?? "Clientes"] }}>
+                  <b>{f.titulo}</b><small><span>{f.detalle}</span></small>
+                </div>
+              )
             ))}
             {aqui.map((t) => (
               <Tira key={t.id} t={t} hoy={hoy} onMover={(e) => onMover(t, e)} onAbrir={() => onAbrir(t)} alArrastrar={setSobre} />
