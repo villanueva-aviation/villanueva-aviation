@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { anillo, ecosDelSitio, mover, tirasDeHoy, type Tarea } from "./hoy.ts";
+import { acomodar, anillo, ecosDelSitio, mover, tirasDeHoy, type Tarea } from "./hoy.ts";
 import type { Reserva } from "../admin/reservas.ts";
 import type { ReporteProblema } from "../reportes/reportes.ts";
 
@@ -62,4 +62,17 @@ test("posicion_estable", () => {
   const [b] = ecosDelSitio(sitio({ reservas: [r] }), HOY);
   assert.deepEqual([a.x, a.y], [b.x, b.y]);
   for (const v of [a.x, a.y]) assert.ok(v >= 0.12 && v <= 0.88);
+});
+
+test("acomodar_separa_etiquetas", () => {
+  const e = (id: string, y: number) => ({ id, tipo: "reporte" as const, etiqueta: id, tono: "ambar" as const, destino: "/", x: 0.3, y });
+  const out = acomodar([e("a", 0.5), e("b", 0.52), e("c", 0.9), e("d", 0.88)]);
+  const ys = out.map((x) => x.y).sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) assert.ok(ys[i] - ys[i - 1] >= 0.105 - 1e-9, `${ys}`);
+  assert.ok(ys[0] >= 0.06 && ys[ys.length - 1] <= 0.92, `${ys}`);
+});
+
+test("conteo_singular", () => {
+  const ecos = ecosDelSitio(sitio({ graduados: 1, vuelos: 2 }), HOY);
+  assert.deepEqual(ecos.map((e) => e.etiqueta).sort(), ["1 GRADUADO POR RECONOCER", "2 VUELOS POR REVISAR"]);
 });

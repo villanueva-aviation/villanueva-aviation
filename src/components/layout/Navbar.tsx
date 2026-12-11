@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Bug, CalendarClock, ClipboardCheck, Compass, Globe, GraduationCap, LogOut, MessageSquareText, Plane, User, Users } from "lucide-react";
+import { Bug, CalendarClock, Radar, ClipboardCheck, Compass, Globe, GraduationCap, LogOut, MessageSquareText, Plane, User, Users } from "lucide-react";
 import { esNuevo, NAV_LINKS, ROUTES } from "../../lib/routes";
 import { rutaEnOtroIdioma } from "../../lib/idioma";
 import { useAuth } from "../../features/auth/AuthContext";
@@ -96,6 +96,15 @@ function ProfileControl({
           >
             <CalendarClock size={14} /> Agenda y proyectos
             <CountBadge count={reservasPendientes} />
+          </Link>
+        )}
+        {esFundador && (
+          <Link
+            to={ROUTES.adminCentro}
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <Radar size={14} /> Centro de mando
           </Link>
         )}
         {esFundador && (

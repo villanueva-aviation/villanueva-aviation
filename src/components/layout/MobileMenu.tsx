@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Bug, CalendarClock, ClipboardCheck, Compass, GraduationCap, LogOut, MessageSquareText, Plane, User, Users } from "lucide-react";
+import { Bug, CalendarClock, Radar, ClipboardCheck, Compass, GraduationCap, LogOut, MessageSquareText, Plane, User, Users } from "lucide-react";
 import { esNuevo, NAV_LINKS, ROUTES } from "../../lib/routes";
 import { DISCORD_URL } from "../../lib/constants";
 import { useAuth } from "../../features/auth/AuthContext";
@@ -142,6 +142,15 @@ export function MobileMenu({
                 >
                   <CalendarClock size={15} /> Agenda y proyectos
                   <CountBadge count={reservasPendientes} />
+                </Link>
+              )}
+              {esFundador && (
+                <Link
+                  to={ROUTES.adminCentro}
+                  onClick={onClose}
+                  className="flex items-center gap-2 rounded-full border border-gold-500/25 bg-gold-500/[0.06] py-3 px-4 font-display text-sm font-semibold text-white/85"
+                >
+                  <Radar size={15} /> Centro de mando
                 </Link>
               )}
               {esFundador && (

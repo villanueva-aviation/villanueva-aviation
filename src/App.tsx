@@ -84,6 +84,7 @@ const ClaseEnVivo = lazy(() => import("./pages/ClaseEnVivo").then((m) => ({ defa
 const AdminReservas = lazy(() => import("./pages/AdminReservas").then((m) => ({ default: m.AdminReservas })));
 const AdminPruebasRed = lazy(() => import("./pages/AdminPruebasRed").then((m) => ({ default: m.AdminPruebasRed })));
 const AdminFeedback = lazy(() => import("./pages/AdminFeedback").then((m) => ({ default: m.AdminFeedback })));
+const RutaCentro = lazy(() => import("./pages/AdminCentro").then((m) => ({ default: m.RutaCentro })));
 const AdminReportes = lazy(() => import("./pages/AdminReportes").then((m) => ({ default: m.AdminReportes })));
 const ReportarProblema = lazy(() => import("./pages/ReportarProblema").then((m) => ({ default: m.ReportarProblema })));
 const AdminGraduados = lazy(() => import("./pages/AdminGraduados").then((m) => ({ default: m.AdminGraduados })));
@@ -508,6 +509,7 @@ function RoutedContent() {
               </ProtectedRoute>
             }
           />
+          <Route path={ROUTES.adminCentro} element={<RutaCentro />} />
           <Route
             path={ROUTES.adminReportes}
             element={
@@ -578,6 +580,7 @@ function App() {
   const { pathname, search } = useLocation();
   const aterrizaje =
     pathname === ROUTES.empieza ||
+    pathname.startsWith(ROUTES.adminCentro) ||
     pathname === ROUTES.instructorPrograma ||
     pathname === ROUTES.atisPrograma ||
     pathname === ROUTES.simuladorVolar ||

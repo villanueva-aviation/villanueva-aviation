@@ -68,13 +68,15 @@ function posicion(id: string) {
 
 const DIA = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
 const diaCorto = (f: string) => { const [a, m, d] = f.split("-").map(Number); return `${DIA[new Date(a, m - 1, d).getDay()]} ${d}`; };
+const SINGULAR: Record<Eco["tipo"], string> = { reserva: "RESERVA", sesion: "SESIÓN", reporte: "REPORTE", vuelos: "VUELO POR REVISAR", maniobras: "MANIOBRA POR REVISAR", graduados: "GRADUADO POR RECONOCER" };
+const cuenta = (n: number, tipo: Eco["tipo"]) => `${n} ${n === 1 ? SINGULAR[tipo] : PLURAL[tipo]}`;
 const PLURAL: Record<Eco["tipo"], string> = { reserva: "RESERVAS", sesion: "SESIONES", reporte: "REPORTES", vuelos: "VUELOS POR REVISAR", maniobras: "MANIOBRAS POR REVISAR", graduados: "GRADUADOS POR RECONOCER" };
 const DESTINO: Record<Eco["tipo"], string> = { reserva: ROUTES.adminReservas, sesion: ROUTES.adminReservas, reporte: ROUTES.adminReportes, vuelos: ROUTES.adminVuelosPractica, maniobras: ROUTES.adminManiobras, graduados: ROUTES.adminGraduados };
 
 export interface DatosSitio { reservas: Reserva[]; reportes: ReporteProblema[]; vuelos: number; maniobras: number; graduados: number }
 
 /** Lo del sitio que pide atención (ámbar) o que viene pronto (verde), como ecos del radar. */
-export function ecosDelSitio(d: DatosSitio, hoy: string, ahora = Date.now()): Eco[] {
+export function ecosDelSitio(d: DatosSitio, hoy: string, ahora = Date.now(), agrupar = true): Eco[] {
   const eco = (id: string, tipo: Eco["tipo"], etiqueta: string, tono: Eco["tono"]): Eco => ({ id, tipo, etiqueta, tono, destino: DESTINO[tipo], ...posicion(id) });
   const tope = sumarDias(hoy, 7);
   const ecos: Eco[] = [];
@@ -86,9 +88,19 @@ export function ecosDelSitio(d: DatosSitio, hoy: string, ahora = Date.now()): Ec
   for (const r of d.reportes)
     if (r.estado === "abierto") ecos.push(eco(r.id, "reporte", `REPORTE · ${Math.max(0, Math.floor((ahora - Date.parse(r.created_at)) / 3_600_000))} h`, "ambar"));
   for (const [tipo, n] of [["vuelos", d.vuelos], ["maniobras", d.maniobras], ["graduados", d.graduados]] as const)
-    if (n > 0) ecos.push(eco(tipo, tipo, `${n} ${PLURAL[tipo]}`, "ambar"));
-  if (ecos.length <= 8) return ecos;
+    if (n > 0) ecos.push(eco(tipo, tipo, cuenta(n, tipo), "ambar"));
+  if (!agrupar || ecos.length <= 8) return ecos;
   const grupos = new Map<Eco["tipo"], Eco[]>();
   for (const e of ecos) grupos.set(e.tipo, [...(grupos.get(e.tipo) ?? []), e]);
-  return [...grupos].map(([tipo, es]) => (es.length === 1 ? es[0] : eco(`grupo-${tipo}`, tipo, `${es.length} ${PLURAL[tipo]}`, es[0].tono)));
+  return [...grupos].map(([tipo, es]) => (es.length === 1 ? es[0] : eco(`grupo-${tipo}`, tipo, cuenta(es.length, tipo), es[0].tono)));
+}
+
+const RENGLON = 0.105, ARRIBA = 0.06, ABAJO = 0.92;
+/** Separa las etiquetas en vertical para que no se encimen (cabe hasta 8 ecos), conservando el orden por altura. */
+export function acomodar(ecos: Eco[]): Eco[] {
+  const orden = [...ecos].sort((a, b) => a.y - b.y);
+  const ys: number[] = [];
+  for (const e of orden) ys.push(Math.max(e.y, ys.length ? ys[ys.length - 1] + RENGLON : ARRIBA));
+  const exceso = Math.max(0, (ys.at(-1) ?? 0) - ABAJO);
+  return orden.map((e, i) => ({ ...e, y: Math.max(ARRIBA + i * RENGLON, ys[i] - exceso) }));
 }
