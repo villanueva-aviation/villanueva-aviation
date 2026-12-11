@@ -192,3 +192,56 @@
 .cm-tramo-acc button:disabled { color:#5a6b82; cursor:default; }
 .cm-tour-pie { display:flex; flex-wrap:wrap; gap:8px; }
 .cm-btn-peligro { color:#ffb4a8; border-color:#6b3434; }
+/* Inmersión: logo, fondo difuminado y movimiento. */
+.cm { position:relative; isolation:isolate; }
+.cm::before { content:""; position:fixed; inset:0 0 0 210px; z-index:-1; pointer-events:none;
+  background: url("/images/centro-fondo.webp") center 46% / min(62vw, 760px) no-repeat; filter: blur(3px) saturate(1.15); opacity:.16; }
+.cm::after { content:""; position:fixed; inset:-20%; z-index:-2; pointer-events:none;
+  background: radial-gradient(40% 35% at 70% 20%, #d4af3714, transparent 70%), radial-gradient(45% 40% at 20% 85%, #1f5a8a22, transparent 70%);
+  animation: cm-deriva 28s ease-in-out infinite alternate; }
+@keyframes cm-deriva { to { transform: translate(-4%, 3%) scale(1.06); } }
+.cm-marca { display:grid; justify-items:center; text-align:center; gap:8px; padding:6px 6px 18px; margin-bottom:6px; border-bottom:1px solid var(--cm-linea); }
+.cm-marca img { width:84px; height:auto; filter: drop-shadow(0 0 10px #d4af3740); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.cm-marca:hover img { transform: rotate(-6deg) scale(1.06); }
+.cm-logo-movil { display:none; }
+
+.cm-nav { position:relative; transition: background .2s, color .2s, padding-left .2s cubic-bezier(.2,.8,.2,1); }
+.cm-nav::before { content:""; position:absolute; left:0; top:8px; bottom:8px; width:3px; border-radius:3px; background:var(--cm-oro);
+  transform: scaleY(0); transition: transform .25s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 10px var(--cm-oro); }
+.cm-nav:hover { padding-left:14px; }
+.cm-nav[aria-current="page"]::before { transform: scaleY(1); }
+.cm-nav:active { transform: scale(.98); }
+
+.cm-btn, .cm-chip, .cm-item, .cm-tira, .cm-chip-ag { transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s, border-color .18s, background .18s, color .18s; }
+.cm-btn:hover, .cm-chip:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px #d4af3780; border-color:#d4af37aa; }
+.cm-btn-oro:hover { box-shadow: 0 8px 22px -8px #d4af37cc; }
+.cm-btn:active, .cm-chip:active, .cm-chip-ag:active { transform: scale(.96); }
+.cm-item:hover { border-color:#35577f; transform: translateY(-1px); box-shadow: 0 10px 24px -16px #000; }
+.cm-tira:hover { transform: translateY(-2px) rotate(-.3deg); box-shadow: 0 8px 14px -8px #000c; }
+.cm-chip-ag:hover { transform: translateX(2px); }
+.cm-item input[type=checkbox] { transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+.cm-item input[type=checkbox]:checked { transform: scale(1.15); }
+
+/* Al cambiar de sección todo entra en cascada. */
+.cm-main > * { animation: cm-entra .42s cubic-bezier(.2,.8,.2,1) both; }
+.cm-main > :nth-child(2) { animation-delay:.05s; } .cm-main > :nth-child(3) { animation-delay:.1s; } .cm-main > :nth-child(n+4) { animation-delay:.15s; }
+.cm-lista > * { animation: cm-entra .38s cubic-bezier(.2,.8,.2,1) both; }
+.cm-lista > :nth-child(2) { animation-delay:.03s; } .cm-lista > :nth-child(3) { animation-delay:.06s; } .cm-lista > :nth-child(4) { animation-delay:.09s; }
+.cm-lista > :nth-child(5) { animation-delay:.12s; } .cm-lista > :nth-child(n+6) { animation-delay:.15s; }
+@keyframes cm-entra { from { opacity:0; transform: translateY(10px); } }
+
+/* Paneles de vidrio: dejan ver el fondo. */
+.cm-lado { background:#081426d9; backdrop-filter: blur(10px); }
+.cm-item, .cm-bahia, .cm-dia, .cm-radar { backdrop-filter: blur(6px); }
+.cm-item { background:#0e2139cc; } .cm-bahia, .cm-dia { background:#0a1a2ecc; }
+@media (max-width: 860px) {
+  .cm::before { inset:0; background-size: 88vw; }
+  .cm-logo-movil { display:block; width:34px; height:auto; margin-right:auto; filter: drop-shadow(0 0 8px #d4af3740); }
+  .cm-titulo { align-items:center; }
+  .cm-titulo h1 { flex:1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm::after, .cm-main > *, .cm-lista > * { animation:none; }
+  .cm-btn, .cm-chip, .cm-item, .cm-tira, .cm-chip-ag, .cm-nav, .cm-nav::before, .cm-marca img { transition:none; }
+  .cm-btn:hover, .cm-chip:hover, .cm-item:hover, .cm-tira:hover, .cm-chip-ag:hover, .cm-marca:hover img { transform:none; }
+}

@@ -269,7 +269,10 @@ export function AdminCentro() {
   return (
     <div className="cm">
       <aside className="cm-lado">
-        <div className="cm-marca">VILLANUEVA<small>Centro de mando</small></div>
+        <div className="cm-marca">
+          <img src="/images/centro-marca.webp" alt="" width={84} height={74} />
+          <span>VILLANUEVA<small>Centro de mando</small></span>
+        </div>
         {nav()}
         <div className="cm-lado-pie">
           {instalar && <button type="button" className="cm-btn cm-btn-oro" onClick={instalar}>Instalar programa</button>}
@@ -277,8 +280,9 @@ export function AdminCentro() {
         </div>
       </aside>
 
-      <main className="cm-main">
+      <main className="cm-main" key={seccion}>
         <div className="cm-titulo">
+          <img className="cm-logo-movil" src="/images/centro-marca.webp" alt="Villanueva Aviation" width={36} height={32} />
           <h1>{SECCIONES.find((s) => s.id === seccion)!.nombre}</h1>
           <p>{new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" })}</p>
         </div>
