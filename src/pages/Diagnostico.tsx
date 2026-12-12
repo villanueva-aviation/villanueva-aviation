@@ -17,13 +17,15 @@ const TEXTOS = {
     niveles: ["Apenas empiezo en simulación", "Tengo bases y vuelo VFR", "Vuelo IFR o en línea (VATSIM / IVAO)"],
     eyebrow: "Asesorías 1 a 1",
     titulo: "Pide tu diagnóstico gratis",
-    intro: "Cuéntame dónde estás y qué quieres lograr. Te confirmo por correo la fecha de tu diagnóstico de 30 minutos por Discord.",
+    intro: "Cuéntame dónde estás y qué quieres lograr. Te confirmo la fecha de tu diagnóstico de 30 minutos por Discord por correo y en tu cuenta.",
     volver: "Volver a Asesorías",
     faltaFecha: "Elige una fecha y un horario para tu diagnóstico.",
     pocaAnticipacion: "Elige una fecha con al menos 2 días de anticipación.",
     sinSesion: "Debes iniciar sesión para pedir tu diagnóstico.",
     enviada: "Solicitud enviada",
-    confirmo: (correo?: string) => `Te confirmo la fecha por correo (${correo}). Si necesitas otro horario, respóndeme ahí mismo.`,
+    confirmo: (correo?: string) => `Te confirmo la fecha por correo (${correo}) y te dejo el mensaje en tu cuenta: lo verás arriba al entrar al sitio. Revisa también tu carpeta de spam.`,
+    contacto: "WhatsApp o usuario de Discord (opcional)",
+    contactoEj: "Ej. +52 33 1234 5678 o capitan_juan",
     nivel: "Tu nivel",
     objetivo: "¿Qué quieres lograr?",
     objetivoEj: "Ej. Aprender IFR, prepararme para un examen, volar en línea...",
@@ -50,6 +52,8 @@ const TEXTOS = {
     sinSesion: "Please sign in to book your assessment.",
     enviada: "Request sent",
     confirmo: (correo?: string) => `I'll confirm the date by email (${correo}). If you need a different time, just reply there.`,
+    contacto: "WhatsApp or Discord username (optional)",
+    contactoEj: "E.g. +1 555 123 4567 or captain_john",
     nivel: "Your level",
     objetivo: "What do you want to achieve?",
     objetivoEj: "E.g. learn IFR, prepare for an exam, fly online...",
@@ -81,6 +85,7 @@ export function Diagnostico() {
   const [objetivo, setObjetivo] = useState("");
   const [equipo, setEquipo] = useState("");
   const [pais, setPais] = useState("");
+  const [contacto, setContacto] = useState("");
   const [fecha, setFecha] = useState("");
   const [horario, setHorario] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -114,6 +119,7 @@ export function Diagnostico() {
       tema: PREFIJO_DIAGNOSTICO,
       fecha_preferida: fecha,
       horario_preferido: horario,
+      contacto: contacto.trim() || null,
       // Las etiquetas quedan en español para el panel de Erik; el idioma avisa en qué dar la sesión.
       comentarios: [
         ...(ingles ? ["Idioma: inglés (llegó por /en)"] : []),
@@ -180,6 +186,10 @@ export function Diagnostico() {
             <label className="flex flex-col gap-1.5 text-sm text-white/70">
               {t.pais}
               <input required value={pais} onChange={(e) => setPais(e.target.value)} placeholder={t.paisEj} className={CAMPO} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-sm text-white/70">
+              {t.contacto}
+              <input value={contacto} onChange={(e) => setContacto(e.target.value)} maxLength={120} placeholder={t.contactoEj} className={CAMPO} />
             </label>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <label className="flex flex-col gap-1.5 text-sm text-white/70">

@@ -92,6 +92,10 @@ export function ProyectoFinal({ moduloTitulo, prompt, onComplete }: ProyectoFina
       comentarios,
       estado: "pendiente",
       motivo_revision: null,
+      contacto: null,
+      respuesta: null,
+      respuesta_en: null,
+      respuesta_leida_en: null,
       tiempo_escritura_segundos: tiempoEscrituraSegundos,
       created_at: new Date().toISOString(),
     });

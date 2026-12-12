@@ -8,7 +8,7 @@ import { Button } from "../components/ui/Button";
 import { useAuth } from "../features/auth/AuthContext";
 import { FOUNDER_EMAIL } from "../lib/constants";
 import { ROUTES } from "../lib/routes";
-import { actualizarEstadoReserva, rechazarReserva, fetchTodasReservas, type Reserva } from "../features/admin/reservas";
+import { actualizarEstadoReserva, enviarRespuesta, rechazarReserva, fetchTodasReservas, type Reserva } from "../features/admin/reservas";
 import { fetchTodosPagosSesiones } from "../features/payments/sesiones";
 import { esInsigniaPractica, esSesionCobrable, sesionesIncluidasPorCadete } from "../features/payments/reglasSesiones";
 
@@ -43,6 +43,8 @@ export function AdminReservas() {
   const [actualizandoId, setActualizandoId] = useState<string | null>(null);
   const [rechazandoId, setRechazandoId] = useState<string | null>(null);
   const [motivo, setMotivo] = useState("");
+  const [mensajeId, setMensajeId] = useState<string | null>(null);
+  const [mensaje, setMensaje] = useState("");
 
   useEffect(() => {
     if (authLoading || user?.email !== FOUNDER_EMAIL) return;
@@ -73,6 +75,18 @@ export function AdminReservas() {
       );
       setRechazandoId(null);
       setMotivo("");
+    }
+    setActualizandoId(null);
+  }
+
+  async function handleEnviarMensaje(id: string) {
+    setActualizandoId(id);
+    const { error } = await enviarRespuesta(id, mensaje);
+    if (!error) {
+      const respuesta = mensaje.trim() || null;
+      setReservas((prev) => prev.map((r) => (r.id === id ? { ...r, respuesta, respuesta_en: respuesta ? new Date().toISOString() : null, respuesta_leida_en: null } : r)));
+      setMensajeId(null);
+      setMensaje("");
     }
     setActualizandoId(null);
   }
@@ -159,6 +173,12 @@ export function AdminReservas() {
                           Gratis. Confirmada = vuelo agendado · Completada = aprobó (gana la Plata) · Rechazar = no aprobó, explica qué practicar.
                         </p>
                       )}
+                      {r.contacto && (
+                        <p className="mt-1 text-xs text-white/75">
+                          <span className="text-white/45">WhatsApp / Discord: </span>
+                          {r.contacto}
+                        </p>
+                      )}
                       {r.comentarios && (
                         <p className="mt-2 whitespace-pre-wrap rounded-lg bg-white/[0.03] p-3 text-xs text-white/65">
                           {r.comentarios}
@@ -168,6 +188,12 @@ export function AdminReservas() {
                         <p className="mt-2 whitespace-pre-wrap rounded-lg border border-red-500/20 bg-red-500/[0.06] p-3 text-xs text-red-300">
                           <span className="font-semibold">Motivo del rechazo: </span>
                           {r.motivo_revision}
+                        </p>
+                      )}
+                      {r.respuesta && (
+                        <p className="mt-2 whitespace-pre-wrap rounded-lg border border-gold-500/20 bg-gold-500/[0.05] p-3 text-xs text-white/75">
+                          <span className="font-semibold text-gold-400">Tu mensaje ({r.respuesta_leida_en ? `leído el ${new Date(r.respuesta_leida_en).toLocaleDateString("es-MX")}` : "sin leer"}): </span>
+                          {r.respuesta}
                         </p>
                       )}
                     </div>
@@ -195,8 +221,40 @@ export function AdminReservas() {
                       >
                         Rechazar
                       </Button>
+                      <Button
+                        variant="secondary"
+                        disabled={actualizandoId === r.id}
+                        onClick={() => {
+                          setMensajeId(mensajeId === r.id ? null : r.id);
+                          setMensaje(r.respuesta ?? "");
+                        }}
+                        className="!px-4 !py-2 text-xs"
+                      >
+                        Mensaje
+                      </Button>
                     </div>
                   </div>
+
+                  {mensajeId === r.id && (
+                    <div className="flex flex-col gap-2 rounded-lg border border-gold-500/25 bg-gold-500/[0.04] p-3">
+                      <textarea
+                        value={mensaje}
+                        onChange={(e) => setMensaje(e.target.value)}
+                        rows={3}
+                        maxLength={1500}
+                        placeholder="Le aparecerá al cadete al entrar a su cuenta. Ej.: Te confirmo el sábado 12 a las 21:00 de México (22:00 en Perú). Entra al Discord…"
+                        className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-2 text-sm text-white outline-none transition-colors focus:border-gold-500/50"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button variant="secondary" className="!px-4 !py-2 text-xs" onClick={() => setMensajeId(null)}>
+                          Cancelar
+                        </Button>
+                        <Button className="!px-4 !py-2 text-xs" disabled={actualizandoId === r.id} onClick={() => handleEnviarMensaje(r.id)}>
+                          {mensaje.trim() ? "Enviar a su cuenta" : "Borrar mensaje"}
+                        </Button>
+                      </div>
+                    </div>
+                  )}
 
                   {rechazandoId === r.id && (
                     <div className="flex flex-col gap-2 rounded-lg border border-red-500/20 bg-red-500/[0.04] p-3">

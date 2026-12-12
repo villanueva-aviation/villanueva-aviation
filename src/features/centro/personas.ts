@@ -32,6 +32,8 @@ export interface Persona {
   etapa: Etapa;
   etapaSugerida: Etapa;
   datos: Datos;
+  /** WhatsApp o Discord que dejó en su última solicitud. */
+  contacto: string;
   reservas: Reserva[];
   notas: Nota[];
   tareas: Tarea[];
@@ -39,6 +41,12 @@ export interface Persona {
   esCadete: boolean;
   guardada: PersonaGuardada | null;
   actividad: string;
+}
+
+/** Enlace de WhatsApp si el contacto parece un número (8+ dígitos); si no, null (será un usuario de Discord). */
+export function enlaceWhatsapp(contacto: string): string | null {
+  const digitos = contacto.replace(/\D/g, "");
+  return digitos.length >= 8 && !/[a-z]/i.test(contacto) ? `https://wa.me/${digitos}` : null;
 }
 
 export const claveDe = (email: string) => email.trim().toLowerCase();
@@ -70,7 +78,7 @@ export function armarPersonas(
     let p = m.get(clave);
     if (!p) {
       p = {
-        clave, nombre: "", email, etapa: "inactivo", etapaSugerida: "inactivo", datos: { nivel: "", objetivo: "", avion: "", pais: "" },
+        clave, nombre: "", email, etapa: "inactivo", etapaSugerida: "inactivo", datos: { nivel: "", objetivo: "", avion: "", pais: "" }, contacto: "",
         reservas: [], notas: [], tareas: [], pagos: [], esCadete: false, guardada: null, actividad: "",
       };
       m.set(clave, p);
@@ -90,6 +98,7 @@ export function armarPersonas(
     p.reservas.push(r);
     const leidos = datosDeComentarios(r.comentarios);
     for (const k of Object.keys(leidos) as (keyof Datos)[]) if (leidos[k]) p.datos[k] = leidos[k];
+    if (r.contacto?.trim()) p.contacto = r.contacto.trim();
     toca(p, r.created_at);
   }
   for (const x of d.pagos) { const p = de(claveDe(x.email), x.email); p.pagos.push(x); toca(p, x.created_at); }

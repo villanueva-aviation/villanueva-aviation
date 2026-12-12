@@ -3,6 +3,7 @@ import { Suspense, lazy, useEffect, useRef } from "react";
 import { Navbar } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { EnFooter, EnNavbar } from "./components/layout/EnLayout";
+import { AvisoRespuesta } from "./components/layout/AvisoRespuesta";
 import { RUTAS_EN, esIngles, parDeIdioma } from "./lib/idioma";
 import { PageLoader } from "./components/layout/PageLoader";
 import { ErrorBoundary } from "./components/layout/ErrorBoundary";
@@ -596,6 +597,7 @@ function App() {
           <ScrollToTop />
           <EtiquetasIdioma />
           {!aterrizaje && <div className="contents print:hidden">{ingles ? <EnNavbar /> : <Navbar />}</div>}
+          {!aterrizaje && !ingles && <AvisoRespuesta />}
           <main className="flex-1">
             <RoutedContent />
           </main>

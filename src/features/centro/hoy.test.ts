@@ -12,7 +12,7 @@ const t = (x: Partial<Tarea>): Tarea => ({
 });
 const rsv = (x: Partial<Reserva>): Reserva => ({
   id: `r${++n}`, user_id: "u", email: "a@b.c", tipo: "revision", tema: "Diagnóstico gratuito", fecha_preferida: null,
-  horario_preferido: null, comentarios: null, estado: "pendiente", motivo_revision: null, tiempo_escritura_segundos: null,
+  horario_preferido: null, comentarios: null, estado: "pendiente", motivo_revision: null, tiempo_escritura_segundos: null, contacto: null, respuesta: null, respuesta_en: null, respuesta_leida_en: null,
   created_at: "2026-12-09T00:00:00Z", ...x,
 });
 const sitio = (x: Partial<Parameters<typeof ecosDelSitio>[0]>) => ({ reservas: [], reportes: [] as ReporteProblema[], vuelos: 0, maniobras: 0, graduados: 0, ...x });

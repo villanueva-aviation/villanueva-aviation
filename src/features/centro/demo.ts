@@ -20,7 +20,7 @@ export const TAREAS_DEMO: Tarea[] = [
 
 const r = (id: string, estado: string, fecha: string | null, hora: string | null) => ({
   id, user_id: "u", email: "demo@ejemplo.com", tipo: "revision" as const, tema: "Diagnóstico gratuito", fecha_preferida: fecha, horario_preferido: hora,
-  comentarios: "Nivel: VFR\nObjetivo: PCA\nSimulador y avión: MSFS, Tecnam P2002\nPaís / zona horaria: Argentina", estado, motivo_revision: null, tiempo_escritura_segundos: null, created_at: new Date().toISOString(),
+  comentarios: "Nivel: VFR\nObjetivo: PCA\nSimulador y avión: MSFS, Tecnam P2002\nPaís / zona horaria: Argentina", estado, motivo_revision: null, tiempo_escritura_segundos: null, contacto: null, respuesta: null, respuesta_en: null, respuesta_leida_en: null, created_at: new Date().toISOString(),
 });
 
 export const SITIO_DEMO: DatosSitio = {

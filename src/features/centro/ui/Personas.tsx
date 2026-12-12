@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { buscar, ETAPAS, lineaDeTiempo, type Datos, type Etapa, type Persona } from "../personas.ts";
+import { buscar, enlaceWhatsapp, ETAPAS, lineaDeTiempo, type Datos, type Etapa, type Persona } from "../personas.ts";
 
 const NOMBRE_ETAPA = Object.fromEntries(ETAPAS.map((e) => [e.id, e.nombre])) as Record<Etapa, string>;
 const COLOR_ETAPA: Record<Etapa, string> = { interesado: "#f0b24a", agendada: "#3fe0a0", cliente: "#e8c766", inactivo: "#6f839e" };
@@ -30,6 +30,9 @@ function Ficha({ p, onCerrar, onGuardar, onNota, bloqueado }: { p: Persona; onCe
       </div>
       <h2>{p.nombre}</h2>
       {p.email ? <a href={`mailto:${p.email}`} className="cm-correo">{p.email}</a> : <span className="cm-vacio" style={{ padding: 0 }}>Sin correo</span>}
+      {p.contacto && (enlaceWhatsapp(p.contacto)
+        ? <a href={enlaceWhatsapp(p.contacto)!} target="_blank" rel="noreferrer" className="cm-correo">WhatsApp: {p.contacto}</a>
+        : <span className="cm-correo">Discord: {p.contacto}</span>)}
       {p.esCadete && <span className="cm-vacio" style={{ padding: 0 }}>Cadete registrado en el sitio</span>}
 
       <div className="cm-datos">

@@ -1,5 +1,6 @@
 import { supabase } from "../../lib/supabaseClient";
 import { PREFIJO_INSIGNIA_PRACTICA, PREFIJO_PROYECTO_FINAL } from "../payments/reglasSesiones";
+import type { RespuestaReserva } from "./respuesta";
 
 export interface Reserva {
   id: string;
@@ -13,11 +14,15 @@ export interface Reserva {
   estado: string;
   motivo_revision: string | null;
   tiempo_escritura_segundos: number | null;
+  contacto: string | null;
+  respuesta: string | null;
+  respuesta_en: string | null;
+  respuesta_leida_en: string | null;
   created_at: string;
 }
 
 const COLUMNS =
-  "id, user_id, email, tipo, tema, fecha_preferida, horario_preferido, comentarios, estado, motivo_revision, tiempo_escritura_segundos, created_at";
+  "id, user_id, email, tipo, tema, fecha_preferida, horario_preferido, comentarios, estado, motivo_revision, tiempo_escritura_segundos, contacto, respuesta, respuesta_en, respuesta_leida_en, created_at";
 
 export async function fetchTodasReservas(): Promise<Reserva[]> {
   const { data } = await supabase.from("reservas").select(COLUMNS).order("created_at", { ascending: false });
@@ -30,6 +35,22 @@ export async function actualizarEstadoReserva(id: string, estado: string) {
 
 export async function rechazarReserva(id: string, motivo: string) {
   return supabase.from("reservas").update({ estado: "rechazada", motivo_revision: motivo }).eq("id", id);
+}
+
+/** Mensaje del fundador que el cadete verá al entrar a su cuenta. Vacío = borrar el mensaje. */
+export async function enviarRespuesta(id: string, texto: string) {
+  const respuesta = texto.trim() || null;
+  return supabase.from("reservas").update({ respuesta, respuesta_en: respuesta ? new Date().toISOString() : null, respuesta_leida_en: null }).eq("id", id);
+}
+
+/** Respuestas del fundador a las solicitudes del cadete actual (RLS limita a las suyas). */
+export async function fetchMisRespuestas(): Promise<RespuestaReserva[]> {
+  const { data, error } = await supabase.from("reservas").select("id, tipo, tema, respuesta, respuesta_en, respuesta_leida_en").not("respuesta", "is", null);
+  return error ? [] : ((data ?? []) as RespuestaReserva[]);
+}
+
+export async function marcarRespuestaLeida(id: string) {
+  return supabase.rpc("marcar_respuesta_leida", { p_id: id });
 }
 
 export const temaProyectoFinal = (moduloTitulo: string) => `${PREFIJO_PROYECTO_FINAL} ${moduloTitulo}`;
