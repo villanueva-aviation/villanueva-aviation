@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ArrowLeft, CalendarClock } from "lucide-react";
+import { ArrowLeft, CalendarClock, Mail } from "lucide-react";
 import { PageHero } from "../components/layout/PageHero";
 import { Container } from "../components/ui/Container";
 import { Button } from "../components/ui/Button";
@@ -24,6 +24,7 @@ const TEXTOS = {
     sinSesion: "Debes iniciar sesión para pedir tu diagnóstico.",
     enviada: "Solicitud enviada",
     confirmo: (correo?: string) => `Te confirmo la fecha por correo (${correo}) y te dejo el mensaje en tu cuenta: lo verás arriba al entrar al sitio. Revisa también tu carpeta de spam.`,
+    aviso: (correo?: string) => `Te mandaré la confirmación por correo a ${correo ?? "tu correo"}. Revisa tu bandeja de entrada y la carpeta de spam en los próximos días.`,
     contacto: "WhatsApp o usuario de Discord (opcional)",
     contactoEj: "Ej. +52 33 1234 5678 o capitan_juan",
     nivel: "Tu nivel",
@@ -52,6 +53,7 @@ const TEXTOS = {
     sinSesion: "Please sign in to book your assessment.",
     enviada: "Request sent",
     confirmo: (correo?: string) => `I'll confirm the date by email (${correo}). If you need a different time, just reply there.`,
+    aviso: (correo?: string) => `I'll send the confirmation by email to ${correo ?? "your email"}. Keep an eye on your inbox and spam folder over the next few days.`,
     contacto: "WhatsApp or Discord username (optional)",
     contactoEj: "E.g. +1 555 123 4567 or captain_john",
     nivel: "Your level",
@@ -154,7 +156,10 @@ export function Diagnostico() {
         {status === "sent" ? (
           <div className="animate-result-in rounded-2xl border border-gold-500/30 bg-gold-500/[0.06] p-6">
             <p className="font-display text-base font-semibold text-white">{t.enviada}</p>
-            <p className="mt-2 text-sm leading-relaxed text-white/65">{t.confirmo(user?.email)}</p>
+            <p className="mt-2 flex items-start gap-2 text-sm leading-relaxed text-white/80">
+              <Mail size={16} className="mt-0.5 shrink-0 text-gold-400" />
+              <span>{t.confirmo(user?.email)}</span>
+            </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-6 md:p-8">
@@ -220,6 +225,11 @@ export function Diagnostico() {
               </label>
             </div>
             <p className="-mt-2 text-xs text-white/40">{t.nota}</p>
+
+            <p className="flex items-start gap-2 rounded-xl border border-gold-500/30 bg-gold-500/[0.07] p-3 text-sm text-white/80">
+              <Mail size={16} className="mt-0.5 shrink-0 text-gold-400" />
+              <span>{t.aviso(user?.email)}</span>
+            </p>
 
             {error && <p className="text-sm text-red-400">{error}</p>}
 
