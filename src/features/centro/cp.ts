@@ -28,7 +28,9 @@ export type BloqueCp =
   | { tipo: "ordenar"; instruccion: string; pasos: string[] }
   | { tipo: "escenario"; titulo?: string; inicio: string; nodos: { id: string; prompt: string; options: { label: string; next: string }[]; outcome?: { correct: boolean; feedback: string } }[] }
   /** Práctica de lectura de barbas de viento: genera una al azar cada vez (no lleva contenido). */
-  | { tipo: "barbas" };
+  | { tipo: "barbas" }
+  /** Práctica de entradas a espera: reutiliza el entrenador de /entrenador/esperas (genera situaciones al azar). */
+  | { tipo: "esperas" };
 
 export interface LeccionCp { id: string; modulo: ModuloCpId; orden: number; titulo: string; minutos: number; bloques: BloqueCp[] }
 export interface PreguntaCp { id: string; leccion: string; modulo: ModuloCpId; pregunta: string; opciones: string[]; correcta: number; explicacion: string }

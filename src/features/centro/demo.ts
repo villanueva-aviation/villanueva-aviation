@@ -102,6 +102,7 @@ export const CP_DEMO = (() => {
         { id: "c", prompt: "", options: [], outcome: { correct: false, feedback: "Eso no era." } },
       ] },
       { tipo: "barbas" as const },
+      { tipo: "esperas" as const },
       { tipo: "texto" as const, parrafos: ["Cierre de la lección de prueba."] },
     ],
   });
