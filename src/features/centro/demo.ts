@@ -81,3 +81,26 @@ export const AXOLOJET_DEMO = {
   aterrizajes: { masSuave: { nombre: "Erik", fpm: 23, arr: "YPPH", arrC: "Perth", avion: "B748", fecha: "2026-02-19" }, mes: [] },
   records: {},
 };
+
+/** Estudio CP de prueba: texto de relleno, nada del material de IVAO (ese vive solo en Supabase). */
+export const CP_DEMO = (() => {
+  const leccion = (id: string, modulo: "factores-humanos" | "meteorologia", orden: number) => ({
+    id, modulo, orden, titulo: `Lección de prueba ${orden}`, minutos: 6,
+    bloques: [
+      { tipo: "texto" as const, titulo: "Primera idea", parrafos: ["Párrafo de prueba para revisar el diseño de la lectura.", "Segundo párrafo de prueba."] },
+      { tipo: "terminos" as const, items: [{ en: "Term one", es: "Explicación del primer término." }, { en: "Term two", es: "Explicación del segundo término." }] },
+      { tipo: "comprobacion" as const, pregunta: "¿Cuál es la opción correcta de prueba?", opciones: ["La primera", "La segunda", "La tercera"], correcta: 1, explicacion: "La segunda era la correcta." },
+      { tipo: "lista" as const, titulo: "Puntos clave", items: ["Punto uno", "Punto dos", "Punto tres"] },
+      { tipo: "tarjetas" as const, tarjetas: [{ frente: "Frente A", reverso: "Reverso A" }, { frente: "Frente B", reverso: "Reverso B" }] },
+      { tipo: "comprobacion" as const, pregunta: "Segunda comprobación de prueba", opciones: ["Sí", "No", "Tal vez", "Nunca"], correcta: 0 },
+      { tipo: "texto" as const, parrafos: ["Cierre de la lección de prueba."] },
+    ],
+  });
+  const lecciones = [leccion("demo-hf", "factores-humanos", 1), leccion("demo-met", "meteorologia", 1)];
+  const preguntas = lecciones.flatMap((l) => Array.from({ length: 12 }, (_, i) => ({
+    id: `${l.id}-q${i}`, leccion: l.id, modulo: l.modulo, pregunta: `Test question ${i + 1} (${l.modulo})?`,
+    opciones: i % 2 ? ["Option A", "Option B", "Option C"] : ["Option A", "Option B", "Option C", "Option D", "Option E"],
+    correcta: 0, explicacion: "Explicación de prueba: la correcta es la A.",
+  })));
+  return { lecciones, preguntas, terminadas: new Set(["demo-hf"]), intentos: [] };
+})();

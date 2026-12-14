@@ -23,12 +23,13 @@ import { avionDe, esIvao, pendientesIvao, regionPropia, resumen, type EstadoTram
 import { Tours } from "../features/centro/ui/Tours";
 import { ComoVa } from "../features/centro/ui/ComoVa";
 import { Vuelos } from "../features/centro/ui/Vuelos";
+import { Cp } from "../features/centro/ui/Cp";
 import type { DatosAxolojet } from "../features/centro/axolojet.ts";
 import { fetchRegistros } from "../features/centro/comoVaDatos";
 import type { Registro } from "../features/centro/comoVa.ts";
 import "../features/centro/ui/centro.css";
 
-type Seccion = "hoy" | "agenda" | "personas" | "como-va" | "tours" | "vuelos" | "tareas" | "sitio";
+type Seccion = "hoy" | "agenda" | "personas" | "como-va" | "tours" | "vuelos" | "tareas" | "sitio" | "cp";
 const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: "hoy", nombre: "Hoy" },
   { id: "agenda", nombre: "Agenda" },
@@ -38,6 +39,7 @@ const SECCIONES: { id: Seccion; nombre: string }[] = [
   { id: "vuelos", nombre: "Vuelos" },
   { id: "tareas", nombre: "Tareas" },
   { id: "sitio", nombre: "Del sitio" },
+  { id: "cp", nombre: "CP IVAO" },
 ];
 const VACIO: DatosSitio = { reservas: [], reportes: [], vuelos: 0, maniobras: 0, graduados: 0 };
 
@@ -349,6 +351,7 @@ export function AdminCentro() {
           />
         )}
         {seccion === "vuelos" && <Vuelos datos={axolojet.datos} error={axolojet.error} />}
+        {seccion === "cp" && <Cp demo={demo} />}
         {seccion === "tareas" && tareas && (
           <>
             <NuevaTarea hoy={hoy} onCrear={crear} />

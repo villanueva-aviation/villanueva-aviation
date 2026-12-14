@@ -251,3 +251,55 @@
 .cm-avion b { color: #fff; }
 .cm-avion input { min-width: 240px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; font: inherit; }
 .cm-avion input:focus { outline: none; border-color: rgba(212,175,55,.6); }
+
+/* CP IVAO: estudio para el examen Commercial Pilot */
+.cm-cp-simulacro { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:18px 20px; border-radius:12px; border:1px solid #d4af3755; background:linear-gradient(135deg,#132a47,#0a1a2e); }
+.cm-cp-simulacro small { color:var(--cm-oro); letter-spacing:.12em; text-transform:uppercase; font-size:11px; font-weight:700; }
+.cm-cp-simulacro h2 { font: 700 20px/1.25 var(--font-display, system-ui); margin:6px 0; color:#fff; }
+.cm-cp-simulacro p { color:#9fb0c8; font-size:13px; max-width:60ch; }
+.cm-cp-barra { display:block; height:5px; border-radius:99px; background:#1c3350; overflow:hidden; }
+.cm-cp-barra i { display:block; height:100%; background:var(--cm-oro); border-radius:99px; transition:width .4s; }
+.cm-region:disabled { opacity:.5; cursor:default; }
+.cm-region:disabled:hover { border-color:var(--cm-linea); }
+.cm-cp-titulo small { color:var(--cm-oro); font-size:12px; letter-spacing:.08em; }
+.cm-cp-titulo h2 { font: 700 26px/1.2 var(--font-display, system-ui); color:#fff; margin-top:4px; }
+.cm-cp-lectura { color:#d7e0ec; font-size:15.5px; line-height:1.7; }
+.cm-cp-lectura h3 { font: 700 17px/1.3 var(--font-display, system-ui); color:#fff; margin-bottom:8px; }
+.cm-cp-lectura p + p { margin-top:10px; }
+.cm-cp-lectura ul { display:grid; gap:6px; padding-left:20px; list-style:disc; }
+.cm-cp-lectura li::marker { color:var(--cm-oro); }
+.cm-cp-terminos { display:grid; gap:8px; }
+.cm-cp-terminos > div { display:grid; grid-template-columns:minmax(140px,220px) 1fr; gap:12px; padding:10px 14px; border-radius:10px; background:#0e2139; border:1px solid #1f3756; }
+.cm-cp-terminos dt { color:var(--cm-oro); font-weight:700; font-size:14px; }
+.cm-cp-terminos dd { color:#d7e0ec; font-size:14px; line-height:1.5; }
+@media (max-width:640px) { .cm-cp-terminos > div { grid-template-columns:1fr; gap:4px; } }
+.cm-cp-explica { border-left:3px solid var(--cm-oro); padding:8px 12px; background:#d4af3712; color:#e9eef6; font-size:14px; line-height:1.55; border-radius:0 8px 8px 0; }
+.cm-cp-barra-ex { display:flex; align-items:center; gap:12px; color:#9fb0c8; font-size:14px; }
+.cm-cp-reloj { margin-left:auto; font: 700 22px/1 var(--font-display, system-ui); color:#fff; font-variant-numeric:tabular-nums; }
+.cm-cp-reloj.poco { color:#ffb4a8; }
+.cm-cp-numeros { display:flex; flex-wrap:wrap; gap:5px; }
+.cm-cp-numeros button { width:32px; height:32px; border-radius:7px; border:1px solid #2a4566; color:#9fb0c8; font-size:12px; font-weight:700; background:transparent; }
+.cm-cp-numeros button.hecha { background:#14304f; color:#fff; }
+.cm-cp-numeros button[aria-current="step"] { border-color:var(--cm-oro); color:var(--cm-oro); }
+.cm-cp-pregunta { display:grid; gap:14px; padding:20px; border-radius:12px; background:var(--cm-panel); border:1px solid var(--cm-linea); }
+.cm-cp-pregunta h3 { font: 600 17px/1.45 var(--font-display, system-ui); color:#fff; }
+.cm-cp-op { display:flex; gap:12px; align-items:flex-start; text-align:left; padding:11px 14px; border-radius:10px; border:1px solid #2a4566; color:#e9eef6; font-size:14.5px; line-height:1.45; background:#0e2139; transition: border-color .15s, background .15s; }
+.cm-cp-op b { color:#7f93ad; min-width:14px; }
+.cm-cp-op:hover:not(:disabled) { border-color:#d4af37aa; }
+.cm-cp-op.elegida { border-color:var(--cm-oro); background:#d4af3716; }
+.cm-cp-op.elegida b, .cm-cp-op.bien b { color:var(--cm-oro); }
+.cm-cp-op.bien { border-color:var(--cm-ok); background:#7fd6a414; }
+.cm-cp-op.mal { border-color:#c0392b; background:#c0392b18; }
+.cm-cp-op.apagada { opacity:.5; }
+.cm-cp-nota { display:grid; gap:6px; padding:22px; border-radius:12px; border:1px solid var(--cm-linea); background:var(--cm-panel); }
+.cm-cp-nota.ok { border-color:var(--cm-ok); }
+.cm-cp-nota.mal { border-color:#c0392b; }
+.cm-cp-nota small { color:#9fb0c8; font-size:12px; letter-spacing:.08em; }
+.cm-cp-nota strong { font: 800 54px/1 var(--font-display, system-ui); color:#fff; }
+.cm-cp-nota strong span { font-size:20px; color:#7f93ad; }
+.cm-cp-nota p { color:#d7e0ec; font-size:14px; }
+.cm-cp-rev { display:grid; gap:4px; padding:10px 14px; border-radius:10px; background:#0e2139; border-left:3px solid var(--cm-ok); font-size:14px; color:#d7e0ec; }
+.cm-cp-rev.mal { border-left-color:#c0392b; }
+.cm-cp-rev small { color:#9fb0c8; line-height:1.5; }
+.cm-cp-ok { color:var(--cm-ok); font-size:18px; }
+.cm-cp-mal { color:#ffb4a8; font-size:18px; }
