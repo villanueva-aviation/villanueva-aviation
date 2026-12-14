@@ -160,3 +160,60 @@ export const CIRCLING_CAT = [
   { cat: "D", kt: 205, radio: 5.28 },
   { cat: "E", kt: 240, radio: 6.94 },
 ] as const;
+
+/** Ruta tipo «tortuga» para las animaciones: rumbo de brújula (0 = arriba en pantalla, 90 = derecha). */
+export type PasoRuta = { recto?: number; virar?: number; r?: number; hastaX?: number; hastaY?: number; fijo?: [number, number]; crono?: boolean; s?: number };
+export type PuntoRuta = { x: number; y: number; rumbo: number };
+export type TramoRuta = { pts: PuntoRuta[]; s: number; crono: boolean };
+const RAD = Math.PI / 180;
+
+export function tortuga(x0: number, y0: number, rumbo0: number, pasos: PasoRuta[], op: { r?: number; pxPorSeg?: number } = {}): TramoRuta[] {
+  const R = op.r ?? 50, v = op.pxPorSeg ?? 2.5;
+  let p: PuntoRuta = { x: x0, y: y0, rumbo: rumbo0 };
+  const avanza = (h: number, d: number): PuntoRuta => ({ x: p.x + Math.sin(h * RAD) * d, y: p.y - Math.cos(h * RAD) * d, rumbo: p.rumbo });
+  return pasos.map((paso) => {
+    const pts: PuntoRuta[] = [p];
+    let largo = 0, grados = 0;
+    if (paso.virar) {
+      const r = paso.r ?? R, n = Math.max(1, Math.ceil(Math.abs(paso.virar) / 3)), d = paso.virar / n;
+      for (let k = 0; k < n; k++) {
+        const c = 2 * r * Math.sin((Math.abs(d) * RAD) / 2);
+        p = { ...avanza(p.rumbo + d / 2, c), rumbo: p.rumbo + d };
+        pts.push(p);
+      }
+      grados = Math.abs(paso.virar);
+    } else {
+      if (paso.fijo) {
+        const [fx, fy] = paso.fijo;
+        largo = Math.hypot(fx - p.x, fy - p.y);
+        p = { x: fx, y: fy, rumbo: largo ? Math.atan2(fx - p.x, p.y - fy) / RAD : p.rumbo };
+        pts[0] = { ...pts[0], rumbo: p.rumbo };
+      } else {
+        const s = Math.sin(p.rumbo * RAD), c = -Math.cos(p.rumbo * RAD);
+        largo = paso.recto ?? (paso.hastaX !== undefined ? (paso.hastaX - p.x) / s : (paso.hastaY! - p.y) / c);
+        p = avanza(p.rumbo, largo);
+      }
+      pts.push(p);
+    }
+    return { pts, s: paso.s ?? (grados ? grados / 3 : largo / v), crono: !!paso.crono };
+  });
+}
+
+/** Dónde va el avión en el instante t (0–1): reparte el tiempo por los segundos de cada tramo. */
+export function puntoEnTramos(tramos: TramoRuta[], t: number): PuntoRuta & { i: number; seg: number; crono: number | null } {
+  const total = tramos.reduce((a, x) => a + x.s, 0);
+  const seg = Math.min(1, Math.max(0, t)) * total;
+  let antes = 0, i = 0;
+  while (i < tramos.length - 1 && antes + tramos[i].s < seg) antes += tramos[i++].s;
+  const tr = tramos[i], f = tr.s ? Math.min(1, (seg - antes) / tr.s) : 1;
+  const lens = tr.pts.slice(1).map((q, k) => Math.hypot(q.x - tr.pts[k].x, q.y - tr.pts[k].y));
+  let falta = f * lens.reduce((a, b) => a + b, 0), k = 0;
+  while (k < lens.length - 1 && falta > lens[k]) falta -= lens[k++];
+  const a = tr.pts[k], b = tr.pts[k + 1] ?? a, u = lens[k] ? falta / lens[k] : 1;
+  let crono: number | null = null;
+  if (tr.crono) {
+    crono = f * tr.s;
+    for (let j = i - 1; j >= 0 && tramos[j].crono; j--) crono += tramos[j].s;
+  }
+  return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, rumbo: b.rumbo, i, seg, crono };
+}

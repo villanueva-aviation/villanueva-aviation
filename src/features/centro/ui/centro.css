@@ -330,3 +330,10 @@
 .cm-cp-chips button.bien { border-color:var(--cm-ok); background:#7fd6a420; }
 .cm-cp-diag svg { width:100%; height:auto; display:block; border-radius:10px; background:#0b1626; }
 .cm-cp-diag figcaption { color:#aab8ca; font-size:13.5px; line-height:1.5; }
+.cm-cp-rep { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.cm-cp-rep button { padding:7px 14px; border-radius:99px; background:var(--cm-oro); color:#14202e; font-weight:700; font-size:13px; }
+.cm-cp-rep input[type=range] { flex:1; min-width:140px; accent-color:var(--cm-oro); }
+.cm-cp-rep span { color:var(--cm-oro); font-variant-numeric:tabular-nums; font-size:13px; font-weight:600; }
+.cm-cp-flujo { stroke-dasharray:10 7; animation:cm-cp-flujo .9s linear infinite; }
+@keyframes cm-cp-flujo { to { stroke-dashoffset:-17; } }
+@media (prefers-reduced-motion: reduce) { .cm-cp-flujo { animation:none; } }

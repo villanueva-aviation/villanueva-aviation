@@ -1,5 +1,5 @@
-import { useState, type ComponentType, type ReactNode } from "react";
-import { agujasIls, CIRCLING_CAT, type AlturaIls, type LadoIls } from "../cp.ts";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
+import { agujasIls, CIRCLING_CAT, puntoEnTramos, tortuga, type AlturaIls, type LadoIls, type TramoRuta } from "../cp.ts";
 
 /** Diagramas propios para las lecciones CP. Esquemas, no a escala salvo donde se indica. */
 const C = { oro: "#e8c766", azul: "#7fb3ff", linea: "#3a5a80", texto: "#d7e0ec", tenue: "#7f93ad", verde: "#7fd6a4", rojo: "#ff8a7a", pista: "#c9d3df", suelo: "#2a4566" };
@@ -76,32 +76,6 @@ function IlsIndicadores() {
   );
 }
 
-function IlsPerfil() {
-  const y = (x: number) => 190 - (560 - x) * 0.3;
-  return (
-    <Marco titulo="El ILS de lado: dónde va cada verificación." pie="Esquema, no a escala. Los valores exactos salen de la carta de cada aproximación.">
-      <svg viewBox="0 0 660 230" role="img" aria-label="Perfil de una aproximación ILS">
-        <defs><Flecha id="fl-ils" color={C.texto} /></defs>
-        <line x1={0} y1={190} x2={660} y2={190} stroke={C.suelo} strokeWidth={2} />
-        <rect x={560} y={187} width={80} height={6} fill={C.pista} />
-        <line x1={20} y1={y(20)} x2={560} y2={190} stroke={C.verde} strokeDasharray="7 5" />
-        <polyline points={`20,100 ${560 - 300},100 560,190`} fill="none" stroke={C.oro} strokeWidth={3} />
-        <text x={24} y={124} {...T}>Altitud de intercepción: localizador primero,</text>
-        <text x={24} y={140} {...Tt}>llegas por debajo de la senda</text>
-        {[[300, "Marcador exterior: verifica la altitud", "velocidad y flaps finales"], [470, "1000 ft: estabilizado", "en configuración de aterrizaje"], [530, "DA: pista o 3 luces → sigues", "si no, frustras"]].map(([x, a, b], i) => (
-          <g key={i}>
-            <circle cx={x as number} cy={y(x as number)} r={5} fill={C.oro} />
-            <line x1={x as number} y1={y(x as number) - 8} x2={x as number} y2={30 + i * 34} stroke={C.linea} />
-            <text x={(x as number) - 4} y={22 + i * 34} textAnchor="end" {...T}>{a}</text>
-            <text x={(x as number) - 4} y={36 + i * 34} textAnchor="end" {...Tt}>{b}</text>
-          </g>
-        ))}
-        <text x={20} y={215} {...Tt}>verde punteado: senda de planeo (~3°) · dorado: tu trayectoria</text>
-      </svg>
-    </Marco>
-  );
-}
-
 function CirclingArea() {
   const [cat, setCat] = useState<(typeof CIRCLING_CAT)[number]["cat"]>("C");
   const c = CIRCLING_CAT.find((x) => x.cat === cat)!;
@@ -119,33 +93,6 @@ function CirclingArea() {
         <line x1={x1} y1={cy} x2={x1} y2={cy + R} stroke={C.azul} strokeWidth={2} />
         <text x={x1 + 6} y={cy + R / 2} {...T} fill={C.azul}>R = {c.radio} NM</text>
         <text x={260} y={20} textAnchor="middle" {...Tt}>No extiendas el tramo a favor del viento fuera del área</text>
-      </svg>
-    </Marco>
-  );
-}
-
-function CirclingTrayectoria() {
-  const [av, setAv] = useState<"a320" | "b737">("a320");
-  const t = av === "a320" ? { ab: 30, ds: 25, vel: "velocidad F (~145 kt)", d: 41 } : { ab: 20, ds: 18, vel: "Vref + 15 (~160 kt)", d: 33 };
-  const p2 = 300 - t.d;
-  const camino = `M620 110 L470 110 L383 200 L${p2} 200 A45 45 0 0 1 ${p2} 110 L312 110`;
-  return (
-    <Marco titulo="Circling a la pista contraria, visto desde arriba." pie={`${av === "a320" ? "A320" : "B737"}: ${t.vel}; apertura ${t.ab} s; ${t.ds} s desde abeam del umbral (sin viento). Esquema basado en el ejemplo de IVAO; la dirección depende de la carta y los sectores prohibidos.`}
-      controles={<Chips etiqueta="Avión" valor={av} cambiar={setAv} opciones={[["a320", "A320"], ["b737", "B737"]]} />}>
-      <svg viewBox="0 0 640 260" role="img" aria-label="Trayectoria de un circling">
-        <defs><Flecha id="fl-cir" color={C.oro} /></defs>
-        <rect x={300} y={104} width={100} height={12} fill={C.pista} />
-        <text x={300} y={134} {...Tt}>umbral de aterrizaje</text>
-        <path d={camino} fill="none" stroke={C.oro} strokeWidth={3} markerEnd="url(#fl-cir)" />
-        <circle cx={470} cy={110} r={5} fill={C.verde} />
-        <text x={632} y={96} textAnchor="end" {...T}>MDA o MAPt con la pista a la vista</text>
-        <text x={440} y={165} {...T}>Apertura 45° · {t.ab} s</text>
-        <text x={300} y={222} {...T}>A favor del viento · 2.2 NM de la pista</text>
-        <line x1={300} y1={116} x2={300} y2={200} stroke={C.linea} strokeDasharray="3 4" />
-        <text x={306} y={244} {...Tt}>abeam del umbral: cronómetro {t.ds} s</text>
-        <text x={p2 - 52} y={160} textAnchor="end" {...T}>Base</text>
-        <text x={p2 - 52} y={176} textAnchor="end" {...Tt}>a la mitad: flaps y Vapp</text>
-        <text x={130} y={96} {...T}>Final: aquí empiezas a bajar</text>
       </svg>
     </Marco>
   );
@@ -201,25 +148,6 @@ function Nadp() {
   );
 }
 
-function NdbPerfil() {
-  return (
-    <Marco titulo="Aproximación NDB sin DME: tiempo, altitud y MDA." pie="Esquema. Verificas la altitud cada 30 s contra la tabla que preparaste; corriges 1° de cabeceo por cada 100 ft. Con DME, verificas cada milla.">
-      <svg viewBox="0 0 660 230" role="img" aria-label="Perfil de una aproximación NDB">
-        <line x1={0} y1={200} x2={660} y2={200} stroke={C.suelo} strokeWidth={2} />
-        <rect x={560} y={197} width={80} height={6} fill={C.pista} />
-        <line x1={0} y1={150} x2={560} y2={150} stroke={C.tenue} strokeDasharray="3 5" /><text x={8} y={144} {...Tt}>MDA</text>
-        <polyline points="20,50 140,50 360,150 500,150" fill="none" stroke={C.oro} strokeWidth={3} />
-        <line x1={360} y1={150} x2={470} y2={200} stroke={C.oro} strokeDasharray="5 5" />
-        <text x={380} y={188} {...Tt}>solo con la pista a la vista</text>
-        <circle cx={140} cy={50} r={6} fill={C.verde} /><text x={110} y={36} {...T}>NDB: cronómetro y empiezas a bajar</text>
-        {[1, 2, 3].map((i) => { const x = 140 + i * 66, yy = 50 + i * 30; return <g key={i}><line x1={x} y1={yy - 8} x2={x} y2={yy + 8} stroke={C.texto} /><text x={x + 4} y={yy - 10} {...Tt}>{`${Math.floor((i * 30) / 60)}:${String((i * 30) % 60).padStart(2, "0")}`}</text></g>; })}
-        <circle cx={500} cy={150} r={5} fill={C.azul} /><text x={490} y={172} {...T}>MAPt</text>
-        <text x={372} y={140} {...T}>nivelas en la MDA hasta el MAPt</text>
-      </svg>
-    </Marco>
-  );
-}
-
 function Microrafaga() {
   return (
     <Marco titulo="Los dos tipos de microráfaga." pie="Esquema. Downburst: la corriente que baja con fuerza, hasta 40 kt. Outburst: el viento que sale disparado a los lados al tocar el suelo, con cizalladura horizontal de hasta 100 kt.">
@@ -227,9 +155,9 @@ function Microrafaga() {
         <defs><Flecha id="fl-mic" color={C.azul} /><Flecha id="fl-mic2" color={C.oro} /></defs>
         <line x1={0} y1={200} x2={660} y2={200} stroke={C.suelo} strokeWidth={2} />
         <ellipse cx={330} cy={34} rx={120} ry={24} fill="#1c3350" />
-        {[290, 330, 370].map((x) => <line key={x} x1={x} y1={64} x2={x} y2={168} stroke={C.azul} strokeWidth={3} markerEnd="url(#fl-mic)" />)}
-        <path d="M300 188 Q220 196 120 186" fill="none" stroke={C.oro} strokeWidth={3} markerEnd="url(#fl-mic2)" />
-        <path d="M360 188 Q440 196 540 186" fill="none" stroke={C.oro} strokeWidth={3} markerEnd="url(#fl-mic2)" />
+        {[290, 330, 370].map((x) => <line key={x} className="cm-cp-flujo" x1={x} y1={64} x2={x} y2={168} stroke={C.azul} strokeWidth={3} markerEnd="url(#fl-mic)" />)}
+        <path className="cm-cp-flujo" d="M300 188 Q220 196 120 186" fill="none" stroke={C.oro} strokeWidth={3} markerEnd="url(#fl-mic2)" />
+        <path className="cm-cp-flujo" d="M360 188 Q440 196 540 186" fill="none" stroke={C.oro} strokeWidth={3} markerEnd="url(#fl-mic2)" />
         <text x={400} y={100} {...T} fill={C.azul}>Downburst</text>
         <text x={400} y={116} {...Tt}>corriente descendente, hasta 40 kt</text>
         <text x={550} y={176} {...T} fill={C.oro}>Outburst</text>
@@ -272,14 +200,230 @@ function FlyBy() {
   );
 }
 
+/** Reproductor de las animaciones: ▶/⏸, barra para adelantar o regresar, y repetir al final. */
+function useReproductor(segundos: number) {
+  const [t, setT] = useState(0);
+  const [on, setOn] = useState(false);
+  const tRef = useRef(0);
+  useEffect(() => {
+    if (!on) return;
+    let raf = 0, last = performance.now();
+    const tick = (now: number) => {
+      tRef.current = Math.min(1, tRef.current + (now - last) / 1000 / segundos);
+      last = now;
+      setT(tRef.current);
+      if (tRef.current >= 1) setOn(false);
+      else raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, segundos]);
+  const ir = (v: number) => { tRef.current = v; setT(v); };
+  const alternar = () => { if (tRef.current >= 1) ir(0); setOn((o) => !o); };
+  return { t, on, ir, alternar, reiniciar: () => { setOn(false); ir(0); } };
+}
+
+function Controles({ rep, lectura }: { rep: ReturnType<typeof useReproductor>; lectura?: string }) {
+  return (
+    <div className="cm-cp-rep">
+      <button type="button" onClick={rep.alternar}>{rep.on ? "⏸ Pausa" : rep.t >= 1 ? "↺ Repetir" : rep.t > 0 ? "▶ Seguir" : "▶ Reproducir"}</button>
+      <input type="range" min={0} max={1000} value={Math.round(rep.t * 1000)} aria-label="Avance de la animación" onChange={(e) => rep.ir(Number(e.target.value) / 1000)} />
+      {lectura && <span>{lectura}</span>}
+    </div>
+  );
+}
+
+const reloj = (s: number) => `${s < 0 ? "−" : ""}${Math.floor(Math.abs(s) / 60)}:${String(Math.floor(Math.abs(s) % 60)).padStart(2, "0")}`;
+const rumbo3 = (r: number) => String(Math.round(((r % 360) + 360) % 360) || 360).padStart(3, "0") + "°";
+const trazo = (tramos: TramoRuta[]) => "M" + tramos.flatMap((tr) => tr.pts).map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" L");
+
+const ILS_RUTA = tortuga(200, 95, 60, [{ hastaY: 58 }, { virar: 30, r: 60 }, { hastaX: 705 }], { pxPorSeg: 4 });
+const ilsSenda = (x: number) => 230 - (680 - x) * 0.22;
+const ilsAltura = (x: number) => (x < 339 ? 155 : ilsSenda(x));
+
+function IlsAnimado() {
+  const rep = useReproductor(20);
+  const p = puntoEnTramos(ILS_RUTA, rep.t);
+  const ys = Math.min(232, ilsAltura(p.x));
+  const loc = Math.max(-1.2, Math.min(1.2, -(p.y - 50) / 25));
+  const gs = Math.max(-1.2, Math.min(1.2, (ys - ilsSenda(p.x)) / 12));
+  const capturado = Math.abs(p.y - 50) < 1.5;
+  const llamada =
+    p.x >= 690 ? "Toma de contacto." :
+    p.x >= 655 ? "DA: si ves la pista o tres luces de aproximación seguidas, continúas; si no, frustras." :
+    p.x >= 600 ? "1000 ft: estabilizado en configuración de aterrizaje. Si no, frustras." :
+    p.x >= 470 ? "Marcador exterior: verifica la altitud de la carta; pones la velocidad y los flaps finales." :
+    p.x >= 339 ? "Senda capturada: empiezas a bajar. 160 kt, flaps 2 (A320) o 15 (737), tren abajo." :
+    capturado ? "Localizador capturado: la aguja dorada queda al centro. La senda sigue arriba: vas por debajo." :
+    "Interceptas el localizador nivelado, por debajo de la senda.";
+  return (
+    <Marco titulo="Vuela el ILS: mira cómo se mueven las agujas en cada fase." pie={llamada} controles={<Controles rep={rep} />}>
+      <svg viewBox="0 0 760 250" role="img" aria-label="Animación de una aproximación ILS con sus indicadores">
+        <circle cx={90} cy={125} r={72} fill="#0b1626" stroke={C.linea} strokeWidth={2} />
+        {[-40, -20, 20, 40].map((d) => <circle key={`h${d}`} cx={90 + d} cy={125} r={3.5} fill="none" stroke={C.texto} />)}
+        {[-40, -20, 20, 40].map((d) => <circle key={`v${d}`} cx={90} cy={125 + d} r={3.5} fill="none" stroke={C.texto} />)}
+        <line x1={90 + loc * 40} y1={65} x2={90 + loc * 40} y2={185} stroke={C.oro} strokeWidth={4} strokeLinecap="round" />
+        <line x1={30} y1={125 - gs * 40} x2={150} y2={125 - gs * 40} stroke={C.verde} strokeWidth={4} strokeLinecap="round" />
+        <path d="M74 125 h10 l6 6 l6 -6 h10" fill="none" stroke={C.texto} strokeWidth={2} />
+        <text x={90} y={222} textAnchor="middle" {...Tt}>dorada: localizador · verde: senda</text>
+        <text x={200} y={16} {...Tt}>Vista desde arriba</text>
+        <line x1={190} y1={50} x2={680} y2={50} stroke={C.oro} strokeDasharray="6 5" />
+        <rect x={680} y={44} width={70} height={12} fill={C.pista} rx={2} />
+        <path d={trazo(ILS_RUTA)} fill="none" stroke={C.tenue} strokeDasharray="2 4" />
+        <Avion x={p.x} y={p.y} rumbo={p.rumbo} />
+        <text x={200} y={128} {...Tt}>Vista de lado</text>
+        <line x1={190} y1={232} x2={750} y2={232} stroke={C.suelo} strokeWidth={2} />
+        <line x1={250} y1={ilsSenda(250)} x2={680} y2={230} stroke={C.verde} strokeDasharray="6 5" />
+        <rect x={680} y={229} width={70} height={5} fill={C.pista} />
+        {[[470, "OM"], [600, "1000 ft"], [655, "DA"]].map(([x, t]) => <g key={t}><line x1={x as number} y1={ilsSenda(x as number) - 14} x2={x as number} y2={ilsSenda(x as number) + 6} stroke={C.linea} /><text x={x as number} y={ilsSenda(x as number) - 18} textAnchor="middle" {...Tt}>{t}</text></g>)}
+        <Avion x={p.x} y={ys} rumbo={p.x < 339 || p.x > 690 ? 90 : 102} />
+      </svg>
+    </Marco>
+  );
+}
+
+function circlingRuta(av: "a320" | "b737") {
+  const [ab, ds, v] = av === "a320" ? [30, 25, 2.4] : [20, 18, 2.65];
+  return tortuga(640, 110, 270, [
+    { hastaX: 470 }, { virar: -45, r: 30 }, { hastaY: 191, s: ab, crono: true }, { virar: 45, r: 30 }, { hastaX: 300 },
+    { recto: ds * v, s: ds, crono: true }, { virar: 90, r: 40 }, { hastaY: 150 }, { virar: 90, r: 40 }, { fijo: [300, 110] },
+  ], { pxPorSeg: v });
+}
+const CIRCLING_RUTAS = { a320: circlingRuta("a320"), b737: circlingRuta("b737") };
+
+function CirclingAnimado() {
+  const [av, setAv] = useState<"a320" | "b737">("a320");
+  const rep = useReproductor(16);
+  const ruta = CIRCLING_RUTAS[av];
+  const p = puntoEnTramos(ruta, rep.t);
+  const llamadas = [
+    "En la MDA (o en el punto de frustrada) con la pista a la vista.",
+    "Viraje de apertura de 45°.",
+    `Apertura: ${av === "a320" ? 30 : 20} s con el cronómetro (sin viento).`,
+    "Viras al tramo a favor del viento.",
+    "A favor del viento, a unos 2.2 NM de la pista. Confirma a la vista cuando quedas abeam del umbral.",
+    `Abeam del umbral: cronómetro ${av === "a320" ? 25 : 18} s.`,
+    av === "a320" ? "Viraje a base: a la mitad, no antes, flaps de aterrizaje y velocidad de aproximación." : "Viraje a base: ya con los flaps de aterrizaje puestos.",
+    "Base.",
+    "Viraje a final: te ajustas a la pista a la vista.",
+    "Final: confirma el descenso con el PAPI o los instrumentos.",
+  ];
+  return (
+    <Marco titulo="Vuela el circling a la pista contraria." pie={llamadas[p.i]}
+      controles={<>
+        <Chips etiqueta="Avión" valor={av} cambiar={(v) => { setAv(v); rep.reiniciar(); }} opciones={[["a320", "A320"], ["b737", "B737"]]} />
+        <Controles rep={rep} lectura={p.crono !== null ? `Cronómetro ${reloj(p.crono)}` : undefined} />
+      </>}>
+      <svg viewBox="180 70 480 170" role="img" aria-label="Animación de un circling">
+        <rect x={300} y={104} width={100} height={12} fill={C.pista} />
+        <text x={300} y={134} {...Tt}>umbral de aterrizaje</text>
+        <path d={trazo(ruta)} fill="none" stroke={C.tenue} strokeDasharray="4 5" />
+        <line x1={300} y1={116} x2={300} y2={215} stroke={C.linea} strokeDasharray="3 4" />
+        <circle cx={470} cy={110} r={5} fill={C.verde} />
+        <text x={478} y={98} {...Tt}>MDA o MAPt</text>
+        <text x={306} y={226} {...Tt}>abeam del umbral</text>
+        <text x={420} y={192} {...Tt}>a favor del viento · 2.2 NM</text>
+        <Avion x={p.x} y={p.y} rumbo={p.rumbo} />
+      </svg>
+    </Marco>
+  );
+}
+
+const ndbTabla = (s: number) => (s < 0 ? 3000 : Math.max(1360, 3000 - 16 * s));
+const ndbDesvio = (s: number) => (s < 30 || s >= 90 ? 0 : s < 60 ? (140 * (s - 30)) / 30 : 140 * (1 - (s - 60) / 30));
+const ndbX = (s: number) => 70 + ((s + 30) / 180) * 560;
+const ndbY = (alt: number) => 210 - ((alt - 1000) / 2200) * 170;
+
+function NdbAnimado() {
+  const rep = useReproductor(18);
+  const s = -30 + rep.t * 180;
+  const tabla = ndbTabla(s);
+  const tu = s < 0 ? 3000 : Math.max(1360, tabla + ndbDesvio(s));
+  const llamada =
+    s >= 150 ? "2:30 · Punto de frustrada. Sin la pista a la vista, frustras." :
+    s >= 102 ? "1:42 · Mínimos: MDA 1360 ft. Sin referencias visuales, nivelas y sigues hasta el punto de frustrada." :
+    s >= 90 ? "1:30 · De vuelta en la tabla: 1560 ft." :
+    s >= 60 ? "1:00 · Vas a 2180 ft y la tabla dice 2040: 140 ft alto. Bajas 1° el cabeceo hasta la siguiente verificación." :
+    s >= 30 ? "0:30 · Verificación: 2520 ft, igual que la tabla." :
+    s >= 0 ? "Sobre el NDB: arrancas el cronómetro y empiezas a bajar, unos 960 ft/min (480 ft cada 30 s)." :
+    "Establecido en el curso, nivelado a 3000 ft, con la velocidad de aproximación estable al menos 30 s antes de bajar.";
+  return (
+    <Marco titulo="Vuela el NDB sin DME: reloj contra tabla (LOWW NDB RWY29)." pie={llamada}
+      controles={<Controles rep={rep} lectura={`Reloj ${reloj(s)} · Tabla ${Math.round(tabla)} ft · Tú ${Math.round(tu)} ft`} />}>
+      <svg viewBox="0 0 660 240" role="img" aria-label="Animación de una aproximación NDB por tiempo">
+        <line x1={0} y1={ndbY(1360)} x2={660} y2={ndbY(1360)} stroke={C.tenue} strokeDasharray="3 5" />
+        <text x={8} y={ndbY(1360) - 6} {...Tt}>MDA 1360 ft</text>
+        <polyline points={`${ndbX(-30)},${ndbY(3000)} ${ndbX(0)},${ndbY(3000)} ${ndbX(102.5)},${ndbY(1360)} ${ndbX(150)},${ndbY(1360)}`} fill="none" stroke={C.verde} strokeDasharray="6 5" />
+        {[0, 30, 60, 90].map((k) => <g key={k}><line x1={ndbX(k)} y1={ndbY(ndbTabla(k)) - 10} x2={ndbX(k)} y2={ndbY(ndbTabla(k)) + 10} stroke={C.texto} /><text x={ndbX(k) + 4} y={ndbY(ndbTabla(k)) - 14} {...Tt}>{reloj(k)} · {ndbTabla(k)}</text></g>)}
+        <circle cx={ndbX(0)} cy={ndbY(3000)} r={6} fill={C.verde} />
+        <text x={ndbX(0) - 8} y={ndbY(3000) - 14} textAnchor="end" {...T}>NDB</text>
+        <circle cx={ndbX(150)} cy={ndbY(1360)} r={5} fill={C.azul} />
+        <text x={ndbX(150)} y={ndbY(1360) + 22} textAnchor="middle" {...T}>MAPt</text>
+        <Avion x={ndbX(s)} y={ndbY(tu)} rumbo={s < 0 || s >= 102 ? 90 : 100} />
+        <text x={20} y={232} {...Tt}>verde punteado: altitud de la tabla · dorado: tu avión</text>
+      </svg>
+    </Marco>
+  );
+}
+
+const FIJO: [number, number] = [470, 180];
+const L1 = 140, V1 = L1 / 60;
+const RAD_ = Math.PI / 180;
+const desde = (rumbo: number): [number, number] => [FIJO[0] - 170 * Math.sin(rumbo * RAD_), FIJO[1] + 170 * Math.cos(rumbo * RAD_)];
+type Entrada = "directa" | "gota" | "paralela";
+const ENTRADAS: Record<Entrada, { rumbo: number; ruta: TramoRuta[]; llamadas: string[] }> = {
+  directa: {
+    rumbo: 125,
+    ruta: tortuga(...desde(125), 125, [{ fijo: FIJO }, { virar: -209 }, { recto: L1, s: 60, crono: true }, { virar: -180 }, { fijo: FIJO }], { r: 45, pxPorSeg: V1 }),
+    llamadas: ["Llegas al fijo con rumbo 125°.", "Sobre el fijo: viras a la izquierda al rumbo de alejamiento, 276°.", "Alejamiento: 1 minuto, con el cronómetro desde que el fijo te queda a 90°.", "Viras a la izquierda hacia el acercamiento, 096°.", "Acercamiento al fijo."],
+  },
+  gota: {
+    rumbo: 340,
+    ruta: tortuga(...desde(340), 340, [{ fijo: FIJO }, { virar: -34, crono: true }, { recto: (60 - 34 / 3) * V1, s: 60 - 34 / 3, crono: true }, { virar: -210 }, { fijo: FIJO }], { r: 45, pxPorSeg: V1 }),
+    llamadas: ["Llegas al fijo con rumbo 340°.", "Sobre el fijo: viras a 306°, 30° hacia el lado de la espera, y arrancas el cronómetro.", "1 minuto con rumbo 306°.", "Viras hacia el fijo para tomar el acercamiento, 096°.", "Acercamiento al fijo."],
+  },
+  paralela: {
+    rumbo: 225,
+    ruta: tortuga(...desde(225), 225, [{ fijo: FIJO }, { virar: 51 }, { recto: L1, s: 60, crono: true }, { virar: 204 }, { fijo: FIJO }], { r: 45, pxPorSeg: V1 }),
+    llamadas: ["Llegas al fijo con rumbo 225°.", "Sobre el fijo: viras al rumbo de alejamiento, 276°.", "1 minuto paralelo al acercamiento, por el lado contrario a la espera.", "Viras a la derecha, hacia el lado de la espera.", "Directo al fijo."],
+  },
+};
+
+function EsperasAnimado() {
+  const [e, setE] = useState<Entrada>("directa");
+  const rep = useReproductor(16);
+  const { ruta, llamadas } = ENTRADAS[e];
+  const p = puntoEnTramos(ruta, rep.t);
+  const [fx, fy] = FIJO;
+  return (
+    <Marco titulo="Las tres entradas a la espera del ejemplo de IVAO (NDB CS, acercamiento 096°, a la izquierda)." pie={`${llamadas[p.i]} Esquema sin viento.`}
+      controles={<>
+        <Chips etiqueta="Entrada" valor={e} cambiar={(v) => { setE(v); rep.reiniciar(); }} opciones={[["directa", "Directa · llegas con 125°"], ["gota", "Gota · 340°"], ["paralela", "Paralela · 225°"]]} />
+        <Controles rep={rep} lectura={`Rumbo ${rumbo3(p.rumbo)}${p.crono !== null ? ` · Cronómetro ${reloj(p.crono)}` : ""}`} />
+      </>}>
+      <svg viewBox="205 20 455 335" role="img" aria-label={`Animación de la entrada ${e} a la espera`}>
+        <path d={`M${fx - L1} ${fy} L${fx} ${fy} A45 45 0 0 0 ${fx} ${fy - 90} L${fx - L1} ${fy - 90} A45 45 0 0 0 ${fx - L1} ${fy} Z`} fill="rgba(232,199,102,.08)" stroke={C.oro} strokeWidth={2} strokeDasharray="7 5" />
+        <text x={fx - L1 + 10} y={fy - 100} {...Tt}>lado de la espera</text>
+        <text x={fx - L1 - 6} y={fy + 18} {...Tt}>acercamiento 096° →</text>
+        <path d={trazo(ruta)} fill="none" stroke={C.tenue} strokeDasharray="3 5" />
+        <circle cx={fx} cy={fy} r={7} fill="none" stroke={C.verde} strokeWidth={3} />
+        <text x={fx + 12} y={fy + 20} {...T}>CS</text>
+        <text x={630} y={30} textAnchor="middle" {...T}>N</text><line x1={630} y1={60} x2={630} y2={36} stroke={C.texto} strokeWidth={2} />
+        <Avion x={p.x} y={p.y} rumbo={p.rumbo} />
+      </svg>
+    </Marco>
+  );
+}
+
 const DIAGRAMAS: Record<string, ComponentType> = {
   "ils-indicadores": IlsIndicadores,
-  "ils-perfil": IlsPerfil,
+  "ils-perfil": IlsAnimado,
   "circling-area": CirclingArea,
-  "circling-trayectoria": CirclingTrayectoria,
+  "circling-trayectoria": CirclingAnimado,
   "cda-perfil": CdaPerfil,
   nadp: Nadp,
-  "ndb-perfil": NdbPerfil,
+  "ndb-perfil": NdbAnimado,
+  "esperas-entradas": EsperasAnimado,
   microrafaga: Microrafaga,
   rvr: Rvr,
   "fly-by": FlyBy,

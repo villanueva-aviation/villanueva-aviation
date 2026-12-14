@@ -114,3 +114,33 @@ test("agujasIls: la aguja apunta hacia donde está el haz, no hacia donde está 
 test("CIRCLING_CAT: radios y velocidades del área de maniobra por categoría", () => {
   assert.deepEqual(CIRCLING_CAT.map((c) => [c.cat, c.kt, c.radio]), [["A", 100, 1.68], ["B", 135, 2.66], ["C", 180, 4.2], ["D", 205, 5.28], ["E", 240, 6.94]]);
 });
+
+import { tortuga, puntoEnTramos } from "./cp.ts";
+
+const cerca = (a: number, b: number, tol = 0.6) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
+
+test("tortuga: recto, virar y hasta una x, con rumbo de brújula (0 = arriba en pantalla)", () => {
+  const r = tortuga(0, 0, 90, [{ recto: 100 }]);
+  const f = r[0].pts.at(-1)!;
+  cerca(f.x, 100); cerca(f.y, 0); cerca(f.rumbo, 90);
+  const v = tortuga(0, 0, 90, [{ virar: -90, r: 50 }]).at(-1)!.pts.at(-1)!;
+  cerca(v.x, 50); cerca(v.y, -50); cerca(((v.rumbo % 360) + 360) % 360, 0);
+  const h = tortuga(0, 0, 60, [{ hastaX: 86.6 }]).at(-1)!.pts.at(-1)!;
+  cerca(h.y, -50);
+  const fijo = tortuga(0, 0, 90, [{ recto: 10 }, { fijo: [10, 40] }]).at(-1)!.pts.at(-1)!;
+  cerca(fijo.x, 10); cerca(fijo.y, 40); cerca(fijo.rumbo, 180);
+});
+
+test("tortuga: segundos por tramo (3°/s en virajes) y `s` fijo cuando se da", () => {
+  const [a, b, c] = tortuga(0, 0, 90, [{ recto: 30 }, { virar: 90 }, { recto: 10, s: 60 }], { pxPorSeg: 3 });
+  cerca(a.s, 10); cerca(b.s, 30); cerca(c.s, 60);
+});
+
+test("puntoEnTramos: reparte t por segundos y lleva el cronómetro solo en tramos con crono", () => {
+  const tr = tortuga(0, 0, 90, [{ recto: 100, s: 10 }, { recto: 100, s: 30, crono: true }]);
+  const p0 = puntoEnTramos(tr, 0);
+  cerca(p0.x, 0); assert.equal(p0.crono, null);
+  const p = puntoEnTramos(tr, 0.5); // 20 s de 40: 10 s dentro del tramo con crono
+  assert.equal(p.i, 1); cerca(p.crono!, 10); cerca(p.x, 100 + 100 / 3, 1); cerca(p.seg, 20);
+  cerca(puntoEnTramos(tr, 1).x, 200);
+});
