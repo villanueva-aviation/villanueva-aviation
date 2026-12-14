@@ -77,3 +77,28 @@ test("avance modulo cuenta terminadas", () => {
   const lecciones = [l("a", "meteorologia"), l("b", "meteorologia"), l("c", "factores-humanos")];
   assert.deepEqual(avanceModulo(lecciones, new Set(["a", "c"]), "meteorologia"), { hechas: 1, total: 2 });
 });
+
+import { barbaAlAzar, partesBarba, revisarOrden, RUMBOS } from "./cp.ts";
+
+test("partes de la barba suman la velocidad", () => {
+  assert.deepEqual(partesBarba(5), { triangulos: 0, largas: 0, cortas: 1 });
+  assert.deepEqual(partesBarba(40), { triangulos: 0, largas: 4, cortas: 0 });
+  assert.deepEqual(partesBarba(70), { triangulos: 1, largas: 2, cortas: 0 });
+  assert.deepEqual(partesBarba(125), { triangulos: 2, largas: 2, cortas: 1 });
+});
+
+test("barba al azar queda en rango y en multiplos de 5 y 45", () => {
+  let s = 1;
+  const rand = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 200; i++) {
+    const b = barbaAlAzar(rand);
+    assert.ok(b.kt >= 5 && b.kt <= 125 && b.kt % 5 === 0, `kt ${b.kt}`);
+    assert.ok(RUMBOS.some((r) => r.grados === b.desde), `desde ${b.desde}`);
+    assert.ok(b.temp >= -60 && b.temp <= 10 && b.temp !== 0, `temp ${b.temp}`);
+  }
+});
+
+test("revisar orden marca cada posicion", () => {
+  assert.deepEqual(revisarOrden([0, 1, 2]), [true, true, true]);
+  assert.deepEqual(revisarOrden([1, 0, 2]), [false, false, true]);
+});

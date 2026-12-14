@@ -21,7 +21,14 @@ export type BloqueCp =
   | { tipo: "terminos"; items: { en: string; es: string }[] }
   | { tipo: "lista"; titulo?: string; items: string[] }
   | { tipo: "tarjetas"; tarjetas: { frente: string; reverso: string }[] }
-  | { tipo: "comprobacion"; pregunta: string; opciones: string[]; correcta: number; explicacion?: string };
+  | { tipo: "comprobacion"; pregunta: string; opciones: string[]; correcta: number; explicacion?: string }
+  | { tipo: "relacionar"; instruccion?: string; pares: { term: string; definition: string }[] }
+  | { tipo: "clasificar"; instruccion: string; columnas: string[]; tarjetas: { texto: string; columna: number }[] }
+  /** Los pasos van en el orden correcto; la pantalla los revuelve. */
+  | { tipo: "ordenar"; instruccion: string; pasos: string[] }
+  | { tipo: "escenario"; titulo?: string; inicio: string; nodos: { id: string; prompt: string; options: { label: string; next: string }[]; outcome?: { correct: boolean; feedback: string } }[] }
+  /** Práctica de lectura de barbas de viento: genera una al azar cada vez (no lleva contenido). */
+  | { tipo: "barbas" };
 
 export interface LeccionCp { id: string; modulo: ModuloCpId; orden: number; titulo: string; minutos: number; bloques: BloqueCp[] }
 export interface PreguntaCp { id: string; leccion: string; modulo: ModuloCpId; pregunta: string; opciones: string[]; correcta: number; explicacion: string }
@@ -108,4 +115,25 @@ export function bloquesVisibles(bloques: BloqueCp[], abiertas: number): number {
 export function avanceModulo(lecciones: LeccionCp[], terminadas: Set<string>, modulo: ModuloCpId) {
   const del = lecciones.filter((l) => l.modulo === modulo);
   return { hechas: del.filter((l) => terminadas.has(l.id)).length, total: del.length };
+}
+
+/** Cuántas posiciones quedaron en su lugar: `propuesta[i]` es el índice original del paso puesto en la posición i. */
+export const revisarOrden = (propuesta: number[]): boolean[] => propuesta.map((p, i) => p === i);
+
+export const RUMBOS = [
+  { grados: 360, nombre: "Norte" }, { grados: 45, nombre: "Noreste" }, { grados: 90, nombre: "Este" }, { grados: 135, nombre: "Sureste" },
+  { grados: 180, nombre: "Sur" }, { grados: 225, nombre: "Suroeste" }, { grados: 270, nombre: "Oeste" }, { grados: 315, nombre: "Noroeste" },
+];
+
+/** Triángulo 50 kt, barba larga 10 kt, barba corta 5 kt. */
+export function partesBarba(kt: number) {
+  return { triangulos: Math.floor(kt / 50), largas: Math.floor((kt % 50) / 10), cortas: kt % 10 >= 5 ? 1 : 0 };
+}
+
+/** Una barba de práctica: 5–125 kt, desde uno de los 8 rumbos, temperatura de carta en altura (a veces positiva). */
+export function barbaAlAzar(rand: () => number = Math.random) {
+  const kt = 5 * (1 + Math.floor(rand() * 25));
+  const desde = RUMBOS[Math.floor(rand() * RUMBOS.length)].grados;
+  const temp = rand() < 0.15 ? 1 + Math.floor(rand() * 10) : -(20 + Math.floor(rand() * 41));
+  return { kt, desde, temp };
 }

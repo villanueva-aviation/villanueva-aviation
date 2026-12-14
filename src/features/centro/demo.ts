@@ -93,6 +93,15 @@ export const CP_DEMO = (() => {
       { tipo: "lista" as const, titulo: "Puntos clave", items: ["Punto uno", "Punto dos", "Punto tres"] },
       { tipo: "tarjetas" as const, tarjetas: [{ frente: "Frente A", reverso: "Reverso A" }, { frente: "Frente B", reverso: "Reverso B" }] },
       { tipo: "comprobacion" as const, pregunta: "Segunda comprobación de prueba", opciones: ["Sí", "No", "Tal vez", "Nunca"], correcta: 0 },
+      { tipo: "relacionar" as const, pares: [{ term: "Uno", definition: "Primero" }, { term: "Dos", definition: "Segundo" }, { term: "Tres", definition: "Tercero" }] },
+      { tipo: "clasificar" as const, instruccion: "¿Par o impar? Toca la tarjeta y luego su columna.", columnas: ["Par", "Impar"], tarjetas: [{ texto: "2", columna: 0 }, { texto: "3", columna: 1 }, { texto: "8", columna: 0 }] },
+      { tipo: "ordenar" as const, instruccion: "Pon los números en orden.", pasos: ["Uno", "Dos", "Tres", "Cuatro"] },
+      { tipo: "escenario" as const, titulo: "Escenario de prueba", inicio: "a", nodos: [
+        { id: "a", prompt: "¿Qué haces?", options: [{ label: "Lo correcto", next: "b" }, { label: "Lo incorrecto", next: "c" }] },
+        { id: "b", prompt: "", options: [], outcome: { correct: true, feedback: "Bien hecho." } },
+        { id: "c", prompt: "", options: [], outcome: { correct: false, feedback: "Eso no era." } },
+      ] },
+      { tipo: "barbas" as const },
       { tipo: "texto" as const, parrafos: ["Cierre de la lección de prueba."] },
     ],
   });

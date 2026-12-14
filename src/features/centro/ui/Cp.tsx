@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Candado, Tarjetas } from "../../academia/rise/Bloques";
+import { Candado, Clasificar, Tarjetas } from "../../academia/rise/Bloques";
+import { TermMatch } from "../../academia/TermMatch";
+import { ScenarioSimulator } from "../../academia/ScenarioSimulator";
+import { LectorBarbas, Ordenar } from "./CpActividades";
 import {
   armarExamen, avanceModulo, bloquesVisibles, calificar, MODULOS_CP, REGLAS_CP,
   type BloqueCp, type IntentoCp, type LeccionCp, type ModuloCpId, type PreguntaCp,
@@ -162,6 +165,17 @@ function Bloque({ b, tema }: { b: BloqueCp; tema: string }) {
     </section>
   );
   if (b.tipo === "tarjetas") return <Tarjetas tarjetas={b.tarjetas.map((t) => ({ tema, ...t }))} />;
+  if (b.tipo === "relacionar") return (
+    <section className="cm-cp-act"><small>Relaciona</small><p>{b.instruccion ?? "Une cada término con su significado."}</p>
+      <TermMatch pairs={b.pares.map((x, i) => ({ id: String(i), ...x }))} /></section>
+  );
+  if (b.tipo === "clasificar") return <Clasificar datos={b} />;
+  if (b.tipo === "ordenar") return <Ordenar instruccion={b.instruccion} pasos={b.pasos} />;
+  if (b.tipo === "escenario") return (
+    <section className="cm-cp-act"><small>Escenario · tú decides</small>{b.titulo && <p>{b.titulo}</p>}
+      <ScenarioSimulator tree={Object.fromEntries(b.nodos.map((n) => [n.id, n]))} startId={b.inicio} /></section>
+  );
+  if (b.tipo === "barbas") return <LectorBarbas />;
   return null;
 }
 

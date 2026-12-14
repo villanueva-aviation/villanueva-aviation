@@ -303,3 +303,28 @@
 .cm-cp-rev small { color:#9fb0c8; line-height:1.5; }
 .cm-cp-ok { color:var(--cm-ok); font-size:18px; }
 .cm-cp-mal { color:#ffb4a8; font-size:18px; }
+.cm-cp-act { display:grid; gap:12px; padding:20px; border-radius:12px; border:1px solid #3a5a80; background:linear-gradient(160deg,#10243d,#0a1a2e); }
+.cm-cp-act > small { color:var(--cm-oro); letter-spacing:.12em; text-transform:uppercase; font-size:11px; font-weight:700; }
+.cm-cp-act > p { color:#d7e0ec; font-size:14.5px; line-height:1.55; }
+.cm-cp-orden { display:grid; gap:6px; }
+.cm-cp-orden li { display:grid; grid-template-columns:26px 1fr auto; gap:10px; align-items:center; padding:9px 12px; border-radius:10px; background:#0e2139; border:1px solid #2a4566; color:#e9eef6; font-size:14px; transition: border-color .2s, background .2s; }
+.cm-cp-orden li b { color:#7f93ad; font-variant-numeric:tabular-nums; }
+.cm-cp-orden li.bien { border-color:var(--cm-ok); background:#7fd6a414; }
+.cm-cp-orden li.mal { border-color:#c0392b; background:#c0392b14; }
+.cm-cp-orden .flechas { display:flex; gap:4px; }
+.cm-cp-orden .flechas button { width:30px; height:30px; border-radius:7px; border:1px solid #2a4566; color:#e9eef6; }
+.cm-cp-orden .flechas button:hover:not(:disabled) { border-color:var(--cm-oro); }
+.cm-cp-orden .flechas button:disabled { opacity:.3; }
+.cm-cp-acciones { display:flex; flex-wrap:wrap; gap:10px; align-items:center; color:#9fb0c8; font-size:14px; }
+.cm-cp-barbas { display:grid; grid-template-columns:auto 1fr; gap:20px; align-items:start; }
+@media (max-width:640px) { .cm-cp-barbas { grid-template-columns:1fr; justify-items:center; } }
+.cm-cp-carta { position:relative; border-radius:12px; background:#f3efe2; color:#14202e; }
+.cm-cp-carta .temp { position:absolute; right:14px; bottom:10px; font: 800 22px/1 var(--font-display, system-ui); }
+.cm-cp-svg-barba line { stroke:currentColor; stroke-width:2.6; stroke-linecap:round; }
+.cm-cp-campo { display:grid; gap:6px; color:#d7e0ec; font-size:13.5px; font-weight:600; }
+.cm-cp-campo input { width:120px; padding:8px 10px; border-radius:8px; border:1px solid #2a4566; background:#0e2139; color:#fff; font-size:16px; }
+.cm-cp-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.cm-cp-chips button { padding:6px 10px; border-radius:99px; border:1px solid #2a4566; color:#d7e0ec; font-size:13px; font-weight:500; }
+.cm-cp-chips button small { color:#7f93ad; }
+.cm-cp-chips button[aria-pressed="true"] { border-color:var(--cm-oro); background:#d4af3720; color:#fff; }
+.cm-cp-chips button.bien { border-color:var(--cm-ok); background:#7fd6a420; }
