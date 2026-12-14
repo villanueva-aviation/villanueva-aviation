@@ -70,6 +70,51 @@
   </section>
 
   <section>
+    <h2>Frase del momento</h2>
+    <p class="nota">La llamada de radio en inglés con su traducción. «Siguiente» pasa a la frase que sigue y la pone en pantalla.</p>
+    <label>Frases listas <select id="f-lista"><option value="">Escribir una nueva…</option></select></label>
+    <label>Quién habla <input id="f-quien" placeholder="Tú → Torre" autocomplete="off" /></label>
+    <label>Inglés <textarea id="f-en"></textarea></label>
+    <label>Español <textarea id="f-es"></textarea></label>
+    <label>Nota (opcional) <input id="f-nota" autocomplete="off" /></label>
+    <div class="fila">
+      <button id="f-ant">◀ Anterior</button>
+      <button class="primario" id="f-mostrar">Mostrar</button>
+      <button class="primario" id="f-sig">Siguiente ▶</button>
+      <button id="f-ocultar">Ocultar</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Votación y ruleta</h2>
+    <p class="nota">Abre la votación; si en 30 segundos nadie vota, gira la ruleta.</p>
+    <label>Pregunta <input id="r-pregunta" value="¿Qué hacemos en esta vuelta?" autocomplete="off" /></label>
+    <label>Opciones (una por renglón) <textarea id="r-opciones" rows="5">Touch and go
+Stop and go
+Low approach
+The option
+Go-around en final</textarea></label>
+    <div class="fila">
+      <button id="r-votar">📊 Abrir votación</button>
+      <button class="primario" id="r-girar">🎲 Girar la ruleta</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Clips para Reels</h2>
+    <p class="nota">Toca «Empezó el en vivo» al arrancar y «Marcar clip» en cada buen momento. Al final copias la lista: sirve como capítulos de YouTube.</p>
+    <div class="fila">
+      <button id="k-inicio">⏱ Empezó el en vivo</button>
+      <button class="primario" id="k-marcar">🎬 Marcar clip</button>
+    </div>
+    <ol id="k-lista" class="nota"></ol>
+    <div class="fila">
+      <button id="k-copiar">Copiar lista</button>
+      <button id="k-borrar">Borrar lista</button>
+    </div>
+  </section>
+
+  <section>
     <h2>Pregunta del día</h2>
     <label>Preguntas listas
       <select id="preset"><option value="">Escribir una nueva…</option></select>
@@ -161,6 +206,41 @@
     { titulo: "La STAR: la llegada publicada", texto: "Une la ruta con la aproximación: puntos, altitudes y velocidades para ordenar el tráfico que llega al aeropuerto." },
     { titulo: "Briefing de aproximación", texto: "Antes de bajar se repasa: pista, tipo de aproximación, frecuencias, mínimos y qué hacer si hay que frustrar." },
     { titulo: "Aproximación estabilizada", texto: "En final el avión va configurado, en la senda y a la velocidad correcta. Si no está estable, se hace una aproximación frustrada: es una maniobra normal, no un fracaso." },
+    { titulo: "Espacio aéreo de EE. UU.", texto: "Bravo: no entras sin «cleared». Charlie y Delta: basta con que el control conteste con tu matrícula. Echo y Golf: en VFR no necesitas hablar con nadie." },
+    { titulo: "Flight following", texto: "Servicio de radar para VFR: te avisan del tráfico, pero ver y evitar sigue siendo tu trabajo. No te autoriza a entrar al espacio Bravo." },
+    { titulo: "Altitud VFR de crucero", texto: "Arriba de 3,000 ft sobre el terreno: rumbo 0°–179°, miles impares + 500 (3,500, 5,500). Rumbo 180°–359°, miles pares + 500 (4,500, 6,500)." },
+  ];
+  // Frases del en vivo VFR con BeyondATC (KSEE → KCRQ). Fraseología FAA; las calles de rodaje y los números son ejemplos.
+  const FRASES = [
+    { fase: "En tierra · Gillespie (KSEE)", quien: "ATIS · solo escuchas", en: "Gillespie Field information Alpha…", es: "El ATIS: viento, visibilidad, nubes, altímetro y pista en uso.", nota: "Anota la letra: se la dices a la torre en tu primera llamada." },
+    { fase: "En tierra · Gillespie (KSEE)", quien: "Tú → Tierra", en: "Gillespie Ground, Cessna XB-VNA, at the ramp, with information Alpha, request taxi for closed traffic.", es: "Tierra de Gillespie, Cessna XB-VNA, en la plataforma, con la información Alfa, solicito rodaje para circuitos.", nota: "«Closed traffic» = quedarte dando vueltas al circuito." },
+    { fase: "En tierra · Gillespie (KSEE)", quien: "Tierra → Tú", en: "Cessna VNA, runway two seven right, taxi via Alpha.", es: "Cessna VNA, pista 27 derecha, ruede por Alfa.", nota: "Abrevió tu matrícula a «VNA»: desde aquí tú también puedes." },
+    { fase: "En tierra · Gillespie (KSEE)", quien: "Tú → Tierra", en: "Runway two seven right, taxi via Alpha, Cessna VNA.", es: "Colación: repites pista y ruta de rodaje, y tu matrícula al final.", nota: "Nunca cruces una pista sin que te digan «cross»." },
+    { fase: "En tierra · Gillespie (KSEE)", quien: "Tú → Torre", en: "Gillespie Tower, Cessna VNA, holding short runway two seven right, ready for departure, closed traffic.", es: "Torre de Gillespie, Cessna VNA, en espera de la pista 27 derecha, listo para despegar, para circuitos.", nota: "" },
+    { fase: "En tierra · Gillespie (KSEE)", quien: "Torre → Tú", en: "Cessna VNA, make right closed traffic, runway two seven right, cleared for takeoff.", es: "Haga circuito por la derecha, pista 27 derecha, autorizado a despegar.", nota: "«Right traffic»: todos los virajes del circuito a la derecha. Colaciona pista y autorización." },
+    { fase: "Circuitos", quien: "Tú → Torre", en: "Cessna VNA, midfield right downwind, touch and go.", es: "Cessna VNA, a mitad del tramo de viento en cola derecho, para toque y despegue.", nota: "En EE. UU. se reporta a mitad del viento en cola." },
+    { fase: "Circuitos", quien: "Torre → Tú", en: "Cessna VNA, number two, follow the Cessna on base, runway two seven right, cleared touch and go.", es: "Número dos, siga al Cessna en base. Pista 27 derecha, autorizado toque y despegue.", nota: "«Number two»: hay un avión antes. No vires a base hasta verlo." },
+    { fase: "Circuitos", quien: "Torre → Tú", en: "Cessna VNA, traffic two o'clock, two miles, westbound, a Piper Cherokee.", es: "Tráfico a sus 2 en punto, a 2 millas, rumbo oeste, un Piper Cherokee.", nota: "El reloj: las 12 al frente, las 3 a la derecha, las 9 a la izquierda." },
+    { fase: "Circuitos", quien: "Tú → Torre", en: "Traffic in sight, Cessna VNA.", es: "Tengo el tráfico a la vista.", nota: "Si no lo ves todavía: «Looking for traffic»." },
+    { fase: "Circuitos", quien: "Torre → Tú", en: "Cessna VNA, extend downwind, I'll call your base.", es: "Alargue el viento en cola, yo le aviso cuándo virar a base.", nota: "Sigues derecho hasta que la torre te diga «turn base»." },
+    { fase: "Circuitos", quien: "Tú → Torre", en: "Cessna VNA, midfield right downwind, stop and go.", es: "Para detenerte por completo en la pista y volver a despegar desde ahí.", nota: "" },
+    { fase: "Circuitos", quien: "Torre → Tú", en: "Cessna VNA, runway two seven right, cleared for the option.", es: "Autorizado a «la opción»: tú decides touch and go, stop and go, low approach o aterrizar.", nota: "«The option» solo existe en EE. UU." },
+    { fase: "Circuitos", quien: "Tú → Torre", en: "Cessna VNA, midfield right downwind, low approach.", es: "Bajas sobre la pista sin tocarla y vuelves a subir.", nota: "" },
+    { fase: "Circuitos", quien: "Tú → Torre", en: "Cessna VNA, going around.", es: "Cessna VNA, me voy al aire.", nota: "Primero vuelas el avión: potencia, actitud y flaps. Luego avisas." },
+    { fase: "Salida a Carlsbad (KCRQ)", quien: "Tú → Tierra", en: "Gillespie Ground, Cessna VNA, request taxi for VFR departure to Carlsbad.", es: "Tierra de Gillespie, Cessna VNA, solicito rodaje para salida VFR a Carlsbad.", nota: "" },
+    { fase: "Salida a Carlsbad (KCRQ)", quien: "Torre → Tú", en: "Cessna VNA, northwest departure approved, runway two seven right, cleared for takeoff.", es: "Salida al noroeste aprobada, pista 27 derecha, autorizado a despegar.", nota: "" },
+    { fase: "Salida a Carlsbad (KCRQ)", quien: "Torre → Tú", en: "Cessna VNA, frequency change approved.", es: "Cambio de frecuencia aprobado: ya puedes llamar a aproximación.", nota: "" },
+    { fase: "Flight following", quien: "Tú → SoCal Approach", en: "SoCal Approach, Cessna XB-VNA, Cessna 172, five miles northwest of Gillespie, climbing through two thousand five hundred for four thousand five hundred, request flight following to Carlsbad.", es: "Aproximación SoCal, Cessna XB-VNA, Cessna 172, 5 millas al noroeste de Gillespie, pasando 2,500 para 4,500 pies, solicito seguimiento radar a Carlsbad.", nota: "Primera llamada a otra dependencia: matrícula completa." },
+    { fase: "Flight following", quien: "SoCal → Tú", en: "Cessna VNA, squawk four three two one, altimeter two niner niner two.", es: "Ponga 4321 en el transpondedor; altímetro 29.92.", nota: "Ejemplo: colaciona el código y el altímetro que te den." },
+    { fase: "Flight following", quien: "SoCal → Tú", en: "Cessna VNA, radar contact, six miles northwest of Gillespie.", es: "Contacto radar, a 6 millas al noroeste de Gillespie.", nota: "El seguimiento radar NO te autoriza a entrar al espacio Bravo." },
+    { fase: "Flight following", quien: "Tú → SoCal", en: "Cessna VNA, request transition through the Class Bravo.", es: "Cessna VNA, solicito cruzar el espacio aéreo Clase Bravo.", nota: "" },
+    { fase: "Flight following", quien: "SoCal → Tú", en: "Cessna VNA, cleared through the Class Bravo airspace, maintain VFR at or below four thousand five hundred.", es: "Autorizado a cruzar el espacio Bravo; mantenga VFR a 4,500 pies o menos.", nota: "Sin la palabra «cleared» no entras. «Remain clear of the Class Bravo» = rodéalo." },
+    { fase: "Llegada a Carlsbad (KCRQ)", quien: "SoCal → Tú", en: "Cessna VNA, radar service terminated, squawk VFR, frequency change approved.", es: "Termina el servicio de radar; ponga 1200 en el transpondedor y cambie de frecuencia.", nota: "«Squawk VFR» = 1200 en EE. UU." },
+    { fase: "Llegada a Carlsbad (KCRQ)", quien: "Tú → Torre", en: "Palomar Tower, Cessna XB-VNA, Cessna 172, eight miles southeast, two thousand five hundred, with information Bravo, inbound for landing.", es: "Torre Palomar, Cessna XB-VNA, Cessna 172, 8 millas al sureste, 2,500 pies, con la información Bravo, para aterrizar.", nota: "La torre de Carlsbad se llama «Palomar Tower». Antes escucha su ATIS." },
+    { fase: "Llegada a Carlsbad (KCRQ)", quien: "Torre → Tú", en: "Cessna VNA, enter left downwind runway two four, report midfield.", es: "Incorpórese al viento en cola izquierdo de la pista 24 y reporte a mitad del tramo.", nota: "El lado del circuito es el que te diga la torre." },
+    { fase: "Llegada a Carlsbad (KCRQ)", quien: "Tú → Torre", en: "Cessna VNA, midfield left downwind, full stop.", es: "Cessna VNA, a mitad del viento en cola izquierdo, para aterrizaje completo.", nota: "" },
+    { fase: "Llegada a Carlsbad (KCRQ)", quien: "Torre → Tú", en: "Cessna VNA, runway two four, cleared to land.", es: "Pista 24, autorizado a aterrizar.", nota: "" },
+    { fase: "Llegada a Carlsbad (KCRQ)", quien: "Torre → Tú", en: "Cessna VNA, turn left next taxiway, contact ground point niner.", es: "Salga a la izquierda en la próxima calle y contacte a tierra en 121.9.", nota: "«Point niner»: solo dicen el final de la frecuencia." },
   ];
   const CLAVE = "va-overlay-estado";
   const $ = (id) => document.getElementById(id);
@@ -189,6 +269,75 @@
   $("mostrar").onclick = () => enviar(pregunta({ visible: true, revelada: false }), "Pregunta en pantalla.");
   $("revelar").onclick = () => enviar(pregunta({ visible: true, revelada: true }), "Respuesta revelada.");
   $("ocultar").onclick = () => enviar(pregunta({ visible: false, revelada: false }), "Pregunta oculta.");
+  // Frase del momento
+  const frase = (visible) => ({ frase: { quien: $("f-quien").value.trim(), en: $("f-en").value.trim(), es: $("f-es").value.trim(), nota: $("f-nota").value.trim(), visible } });
+  const grupos = {};
+  FRASES.forEach((f, i) => {
+    grupos[f.fase] ??= $("f-lista").appendChild(Object.assign(document.createElement("optgroup"), { label: f.fase }));
+    grupos[f.fase].append(new Option(`${i + 1}. ${f.quien}: ${f.en.slice(0, 40)}…`, i));
+  });
+  function elegirFrase(i) {
+    const f = FRASES[i];
+    $("f-lista").value = f ? i : "";
+    ["quien", "en", "es", "nota"].forEach((k) => ($(`f-${k}`).value = f ? f[k] : ""));
+  }
+  $("f-lista").addEventListener("change", (ev) => elegirFrase(ev.target.value));
+  const paso = (d) => {
+    const i = $("f-lista").value === "" ? (d > 0 ? 0 : FRASES.length - 1) : Math.min(FRASES.length - 1, Math.max(0, Number($("f-lista").value) + d));
+    elegirFrase(i);
+    enviar(frase(true), `Frase ${i + 1} de ${FRASES.length} en pantalla.`);
+  };
+  $("f-sig").onclick = () => paso(1);
+  $("f-ant").onclick = () => paso(-1);
+  $("f-mostrar").onclick = () => $("f-en").value.trim() ? enviar(frase(true), "Frase en pantalla.") : ($("estado").textContent = "Escribe la frase en inglés.");
+  $("f-ocultar").onclick = () => enviar(frase(false), "Frase oculta.");
+
+  // Votación y ruleta: usan el cuadro de la pregunta
+  const opciones = () => $("r-opciones").value.split("\n").map((o) => o.trim()).filter(Boolean);
+  $("r-votar").onclick = () => {
+    const ops = opciones();
+    if (!ops.length) { $("estado").textContent = "Escribe al menos una opción."; return; }
+    enviar({ pregunta: { categoria: "Vota en el chat", texto: `${$("r-pregunta").value}\n${ops.map((o, i) => `${i + 1}. ${o}`).join("\n")}`, respuesta: "", acertaron: "", visible: true, revelada: false } }, "Votación en pantalla.");
+  };
+  let ruletaTimer = 0;
+  $("r-girar").onclick = () => {
+    const ops = opciones();
+    if (!ops.length) { $("estado").textContent = "Escribe al menos una opción."; return; }
+    const elegida = ops[Math.floor(Math.random() * ops.length)];
+    const q = { categoria: "La ruleta decide", texto: `🎲 ${$("r-pregunta").value}`, respuesta: `Toca: ${elegida}`, acertaron: "" };
+    enviar({ pregunta: { ...q, visible: true, revelada: false } }, "Girando…");
+    clearTimeout(ruletaTimer);
+    ruletaTimer = setTimeout(() => enviar({ pregunta: { ...q, visible: true, revelada: true } }, `La ruleta eligió: ${elegida}.`), 3000);
+  };
+
+  // Clips para Reels (solo en este panel)
+  const CLIPS = "va-overlay-clips";
+  const leerClips = () => { try { return JSON.parse(localStorage.getItem(CLIPS) || "{}"); } catch { return {}; } };
+  const guardarClips = (c) => { try { localStorage.setItem(CLIPS, JSON.stringify(c)); } catch {} pintarClips(); };
+  const hms = (s) => { const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = String(s % 60).padStart(2, "0"); return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`; };
+  const lineasClips = (c) => (c.marcas || []).map((k) => `${hms(k.s)} ${k.nota || "Clip"}`);
+  function pintarClips() {
+    $("k-lista").innerHTML = "";
+    for (const l of lineasClips(leerClips())) $("k-lista").append(Object.assign(document.createElement("li"), { textContent: l }));
+  }
+  $("k-inicio").onclick = () => { guardarClips({ ...leerClips(), t0: Date.now() }); $("estado").textContent = "Cronómetro del en vivo en marcha."; };
+  $("k-marcar").onclick = () => {
+    const c = leerClips();
+    if (!c.t0) { c.t0 = Date.now(); $("estado").textContent = "No habías marcado el inicio: empieza a contar desde ahora."; }
+    else $("estado").textContent = "Clip marcado.";
+    const nota = $("f-en").value.trim().slice(0, 60);
+    c.marcas = [...(c.marcas || []), { s: Math.round((Date.now() - c.t0) / 1000), nota }];
+    guardarClips(c);
+  };
+  $("k-copiar").onclick = async () => {
+    const c = leerClips(); // YouTube pide capítulos de 10 s o más, empezando en 0:00
+    const texto = ["0:00 Inicio", ...lineasClips({ marcas: (c.marcas || []).filter((k) => k.s >= 10) })].join("\n");
+    try { await navigator.clipboard.writeText(texto); $("estado").textContent = "Lista copiada."; }
+    catch { $("estado").textContent = "No se pudo copiar: selecciona la lista y cópiala a mano."; }
+  };
+  $("k-borrar").onclick = () => { if (confirm("¿Borrar la lista de clips?")) guardarClips({}); };
+  pintarClips();
+
   // Saludos y "nos ven desde"
   $("saludar").onclick = () => {
     const nombre = $("s-nombre").value.trim(), lugar = $("s-lugar").value.trim();

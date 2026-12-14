@@ -109,12 +109,22 @@
   /* Pregunta del día */
   /* Abajo a la derecha, para no tapar la cabina; mientras está en pantalla ocupa el lugar del plan y del control en línea. */
   #pregunta { right: 40px; bottom: 32px; width: 400px; padding: 20px 22px; border-color: var(--gold); display: flex; flex-direction: column; gap: 10px; }
-  #pregunta .q { font: 700 21px/1.32 var(--display); }
+  #pregunta .q { font: 700 21px/1.32 var(--display); white-space: pre-line; }
   #columna.con-pregunta #plan, #columna.con-pregunta #atc { display: none; }
   #pregunta .r { font-size: 16px; line-height: 1.45; color: var(--gold-300); border-top: 1px solid var(--line); padding-top: 10px; }
   #pregunta .chip { align-self: flex-start; background: var(--gold); color: var(--navy-950); font: 800 12px var(--display); letter-spacing: .14em; padding: 4px 12px; border-radius: 999px; }
 
   #pregunta .ok { font-size: 14px; color: var(--vfr); }
+
+  /* Frase del momento: la llamada de radio en inglés con su traducción, en el lugar del METAR y la invitación */
+  #frase { left: 548px; right: 464px; bottom: 32px; padding: 16px 22px; border-color: var(--gold); display: flex; flex-direction: column; gap: 6px; }
+  #frase .f-cab { display: flex; align-items: center; gap: 12px; }
+  #frase .quien { font: 600 13px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-300); }
+  #frase .en { font: 700 25px/1.3 var(--display); color: #fff; }
+  #frase .es { font-size: 19px; line-height: 1.4; color: var(--gold-300); }
+  #frase .f-nota { font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 6px; }
+  body.con-frase #metar, body.con-frase #cta { opacity: 0 !important; }
+  body.con-frase #saludo { bottom: 290px; }
 
   /* Saludo a quien escribe en el chat: junto a la cámara, encima del llamado; arriba a la izquierda va la tarjeta de promo de OBS */
   #saludo { left: 548px; bottom: 210px; padding: 12px 20px; display: flex; flex-direction: column; gap: 2px; border-color: var(--gold); max-width: 520px; }
@@ -207,6 +217,13 @@
     <div class="ok" id="p-ok" hidden></div>
   </div>
 
+  <div id="frase" class="panel anim oculto">
+    <div class="f-cab"><span class="chip-oro">FRASE DEL MOMENTO</span><span class="quien" id="f-quien"></span></div>
+    <div class="en" id="f-en"></div>
+    <div class="es" id="f-es"></div>
+    <div class="f-nota" id="f-nota" hidden></div>
+  </div>
+
   <div id="saludo" class="panel anim oculto"><b id="s-nombre"></b><span id="s-lugar"></span></div>
 
   <div id="desde" class="panel anim oculto"><span class="label">Nos ven desde</span><ul id="desde-lista"></ul></div>
@@ -297,6 +314,15 @@
     $("p-ok").textContent = ok ? `✅ Acertaron: ${ok}` : "";
     $("p-ok").hidden = !q.revelada || !ok;
     momentos(e, m);
+    const f = e.frase || {};
+    const verFrase = !!(f.visible && f.en);
+    $("f-quien").textContent = f.quien || "";
+    $("f-en").textContent = f.en || "";
+    $("f-es").textContent = f.es || "";
+    $("f-nota").textContent = f.nota || "";
+    $("f-nota").hidden = !f.nota;
+    $("frase").classList.toggle("oculto", !verFrase);
+    document.body.classList.toggle("con-frase", verFrase);
     $("pregunta").classList.toggle("oculto", !(q.visible && q.texto));
     $("columna").classList.toggle("con-pregunta", !!(q.visible && q.texto));
   }
