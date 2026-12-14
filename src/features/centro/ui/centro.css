@@ -245,3 +245,9 @@
   .cm-btn, .cm-chip, .cm-item, .cm-tira, .cm-chip-ag, .cm-nav, .cm-nav::before, .cm-marca img { transition:none; }
   .cm-btn:hover, .cm-chip:hover, .cm-item:hover, .cm-tira:hover, .cm-chip-ag:hover, .cm-marca:hover img { transform:none; }
 }
+
+/* Avión asignado al tour */
+.cm-avion { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0 14px; color: #cadcfc; font-size: 14px; }
+.cm-avion b { color: #fff; }
+.cm-avion input { min-width: 240px; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.05); color: #fff; font: inherit; }
+.cm-avion input:focus { outline: none; border-color: rgba(212,175,55,.6); }

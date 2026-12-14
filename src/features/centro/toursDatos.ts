@@ -1,6 +1,6 @@
 import { supabase } from "../../lib/supabaseClient";
 import { esSinMigracion } from "./hoy.ts";
-import type { EstadoTramo, Estados, Indice, Region, TourPropio, Volados } from "./tours.ts";
+import { avionesDeAjustes, claveAvion, type EstadoTramo, type Estados, type Indice, type Region, type TourPropio, type Volados } from "./tours.ts";
 import datos from "./tours.json";
 import type { GeometryCollection, Topology } from "topojson-specification";
 
@@ -89,5 +89,19 @@ export async function fetchTourActivo(): Promise<string | null> {
 
 export async function guardarTourActivo(id: string): Promise<void> {
   const { error } = await supabase.from("centro_ajustes").upsert({ clave: "tour_activo", valor: id }, { onConflict: "clave" });
+  revisar(error);
+}
+
+export async function fetchAviones(): Promise<Map<string, string>> {
+  const { data, error } = await supabase.from("centro_ajustes").select("clave, valor").like("clave", "avion:%");
+  revisar(error);
+  return avionesDeAjustes((data ?? []) as { clave: string; valor: string }[]);
+}
+
+/** Vacío = quitar el avión elegido (vuelve al de siempre). */
+export async function guardarAvion(tourId: string, avion: string): Promise<void> {
+  const { error } = avion.trim()
+    ? await supabase.from("centro_ajustes").upsert({ clave: claveAvion(tourId), valor: avion.trim().slice(0, 80) }, { onConflict: "clave" })
+    : await supabase.from("centro_ajustes").delete().eq("clave", claveAvion(tourId));
   revisar(error);
 }

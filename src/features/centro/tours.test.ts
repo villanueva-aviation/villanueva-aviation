@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatoHoras, paisesVisitados, resumen, type Region } from "./tours.ts";
+import { avionDe, avionesDeAjustes, claveAvion, formatoHoras, paisesVisitados, resumen, type Region } from "./tours.ts";
 
 const r: Region = {
   id: "x", nombre: "X", puntos: false,
@@ -109,4 +109,16 @@ test("etiqueta_de_origen", () => {
   assert.equal(etiquetaOrigen({ origen: "ivao-div", division: "", enlace: "" }), "IVAO división");
   assert.equal(etiquetaOrigen({ origen: "beyondatc", division: "", enlace: "" }), "BeyondATC");
   assert.equal(etiquetaOrigen({ origen: "otro", division: "", enlace: "" }), "Otro");
+});
+
+test("avion_por_tour_lee_ajustes_y_usa_el_c750_en_eeuu_por_defecto", () => {
+  const a = avionesDeAjustes([{ clave: "avion:europa", valor: "A320neo" }, { clave: "tour_activo", valor: "eeuu" }, { clave: "avion:asia", valor: "  " }]);
+  assert.equal(a.get("europa"), "A320neo");
+  assert.equal(a.has("asia"), false);
+  assert.equal(a.size, 1);
+  assert.equal(avionDe("europa", a), "A320neo");
+  assert.equal(avionDe("eeuu", a), "Cessna Citation X (C750)");
+  assert.equal(avionDe("canada", a), "");
+  assert.equal(avionDe("eeuu", new Map([["eeuu", "Cessna 172"]])), "Cessna 172");
+  assert.equal(claveAvion("eeuu"), "avion:eeuu");
 });

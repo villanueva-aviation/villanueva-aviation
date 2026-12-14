@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { avanzar, esIvao, estadoDe, etiquetaOrigen, formatoHoras, paisesVisitados, pendientesIvao, resumen, type EstadoTramo, type Estados, type Region, type TourPropio, type Volados } from "../tours.ts";
+import { avanzar, avionDe, esIvao, estadoDe, etiquetaOrigen, formatoHoras, paisesVisitados, pendientesIvao, resumen, type EstadoTramo, type Estados, type Region, type TourPropio, type Volados } from "../tours.ts";
 import { Globo } from "./Globo";
 import { Mapa } from "./MapaTour";
 import { FormTour } from "./FormTour";
@@ -22,14 +22,41 @@ export interface ToursProps {
   onMarcar: (tramoId: string, volado: boolean) => void;
   onActivar: (id: string) => void;
   sinMigracion: boolean;
+  aviones: Map<string, string>;
+  onAvion: (tourId: string, avion: string) => void;
 }
 
-function Tarjeta({ r, volados, activo, onAbrir }: { r: Region; volados: Volados; activo: string | null; onAbrir: (id: string) => void }) {
+const SUGERENCIAS = ["Cessna Citation X (C750)", "Cessna 172", "Cessna 152", "Cessna 208 Caravan", "Beechcraft A36 Bonanza", "Piper PA-28R Arrow", "Piper PA-34 Seneca", "Beechcraft King Air 350", "Boeing 737-800", "Boeing 787-10", "Boeing 747-8", "Airbus A320neo", "Airbus A350", "H135"];
+
+/** «✈ Avión: X · Cambiar», editable en su lugar. */
+function AvionTour({ id, aviones, onAvion, bloqueado }: { id: string; aviones: Map<string, string>; onAvion: ToursProps["onAvion"]; bloqueado: boolean }) {
+  const actual = avionDe(id, aviones);
+  const [editando, setEditando] = useState(false);
+  const [texto, setTexto] = useState(actual);
+  if (!editando) return (
+    <div className="cm-avion">
+      ✈ Avión: <b>{actual || "sin asignar"}</b>
+      <button type="button" className="cm-btn" disabled={bloqueado} onClick={() => { setTexto(actual); setEditando(true); }}>{actual ? "Cambiar" : "Asignar avión"}</button>
+    </div>
+  );
+  return (
+    <form className="cm-avion" onSubmit={(e) => { e.preventDefault(); onAvion(id, texto); setEditando(false); }}>
+      ✈ Avión:
+      <input autoFocus list="cm-aviones" value={texto} maxLength={80} onChange={(e) => setTexto(e.target.value)} placeholder="Ej. Boeing 737-800" />
+      <datalist id="cm-aviones">{SUGERENCIAS.map((a) => <option key={a} value={a} />)}</datalist>
+      <button type="submit" className="cm-btn cm-btn-oro">Guardar</button>
+      <button type="button" className="cm-btn" onClick={() => setEditando(false)}>Cancelar</button>
+    </form>
+  );
+}
+
+function Tarjeta({ r, volados, activo, onAbrir, aviones }: { r: Region; volados: Volados; activo: string | null; onAbrir: (id: string) => void; aviones: Map<string, string> }) {
   const s = resumen(r, volados);
   return (
     <button type="button" className={`cm-region ${r.id === activo ? "activa" : ""}`} onClick={() => onAbrir(r.id)}>
       <span className="cm-region-tit"><b>{r.nombre}</b>{r.id === activo && <em>Activo</em>}</span>
       {r.propio && <small className="cm-origen">{etiquetaOrigen(r.propio)}</small>}
+      {avionDe(r.id, aviones) && <small className="cm-origen">✈ {avionDe(r.id, aviones)}</small>}
       <span className="cm-region-num">{s.visitadas}/{s.total} <small>paradas</small></span>
       <span className="cm-barra"><i style={{ width: `${(s.visitadas / s.total) * 100}%` }} /></span>
       <small>{s.siguiente ? `Siguiente: ${s.siguiente.de} → ${s.siguiente.a}` : "¡Tour completo!"}</small>
@@ -38,7 +65,7 @@ function Tarjeta({ r, volados, activo, onAbrir }: { r: Region; volados: Volados;
 }
 
 export function Tours(props: ToursProps) {
-  const { regiones, volados, activo, abierta, onAbrir, onMarcar, onActivar, sinMigracion, propios, onCrear, sinMigracion30 } = props;
+  const { regiones, volados, activo, abierta, onAbrir, onMarcar, onActivar, sinMigracion, propios, onCrear, sinMigracion30, aviones, onAvion } = props;
   const [nuevo, setNuevo] = useState(false);
   const region = regiones.find((r) => r.id === abierta);
   const aviso = sinMigracion && <div className="cm-aviso">Falta correr la migración 0028 (<code>centro_tours</code>) en Supabase → SQL Editor. Puedes ver las rutas, pero no marcar tramos.</div>;
@@ -65,10 +92,10 @@ export function Tours(props: ToursProps) {
         {sinMigracion30 && <div className="cm-aviso">Para agregar tours de IVAO o BeyondATC falta correr la migración 0030 (<code>centro_tours_propios</code>) en Supabase → SQL Editor.</div>}
         {nuevo && <FormTour onGuardar={onCrear} onCancelar={() => setNuevo(false)} />}
         {mios.length > 0
-          ? <div className="cm-regiones">{mios.map((r) => <Tarjeta key={r.id} r={r} volados={volados} activo={activo} onAbrir={onAbrir} />)}</div>
+          ? <div className="cm-regiones">{mios.map((r) => <Tarjeta key={r.id} r={r} volados={volados} activo={activo} onAbrir={onAbrir} aviones={aviones} />)}</div>
           : !nuevo && !sinMigracion30 && <p className="cm-vacio">Agrega aquí tus tours de IVAO HQ, de una división o de BeyondATC.</p>}
         <div className="cm-tours-cab"><h2>Tours por región</h2></div>
-        <div className="cm-regiones">{fijos.map((r) => <Tarjeta key={r.id} r={r} volados={volados} activo={activo} onAbrir={onAbrir} />)}</div>
+        <div className="cm-regiones">{fijos.map((r) => <Tarjeta key={r.id} r={r} volados={volados} activo={activo} onAbrir={onAbrir} aviones={aviones} />)}</div>
       </div>
     );
   }
@@ -84,6 +111,7 @@ export function Tours(props: ToursProps) {
           ? <span className="cm-etapa">Tour activo</span>
           : <button type="button" className="cm-btn cm-btn-oro" disabled={sinMigracion} onClick={() => onActivar(region.id)}>Hacer tour activo</button>}
       </div>
+      <AvionTour key={region.id} id={region.id} aviones={aviones} onAvion={onAvion} bloqueado={sinMigracion} />
       <div className="cm-tour-datos">
         <div><b>{s.visitadas}/{s.total}</b><small>paradas</small></div>
         <div><b>{s.nm.toLocaleString("es-MX")}</b><small>nm volados</small></div>
@@ -120,7 +148,7 @@ export function Tours(props: ToursProps) {
 const NOMBRE_ESTADO: Record<EstadoTramo, string> = { pendiente: "Pendiente", volado: "Volado", reportado: "Reportado", validado: "Validado" };
 const ORDEN: EstadoTramo[] = ["pendiente", "volado", "reportado", "validado"];
 
-function DetallePropio({ region, tour, aviso, volados, estados, activo, onAbrir, onActivar, onEstado, onEditar, onBorrar, sinMigracion }: ToursProps & { region: Region; tour: TourPropio; aviso: React.ReactNode }) {
+function DetallePropio({ region, tour, aviso, volados, estados, activo, onAbrir, onActivar, onEstado, onEditar, onBorrar, sinMigracion, aviones, onAvion }: ToursProps & { region: Region; tour: TourPropio; aviso: React.ReactNode }) {
   const [editando, setEditando] = useState(false);
   const ivao = esIvao(tour.origen);
   const s = resumen(region, volados);
@@ -142,6 +170,7 @@ function DetallePropio({ region, tour, aviso, volados, estados, activo, onAbrir,
           ? <span className="cm-etapa">Tour activo</span>
           : <button type="button" className="cm-btn cm-btn-oro" disabled={sinMigracion} onClick={() => onActivar(region.id)}>Hacer tour activo</button>}
       </div>
+      <AvionTour key={region.id} id={region.id} aviones={aviones} onAvion={onAvion} bloqueado={sinMigracion} />
       {editando && <FormTour inicial={tour} onGuardar={(d) => onEditar({ ...tour, ...d })} onCancelar={() => setEditando(false)} />}
       <div className="cm-tour-datos">
         <div><b>{s.visitadas}/{s.total}</b><small>paradas</small></div>

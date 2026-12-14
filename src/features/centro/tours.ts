@@ -101,3 +101,17 @@ export function pendientesIvao(r: Region, volados: Volados, estados: Estados): {
   const e = (t: Tramo) => estadoDe(t.id, volados, estados);
   return { porReportar: r.tramos.filter((t) => e(t) === "volado"), porValidar: r.tramos.filter((t) => e(t) === "reportado") };
 }
+
+/** El avión de cada tour se guarda en centro_ajustes como «avion:<id del tour>». */
+export const claveAvion = (tourId: string) => `avion:${tourId}`;
+
+const AVION_POR_DEFECTO: Record<string, string> = { eeuu: "Cessna Citation X (C750)" };
+
+export function avionesDeAjustes(filas: { clave: string; valor: string }[]): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const f of filas) if (f.clave.startsWith("avion:") && f.valor.trim()) m.set(f.clave.slice(6), f.valor.trim());
+  return m;
+}
+
+/** El avión elegido para un tour, o el de siempre si no se ha elegido ("" = sin asignar). */
+export const avionDe = (tourId: string, aviones: Map<string, string>) => aviones.get(tourId) ?? AVION_POR_DEFECTO[tourId] ?? "";

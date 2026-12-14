@@ -18,8 +18,8 @@ import { Agenda } from "../features/centro/ui/Agenda";
 import { Personas, type CambioPersona } from "../features/centro/ui/Personas";
 import { armarPersonas, claveDe, visibles, type CadeteBasico, type Nota, type Pago, type Persona, type PersonaGuardada } from "../features/centro/personas.ts";
 import { crearNota, fetchCadetes, fetchNotas, fetchPagos, fetchPersonasGuardadas, guardarPersona } from "../features/centro/personasDatos";
-import { REGIONES, borrarTourPropio, crearTourPropio, fetchToursPropios, fetchTourActivo, fetchVolados, guardarEstado, guardarTourActivo, guardarTourPropio, marcarTramo } from "../features/centro/toursDatos";
-import { esIvao, pendientesIvao, regionPropia, resumen, type EstadoTramo, type Estados, type TourPropio, type Volados } from "../features/centro/tours.ts";
+import { REGIONES, borrarTourPropio, crearTourPropio, fetchAviones, fetchToursPropios, fetchTourActivo, fetchVolados, guardarAvion, guardarEstado, guardarTourActivo, guardarTourPropio, marcarTramo } from "../features/centro/toursDatos";
+import { avionDe, esIvao, pendientesIvao, regionPropia, resumen, type EstadoTramo, type Estados, type TourPropio, type Volados } from "../features/centro/tours.ts";
 import { Tours } from "../features/centro/ui/Tours";
 import { ComoVa } from "../features/centro/ui/ComoVa";
 import { Vuelos } from "../features/centro/ui/Vuelos";
@@ -79,6 +79,7 @@ export function AdminCentro() {
   const [sinMigracion27, setSinMigracion27] = useState(false);
   const [volados, setVolados] = useState<Volados>(() => new Map());
   const [tourActivo, setTourActivo] = useState<string | null>(null);
+  const [aviones, setAviones] = useState<Map<string, string>>(new Map());
   const [sinMigracion28, setSinMigracion28] = useState(false);
   const [estados, setEstados] = useState<Estados>(() => new Map());
   const [propios, setPropios] = useState<TourPropio[]>([]);
@@ -113,6 +114,7 @@ export function AdminCentro() {
     fetchVolados().then((v) => { setVolados(v.volados); setEstados(v.estados); }, sin28);
     fetchToursPropios().then(setPropios, (e: Error) => { if (e.message === "SIN_MIGRACION_0030") setSinMigracion30(true); else setError(e.message); });
     fetchTourActivo().then(setTourActivo, sin28);
+    fetchAviones().then(setAviones, () => {});
     // Cuentas nuevas de los últimos ~13 meses, para comparar cualquier mes con el anterior.
     const desde = new Date(); desde.setMonth(desde.getMonth() - 13, 1);
     fetch("/api/axolojet").then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -143,7 +145,7 @@ export function AdminCentro() {
       ...sitio.reservas.filter((r) => r.estado === "confirmada" && r.fecha_preferida === hoy)
         .map((r) => ({ id: r.id, titulo: `Sesión ${r.horario_preferido ?? ""} · ${r.tema ?? "asesoría"}`, detalle: "CLIENTES · HOY" })),
       ...(regionActiva && siguienteTramo
-        ? [{ id: "tour", titulo: `Volar ${siguienteTramo.de} → ${siguienteTramo.a} · ${regionActiva.paradas.find((p) => p.icao === siguienteTramo.a)?.lugar ?? ""}`, detalle: `VUELO · TOUR ${regionActiva.nombre.toUpperCase()} · ${siguienteTramo.nm} NM`, area: "Vuelo" as const, onClick: () => setParams((p) => { const n = new URLSearchParams(p); n.set("s", "tours"); n.set("t", regionActiva.id); n.delete("p"); return n; }) }]
+        ? [{ id: "tour", titulo: `Volar ${siguienteTramo.de} → ${siguienteTramo.a} · ${regionActiva.paradas.find((p) => p.icao === siguienteTramo.a)?.lugar ?? ""}`, detalle: `VUELO · TOUR ${regionActiva.nombre.toUpperCase()} · ${siguienteTramo.nm} NM${avionDe(regionActiva.id, aviones) ? ` · ${avionDe(regionActiva.id, aviones).toUpperCase()}` : ""}`, area: "Vuelo" as const, onClick: () => setParams((p) => { const n = new URLSearchParams(p); n.set("s", "tours"); n.set("t", regionActiva.id); n.delete("p"); return n; }) }]
         : []),
       // Tours de IVAO con tramos volados que falta reportar.
       ...regiones.filter((r) => r.propio && esIvao(r.propio.origen)).flatMap((r) => {
@@ -151,7 +153,7 @@ export function AdminCentro() {
         return pr.length ? [{ id: `rep-${r.id}`, titulo: `Reportar en IVAO: ${pr[0].de} → ${pr[0].a}${pr.length > 1 ? ` (+${pr.length - 1})` : ""}`, detalle: `VUELO · ${r.nombre.toUpperCase()}`, area: "Vuelo" as const, onClick: () => setParams((p) => { const n = new URLSearchParams(p); n.set("s", "tours"); n.set("t", r.id); n.delete("p"); return n; }) }] : [];
       }),
     ],
-    [sitio, hoy, regionActiva, siguienteTramo, setParams, regiones, volados, estados],
+    [sitio, hoy, regionActiva, siguienteTramo, setParams, regiones, volados, estados, aviones],
   );
 
   const personas = useMemo(() => armarPersonas({ ...crm, reservas: sitio.reservas, tareas: tareas ?? [] }, hoy), [crm, sitio.reservas, tareas, hoy]);
@@ -229,6 +231,14 @@ export function AdminCentro() {
     if (demo) return;
     try { await guardarTourActivo(id); setError(null); }
     catch { setTourActivo(antes); setError("No se pudo cambiar el tour activo. Revisa tu conexión."); }
+  };
+  const cambiarAvion = async (id: string, avion: string) => {
+    const antes = aviones;
+    const n = new Map(aviones); if (avion.trim()) n.set(id, avion.trim()); else n.delete(id);
+    setAviones(n);
+    if (demo) return;
+    try { await guardarAvion(id, avion); setError(null); }
+    catch { setAviones(antes); setError("No se pudo guardar el avión del tour. Revisa tu conexión."); }
   };
   const abrirPersona = (clave: string | null) => { setAbierta(null); ir("personas", clave); };
   const guardarCambio = async (p: Persona, c: CambioPersona): Promise<boolean> => {
@@ -334,6 +344,8 @@ export function AdminCentro() {
             onMarcar={marcar}
             onActivar={activar}
             sinMigracion={sinMigracion28}
+            aviones={aviones}
+            onAvion={cambiarAvion}
           />
         )}
         {seccion === "vuelos" && <Vuelos datos={axolojet.datos} error={axolojet.error} />}
