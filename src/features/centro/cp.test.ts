@@ -102,3 +102,15 @@ test("revisar orden marca cada posicion", () => {
   assert.deepEqual(revisarOrden([0, 1, 2]), [true, true, true]);
   assert.deepEqual(revisarOrden([1, 0, 2]), [false, false, true]);
 });
+
+import { agujasIls, CIRCLING_CAT } from "./cp.ts";
+
+test("agujasIls: la aguja apunta hacia donde está el haz, no hacia donde está el avión", () => {
+  assert.deepEqual(agujasIls("derecha", "abajo"), { loc: -1, gs: 1 });
+  assert.deepEqual(agujasIls("izquierda", "arriba"), { loc: 1, gs: -1 });
+  assert.deepEqual(agujasIls("centro", "centro"), { loc: 0, gs: 0 });
+});
+
+test("CIRCLING_CAT: radios y velocidades del área de maniobra por categoría", () => {
+  assert.deepEqual(CIRCLING_CAT.map((c) => [c.cat, c.kt, c.radio]), [["A", 100, 1.68], ["B", 135, 2.66], ["C", 180, 4.2], ["D", 205, 5.28], ["E", 240, 6.94]]);
+});

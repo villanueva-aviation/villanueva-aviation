@@ -30,7 +30,9 @@ export type BloqueCp =
   /** Práctica de lectura de barbas de viento: genera una al azar cada vez (no lleva contenido). */
   | { tipo: "barbas" }
   /** Práctica de entradas a espera: reutiliza el entrenador de /entrenador/esperas (genera situaciones al azar). */
-  | { tipo: "esperas" };
+  | { tipo: "esperas" }
+  /** Diagrama propio dibujado en código (ver ui/CpDiagramas.tsx). */
+  | { tipo: "diagrama"; id: string };
 
 export interface LeccionCp { id: string; modulo: ModuloCpId; orden: number; titulo: string; minutos: number; bloques: BloqueCp[] }
 export interface PreguntaCp { id: string; leccion: string; modulo: ModuloCpId; pregunta: string; opciones: string[]; correcta: number; explicacion: string }
@@ -139,3 +141,22 @@ export function barbaAlAzar(rand: () => number = Math.random) {
   const temp = rand() < 0.15 ? 1 + Math.floor(rand() * 10) : -(20 + Math.floor(rand() * 41));
   return { kt, desde, temp };
 }
+
+/** Dónde quedan las agujas del ILS según dónde está el avión respecto al haz: apuntan hacia el haz. */
+export type LadoIls = "izquierda" | "centro" | "derecha";
+export type AlturaIls = "arriba" | "centro" | "abajo";
+export function agujasIls(avion: LadoIls, altura: AlturaIls): { loc: -1 | 0 | 1; gs: -1 | 0 | 1 } {
+  return {
+    loc: avion === "derecha" ? -1 : avion === "izquierda" ? 1 : 0,
+    gs: altura === "abajo" ? 1 : altura === "arriba" ? -1 : 0,
+  };
+}
+
+/** Área de maniobra visual (circling) por categoría: velocidad máxima y radio desde el umbral (NM). */
+export const CIRCLING_CAT = [
+  { cat: "A", kt: 100, radio: 1.68 },
+  { cat: "B", kt: 135, radio: 2.66 },
+  { cat: "C", kt: 180, radio: 4.2 },
+  { cat: "D", kt: 205, radio: 5.28 },
+  { cat: "E", kt: 240, radio: 6.94 },
+] as const;

@@ -328,3 +328,5 @@
 .cm-cp-chips button small { color:#7f93ad; }
 .cm-cp-chips button[aria-pressed="true"] { border-color:var(--cm-oro); background:#d4af3720; color:#fff; }
 .cm-cp-chips button.bien { border-color:var(--cm-ok); background:#7fd6a420; }
+.cm-cp-diag svg { width:100%; height:auto; display:block; border-radius:10px; background:#0b1626; }
+.cm-cp-diag figcaption { color:#aab8ca; font-size:13.5px; line-height:1.5; }

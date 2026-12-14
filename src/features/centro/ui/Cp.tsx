@@ -4,6 +4,7 @@ import { TermMatch } from "../../academia/TermMatch";
 import { ScenarioSimulator } from "../../academia/ScenarioSimulator";
 import { LectorBarbas, Ordenar } from "./CpActividades";
 import { EntrenadorEsperas } from "../../entrenador/EntrenadorEsperas";
+import { DiagramaCp } from "./CpDiagramas";
 import {
   armarExamen, avanceModulo, bloquesVisibles, calificar, MODULOS_CP, REGLAS_CP,
   type BloqueCp, type IntentoCp, type LeccionCp, type ModuloCpId, type PreguntaCp,
@@ -177,6 +178,7 @@ function Bloque({ b, tema }: { b: BloqueCp; tema: string }) {
       <ScenarioSimulator tree={Object.fromEntries(b.nodos.map((n) => [n.id, n]))} startId={b.inicio} /></section>
   );
   if (b.tipo === "barbas") return <LectorBarbas />;
+  if (b.tipo === "diagrama") return <DiagramaCp id={b.id} />;
   if (b.tipo === "esperas") return <section className="cm-cp-act"><small>Practica</small><EntrenadorEsperas /></section>;
   return null;
 }

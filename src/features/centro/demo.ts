@@ -103,6 +103,7 @@ export const CP_DEMO = (() => {
       ] },
       { tipo: "barbas" as const },
       { tipo: "esperas" as const },
+      ...["ils-indicadores", "ils-perfil", "circling-area", "circling-trayectoria", "cda-perfil", "nadp", "ndb-perfil", "microrafaga", "rvr", "fly-by"].map((id) => ({ tipo: "diagrama" as const, id })),
       { tipo: "texto" as const, parrafos: ["Cierre de la lección de prueba."] },
     ],
   });
